@@ -25,6 +25,10 @@ another visitor's data.
 - Dogs, bookings, timetable and inbox data (later features, which must scope to the demo session).
 
 ## User journeys
+- Switching: while signed in, the header shows "Switch to studio admin" (or "Switch to dog owner"). It signs the
+  visitor in as the other login of the same demo session with no password re-entry. A Server Action derives the
+  target from the current session's demo session (never from client input), so it can only reach the visitor's own
+  other login, and it is rate limited like sign-in.
 - Landing: after sign-in an owner lands on `/account` and an admin on `/admin`. If sign-in was triggered by a
   protected page, they return to it only when it is a same-site path their role may open; otherwise they get their
   role home. External URLs and `//host` tricks are ignored. After creating a demo account the visitor lands on the
