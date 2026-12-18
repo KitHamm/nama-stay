@@ -117,6 +117,22 @@ describe("SignInForm", () => {
 		expect(screen.getByLabelText(/Email address/)).toHaveValue("a@b.co");
 	});
 
+	it("keeps the password field's own error id in aria-describedby when there is no generic failure", async () => {
+		signInWithPassword.mockResolvedValue({
+			ok: false,
+			code: "VALIDATION",
+			message: "Fix the problems with this form.",
+			fields: { password: "Enter your password." },
+		});
+		render(<SignInPanel notice={null} />);
+		await userEvent.click(screen.getByRole("button", { name: "Sign in" }));
+		await screen.findByText("There is 1 problem with this form.");
+		const password = screen.getByLabelText(/Password/);
+		expect(password.getAttribute("aria-describedby")).toContain("sign-in-password-error");
+		expect(password.getAttribute("aria-describedby")).not.toContain("sign-in-error ");
+		expect(document.getElementById("sign-in-password-error")).toHaveTextContent("Enter your password.");
+	});
+
 	it("shows the throttle message", async () => {
 		const message = "Too many attempts, try again in a few minutes.";
 		signInWithPassword.mockResolvedValue({ ok: false, code: "FORBIDDEN", message });

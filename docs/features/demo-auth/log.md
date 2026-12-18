@@ -60,3 +60,4 @@
 - 2026-12-18 16:43 build: feedback #16 - the divider is components/ui/Divider.tsx, with the same classes and the label as its text child, used by SignInPanel
 - 2026-12-18 16:43 build: feedback #17 - the password field gets aria-describedby="sign-in-error" only on a generic failure, so Field's field-error id is kept otherwise (app/sign-in/_components/SignInForm.tsx)
 - 2026-12-18 16:43 tests needed: feedback #17 needs a test that the password field keeps its field-error id in aria-describedby when there is no generic failure
+- 2026-12-18 16:44 tests: tests needed about feedback #17 password field keeps its field-error id in aria-describedby without a generic failure - done, SignInPanel.test.tsx
