@@ -41,3 +41,4 @@
 - 2026-12-18 16:26 kit: requested changes, round 5 (3 requests)
 - 2026-12-18 16:26 plan problem: Kit asked in review for a leave-page warning on the show-once credentials (feedback.md #10)
 - 2026-12-18 16:26 plan problem: Kit asked in review for a copy-password button, which plan.md lists as out of scope (feedback.md #11)
+- 2026-12-18 16:28 spec: plan updated for the plan problems about the leave-page warning (feedback.md #10, step 15) and the copy-password button (feedback.md #11, step 16; removed from Out of scope)

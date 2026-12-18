@@ -27,7 +27,8 @@ shared UI kit in `components/ui/`.
 - Dependencies: none (`node:crypto`, `bcryptjs`, `next-auth/jwt` are already available).
 - Routes, actions and components:
   - new pages `app/sign-in/page.tsx`, `app/account/page.tsx` + `layout.tsx`, `app/admin/page.tsx` + `layout.tsx`
-  - new `app/sign-in/_components/` (`SignInPanel`, `CreateDemoCard`, `SignInForm`, `DemoCredentials`)
+  - new `app/sign-in/_components/` (`SignInPanel`, `CreateDemoCard`, `SignInForm`, `DemoCredentials`);
+    round 5 (steps 15 and 16) adds a leave-page warning and a "Copy password" button to `DemoCredentials`
   - new actions `app/actions/auth.ts`: `signInWithPassword`, `createDemoAccount`, `switchDemoRole`, `signOutAction`
   - new `lib/auth/` modules: `messages.ts`, `errors.ts`, `client-ip.ts`, `landing.ts`, `sign-in-form.ts`,
     `sign-in-notice.ts`, `login-throttle.ts`, `authorize-switch.ts`; changed `authorize.ts`
@@ -1210,6 +1211,78 @@ Files: `CLAUDE.md`, `docs/data-model.md` (new), `docs/README.md`, `docs/engineer
 
 Done when: `npm run checks` passes and `npm run format:check` lists no file this feature changed.
 
+### 15. Leave-page warning on the credentials view
+Files: `app/sign-in/_components/DemoCredentials.tsx` (change)
+
+Added for Kit's review request (feedback.md #10). The show-once password is lost for good if the visitor leaves the
+view, so ask before the browser unloads the page, and say so on the page.
+- Add a second `useEffect` after the heading-focus one:
+  ```tsx
+  // While the show-once password is on screen, ask before a reload, a closed tab or a full-page navigation discards it.
+  // Client-side navigations ("Continue to my account", the header's Server Action buttons) don't fire beforeunload.
+  useEffect(() => {
+  	function warnBeforeLeaving(event: BeforeUnloadEvent) {
+  		event.preventDefault();
+  		// Older browsers show the prompt only when returnValue is set as well.
+  		event.returnValue = "";
+  	}
+  	window.addEventListener("beforeunload", warnBeforeLeaving);
+  	return () => window.removeEventListener("beforeunload", warnBeforeLeaving);
+  }, []);
+  ```
+- Directly after the "They are shown only this once..." paragraph, add the note:
+  `<p className="mt-3 font-semibold">Don't leave this page until you've saved these.</p>`.
+- Nothing else changes (`SignInPanel.tsx` is untouched: the listener lives and dies with `DemoCredentials`).
+
+Done when: `npm run checks` and `node scripts/check-ui-tokens.mjs --base dev` pass; in `npm run dev`, after creating a
+demo, reloading the page shows the browser's "Leave site?" prompt, and after "Continue to my account" a reload of
+`/account` shows none.
+
+### 16. Copy-password button on the credentials view
+Files: `app/sign-in/_components/DemoCredentials.tsx` (change)
+
+Added for Kit's review request (feedback.md #11).
+- Imports: `useState` from `react` alongside `useEffect` and `useRef`; `Button` from `@/components/ui/Button`.
+- In the component:
+  ```tsx
+  // Empty until the first copy; the status region stays mounted so screen readers announce the change politely.
+  const [copyStatus, setCopyStatus] = useState("");
+  async function copyPassword() {
+  	try {
+  		await navigator.clipboard.writeText(credentials.password);
+  		setCopyStatus("Password copied.");
+  	} catch {
+  		// Any failure means the same to the visitor (permission refused, no clipboard API outside a secure context):
+  		// the value is still selectable by hand.
+  		setCopyStatus("Couldn't copy the password. Select it and copy it yourself.");
+  	}
+  }
+  ```
+- Add `select-all` to the className of each of the three `<dd>`s (so one click or tap selects the whole value):
+  `font-semibold break-all select-all`, and the password's `font-semibold break-all select-all font-mono`.
+- Directly after the `</dl>`, add:
+  ```tsx
+  <div className="mt-4 flex flex-wrap items-center gap-3">
+  	<Button
+  		variant="secondary"
+  		size="sm"
+  		onClick={() => {
+  			void copyPassword();
+  		}}
+  	>
+  		Copy password
+  	</Button>
+  	<p role="status" className="text-sm text-ink-muted">
+  		{copyStatus}
+  	</p>
+  </div>
+  ```
+  (`Button` defaults to `type="button"`.)
+
+Done when: `npm run checks` and `node scripts/check-ui-tokens.mjs --base dev` pass; in `npm run dev`, after creating a
+demo, "Copy password" puts the password on the clipboard and shows "Password copied.", and clicking a value selects
+all of it.
+
 ## Behaviour the tests must cover
 
 Existing tests that change because the plan changes the behaviour (the test writer updates them; none is deleted):
@@ -1269,6 +1342,13 @@ Rules to prove:
   error summary lists each field error, links to its field, and receives focus; the generic and throttle messages show
   in an alert that receives focus; the create card shows the pending label and the limit/full messages; after a
   successful create the credentials view shows both emails and the password once and links to `/account`.
+- Credentials view, leave-page warning (feedback #10): while `DemoCredentials` is mounted, a `beforeunload` event is
+  cancelled (`defaultPrevented` true); after it unmounts, the listener is gone (the event is not cancelled); the note
+  "Don't leave this page until you've saved these." is shown.
+- Credentials view, copy (feedback #11): "Copy password" writes exactly the password to the clipboard and the status
+  region (role status, present before the click) then says "Password copied."; when `writeText` rejects, or the
+  clipboard API is missing, it says "Couldn't copy the password. Select it and copy it yourself." and nothing throws;
+  the three values carry `select-all`.
 - Header: signed out shows "Sign in"; signed in as owner shows "Switch to studio admin" and "Sign out"; as admin
   "Switch to dog owner".
 - Migration and seed: the seed creates no users.
@@ -1277,7 +1357,9 @@ Rules to prove:
 - The purge of expired demo sessions and their rows (demo-maintenance); this feature records `expiresAt` only.
 - Studio data and its cloning per demo session (studio-schema extends `createDemoSession`); dogs, bookings, inbox.
 - The designed topbar, drawer, demo banner and footer (public-pages); the header here is temporary.
-- A copy-to-clipboard button on the credentials view, password reset, registration, email verification.
+- Password reset, registration, email verification.
+- Guarding client-side navigations away from the credentials view (the header's switch and sign-out buttons, the
+  in-app back button): `beforeunload` does not fire for them (see Assumptions).
 - noindex and other SEO metadata (public-pages).
 
 ## Assumptions
@@ -1298,3 +1380,10 @@ Rules to prove:
 - Sign out lands on `/sign-in`.
 - The migration deletes existing `User` rows (only the seeded shared admin exists).
 - Reading the session in the root layout makes every page dynamic until public-pages revisits the header.
+- The leave-page warning (step 15) is the browser's own `beforeunload` prompt, so it covers a reload, closing the tab,
+  typing a new address and a back press that leaves the app. Client-side navigations don't fire `beforeunload`: the
+  header's "Switch to studio admin" and "Sign out" (Server Action forms) and an in-app back press still leave without a
+  prompt; the on-page note "Don't leave this page until you've saved these." covers those. "Continue to my account"
+  deliberately leaves without a prompt.
+- Copy messages: "Password copied." and "Couldn't copy the password. Select it and copy it yourself." Only the password
+  gets a copy button (the emails are easy to retype and are selectable with `select-all`).

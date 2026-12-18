@@ -12,3 +12,5 @@
 - [x] 12. Account and admin landing pages
 - [x] 13. Temporary site header
 - [x] 14. Docs
+- [ ] 15. Leave-page warning on the credentials view
+- [ ] 16. Copy-password button on the credentials view
