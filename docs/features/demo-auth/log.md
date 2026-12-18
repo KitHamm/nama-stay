@@ -10,3 +10,5 @@
 - 2026-12-18 15:39 tests: tests needed about __tests__/unit/lib/auth/authorize.test.ts failing to load (next/server) and needing throttle and AUTH_SECRET mocks - done, next-auth is mocked with CredentialsSignin, the throttle is mocked and AUTH_SECRET stubbed
 - 2026-12-18 15:50 pr: advisories issue #1
 - 2026-12-18 15:57 kit: requested changes, round 1 (3 requests)
+- 2026-12-18 15:58 build: feedback #1 - hashIp buckets IPv6 by /64 (IPv4-mapped counts as IPv4, IPv4 hashes unchanged) in lib/auth/client-ip.ts
+- 2026-12-18 15:58 tests needed: feedback #1 needs unit tests for hashIp/ipBucket (IPv6 /64 sharing, IPv4-mapped as IPv4, IPv4 hash unchanged)
