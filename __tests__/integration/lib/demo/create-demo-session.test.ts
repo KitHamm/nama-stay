@@ -167,8 +167,9 @@ describe("demo session data rules", () => {
 
 	it("does not allow a user without a demo session", async () => {
 		await expect(
-			// @ts-expect-error demoSessionId is required
-			prisma.user.create({ data: { email: "lone@nama-stay.demo", name: "L", role: "ADMIN", passwordHash: "x" } }),
+			prisma.user.create({
+				data: { email: "lone@nama-stay.demo", name: "L", role: "ADMIN", passwordHash: "x" } as never,
+			}),
 		).rejects.toThrow();
 	});
 });

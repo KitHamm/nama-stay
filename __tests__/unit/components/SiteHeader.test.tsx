@@ -9,8 +9,7 @@ const { getSignedInUser, switchDemoRole, signOutAction } = vi.hoisted(() => ({
 vi.mock("@/lib/dal", () => ({ getSignedInUser }));
 vi.mock("@/app/actions/auth", () => ({ switchDemoRole, signOutAction }));
 vi.mock("next/image", () => ({
-	// eslint-disable-next-line @next/next/no-img-element
-	default: ({ alt }: { alt: string }) => <img alt={alt} />,
+	default: ({ alt }: { alt: string }) => <span role="img" aria-label={alt} />,
 }));
 
 const { SiteHeader } = await import("@/components/SiteHeader");
