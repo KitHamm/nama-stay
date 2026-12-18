@@ -2,7 +2,7 @@
 - [x] 2. Design tokens and fonts
 - [x] 3. Shared UI kit
 - [x] 4. Auth helpers: messages, errors, client IP, landing paths, form schema, notices
-- [ ] 5. Login throttle
+- [x] 5. Login throttle
 - [ ] 6. Credentials sign-in: authorize, token and session
 - [ ] 7. Role switch provider
 - [ ] 8. Demo session creation
