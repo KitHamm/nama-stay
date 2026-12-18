@@ -45,3 +45,4 @@
 - 2026-12-18 16:40 spec: plan updated for the plan problem about the copy-password button (feedback.md #11, step 16; removed from Out of scope)
 - 2026-12-18 16:31 build: step 15 - the leave-page note uses a string expression ({"Don't leave..."}) because react/no-unescaped-entities rejects a bare apostrophe in JSX
 - 2026-12-18 16:32 build: step 16 - the copy status is a role status region that stays mounted, as the plan says; the button is the shared Button (type button by default)
+- 2026-12-18 16:32 tests needed: feedback #10 and #11 need unit tests for the DemoCredentials leave-page warning (beforeunload cancelled while mounted, listener gone after unmount, note shown) and the copy button (writeText gets the password, status "Password copied.", failure message, select-all on the three values)
