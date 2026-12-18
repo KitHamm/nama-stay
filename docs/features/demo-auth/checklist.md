@@ -5,7 +5,7 @@
 - [x] 5. Login throttle
 - [x] 6. Credentials sign-in: authorize, token and session
 - [x] 7. Role switch provider
-- [ ] 8. Demo session creation
+- [x] 8. Demo session creation
 - [ ] 9. DAL: expiry, role pages and the signed-in user
 - [ ] 10. Auth server actions
 - [ ] 11. Sign-in page
