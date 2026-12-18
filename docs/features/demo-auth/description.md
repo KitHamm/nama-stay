@@ -43,6 +43,9 @@ another visitor's data.
   step that studio-schema extends with the cloning. The cap (200 live) and the 24-hour purge keep the row count bounded.
 
 ## Data
+- Counters live in Postgres, with no extra infrastructure. The creation limit (5 per hour per IP) counts
+  `DemoSession` rows by hashed IP in the last hour. The login throttle uses a small `LoginAttempt` table keyed by
+  email and hashed IP, checked and recorded inside the Credentials `authorize` callback (standards §6).
 - `DemoSession`: id, createdAt, expiresAt, and the creating IP (hashed). No plain-text password is stored anywhere.
 - `User` gains a link to its `DemoSession`; every later feature's rows carry the demo session too.
 
@@ -57,7 +60,7 @@ Differs from the design: (to settle)
 ## Done when
 
 ## Open questions
-- Throttle and rate-limit counter storage, and reading the visitor's IP behind nginx.
+- Reading the visitor's IP behind nginx, and the login throttle numbers (attempts, window, lockout).
 - What the visitor sees when the cap or rate limit is hit, or a login is throttled.
 - Landing page per role after sign-in, and `callbackUrl` handling.
 - Which pages and chrome this feature builds.
