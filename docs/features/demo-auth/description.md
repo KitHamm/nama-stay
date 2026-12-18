@@ -30,6 +30,10 @@ another visitor's data.
 - A demo session expires 24 hours after creation.
 - Both logins of a demo session are generated together with random credentials.
 - Unknown email or wrong password give the same generic message.
+- Studio data is copied per demo session: creating a demo session clones a template timetable (class types, weekly
+  schedule, dated sessions) into it, so the visitor's admin edits and the remaining spots reflect only that demo
+  session. demo-auth sets the rule (every studio row carries a `demoSessionId`) and provides the one create-a-demo
+  step that studio-schema extends with the cloning. The cap (200 live) and the 24-hour purge keep the row count bounded.
 
 ## Data
 - `DemoSession`: id, createdAt, expiresAt, the creating IP (hashed), and the credentials shown to the visitor.
@@ -46,8 +50,6 @@ Differs from the design: (to settle)
 ## Done when
 
 ## Open questions
-- Studio data: is the timetable (class types, weekly schedule, sessions) copied per demo session, or shared and
-  read-only with only owner and admin edits layered per session?
 - Does a seeded shared admin still exist, or is every admin login part of a demo session?
 - Where are credentials shown, and are they stored in plain text (earlier choice, now being reconsidered)?
 - Throttle and rate-limit counter storage, and reading the visitor's IP behind nginx.
