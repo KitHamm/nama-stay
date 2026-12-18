@@ -15,24 +15,30 @@ export function SignInForm({ next }: SignInFormProps) {
 	// Controlled so the email survives React resetting the form after the action; the password is cleared, as in the design.
 	const [email, setEmail] = useState("");
 	const alertRef = useRef<HTMLDivElement>(null);
-	// Focus the error summary (or the failure message) whenever a submit comes back with an error.
-	useEffect(() => {
-		if (state && !state.ok) alertRef.current?.focus();
-	}, [state]);
 	const fields = state && !state.ok ? state.fields : undefined;
 	const fieldErrors = [
 		fields?.email ? { fieldId: "sign-in-email", message: fields.email } : null,
 		fields?.password ? { fieldId: "sign-in-password", message: fields.password } : null,
 	].filter((entry) => entry !== null);
+	const hasFieldErrors = fieldErrors.length > 0;
+	// A generic failure (unknown email or wrong password) has no field errors: its message is the password's description.
+	const genericFailure = state !== undefined && !state.ok && !hasFieldErrors;
+	// Field errors focus the error summary. A generic failure focuses the cleared password field instead, so keyboard
+	// users don't need a Tab press; the message stays in an alert and is linked to the password field.
+	useEffect(() => {
+		if (!state || state.ok) return;
+		if (hasFieldErrors) alertRef.current?.focus();
+		else document.getElementById("sign-in-password")?.focus();
+	}, [state, hasFieldErrors]);
 
 	return (
 		<>
-			{fieldErrors.length > 0 ? (
+			{hasFieldErrors ? (
 				<div className="mb-6">
 					<ErrorSummary ref={alertRef} errors={fieldErrors} />
 				</div>
 			) : state && !state.ok ? (
-				<AlertBanner ref={alertRef} focusable tone="error" title={state.message} className="mb-6" />
+				<AlertBanner id="sign-in-error" tone="error" title={state.message} className="mb-6" />
 			) : null}
 			<form action={formAction} noValidate>
 				{next ? <input type="hidden" name="next" value={next} /> : null}
@@ -57,6 +63,7 @@ export function SignInForm({ next }: SignInFormProps) {
 						autoComplete="current-password"
 						required
 						error={fields?.password}
+						aria-describedby={genericFailure ? "sign-in-error" : undefined}
 					/>
 				</div>
 				<div className="mt-6">

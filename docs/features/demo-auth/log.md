@@ -46,3 +46,7 @@
 - 2026-12-18 16:31 build: step 15 - the leave-page note uses a string expression ({"Don't leave..."}) because react/no-unescaped-entities rejects a bare apostrophe in JSX
 - 2026-12-18 16:32 build: step 16 - the copy status is a role status region that stays mounted, as the plan says; the button is the shared Button (type button by default)
 - 2026-12-18 16:32 tests needed: feedback #10 and #11 need unit tests for the DemoCredentials leave-page warning (beforeunload cancelled while mounted, listener gone after unmount, note shown) and the copy button (writeText gets the password, status "Password copied.", failure message, select-all on the three values)
+- 2026-12-18 16:33 build: feedback #10 done by plan step 15
+- 2026-12-18 16:33 build: feedback #11 done by plan step 16
+- 2026-12-18 16:33 build: feedback #12 - a generic sign-in failure focuses the cleared password field instead of the alert, and the password field is described by the alert (aria-describedby="sign-in-error"); the alert keeps role alert (app/sign-in/_components/SignInForm.tsx). This replaces plan step 11's focus-the-message rule for that case only
+- 2026-12-18 16:33 tests needed: feedback #12 needs a unit test that a generic failure focuses the password field and links it to the alert, and that field errors still focus the error summary
