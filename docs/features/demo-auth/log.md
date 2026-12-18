@@ -28,3 +28,4 @@
 - 2026-12-18 16:09 tests: tests needed about feedback #4 and #5 concurrency (parallel wrong-password authorize calls per email and per IP, at most five past the throttle) - done, integration tests with 12 parallel calls each
 - 2026-12-18 16:09 tests: tests needed about feedback #6 expired demo session with the right password records no FAILED_SIGN_IN - done, unit and integration (the old integration and unit expectation of one recorded failure was updated, as feedback #6 changes it)
 - 2026-12-18 16:09 tests: tests needed about authorize.test.ts failing with prisma.$transaction is not a function - done, the prisma mock has $transaction running the callback with a mocked client, and the lock is mocked
+- 2026-12-18 16:15 kit: requested changes, round 3 (2 requests)
