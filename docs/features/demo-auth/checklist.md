@@ -9,6 +9,6 @@
 - [x] 9. DAL: expiry, role pages and the signed-in user
 - [x] 10. Auth server actions
 - [x] 11. Sign-in page
-- [ ] 12. Account and admin landing pages
+- [x] 12. Account and admin landing pages
 - [ ] 13. Temporary site header
 - [ ] 14. Docs
