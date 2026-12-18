@@ -1,5 +1,5 @@
 - [x] 1. Data model, migration and seed
-- [ ] 2. Design tokens and fonts
+- [x] 2. Design tokens and fonts
 - [ ] 3. Shared UI kit
 - [ ] 4. Auth helpers: messages, errors, client IP, landing paths, form schema, notices
 - [ ] 5. Login throttle
