@@ -9,3 +9,4 @@
 - 2026-12-18 15:39 tests: tests needed about __tests__/unit/auth.test.ts failing to load because the next-auth mock lacks CredentialsSignin - done, the mock exports CredentialsSignin and the test covers the new jwt and session behaviour
 - 2026-12-18 15:39 tests: tests needed about __tests__/unit/lib/auth/authorize.test.ts failing to load (next/server) and needing throttle and AUTH_SECRET mocks - done, next-auth is mocked with CredentialsSignin, the throttle is mocked and AUTH_SECRET stubbed
 - 2026-12-18 15:50 pr: advisories issue #1
+- 2026-12-18 15:57 kit: requested changes, round 1 (3 requests)
