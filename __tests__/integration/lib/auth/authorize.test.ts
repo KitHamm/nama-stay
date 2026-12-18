@@ -41,7 +41,34 @@ describe("authorize against the database", () => {
 	it("gives null for a login whose demo session has expired, even with the right password", async () => {
 		const { owner } = await createDemoPair({ password: "right-pw", expiresAt: new Date(Date.now() - 1000) });
 		expect(await authorize({ email: owner.email, password: "right-pw" }, request())).toBeNull();
-		expect(await failures()).toBe(1);
+		expect(await failures()).toBe(0);
+	});
+
+	it("does not let an expired demo login's right password use up its throttle", async () => {
+		const { owner } = await createDemoPair({ password: "right-pw", expiresAt: new Date(Date.now() - 1000) });
+		for (let i = 0; i < 8; i++) expect(await authorize({ email: owner.email, password: "right-pw" }, request())).toBeNull();
+		expect(await failures()).toBe(0);
+	});
+
+	it("lets at most 5 parallel wrong-password attempts for one email through the throttle", async () => {
+		const { owner } = await createDemoPair({ password: "right-pw" });
+		const results = await Promise.allSettled(
+			Array.from({ length: 12 }, (_, i) => authorize({ email: owner.email, password: "wrong" }, request(`198.51.100.${i}`))),
+		);
+		expect(results.filter((r) => r.status === "fulfilled")).toHaveLength(5);
+		const rejected = results.filter((r): r is PromiseRejectedResult => r.status === "rejected");
+		expect(rejected).toHaveLength(7);
+		for (const r of rejected) expect(r.reason).toBeInstanceOf(TooManyAttempts);
+		expect(await failures()).toBe(5);
+	});
+
+	it("lets at most 5 parallel wrong-password attempts from one IP with different emails through the throttle", async () => {
+		const results = await Promise.allSettled(
+			Array.from({ length: 12 }, (_, i) => authorize({ email: `p${i}@nama-stay.demo`, password: "wrong" }, request("198.51.100.1"))),
+		);
+		expect(results.filter((r) => r.status === "fulfilled")).toHaveLength(5);
+		expect(results.filter((r) => r.status === "rejected")).toHaveLength(7);
+		expect(await failures()).toBe(5);
 	});
 
 	it("throws too_many_attempts on the 6th attempt for one email, even with the right password", async () => {

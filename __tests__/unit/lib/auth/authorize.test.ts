@@ -1,15 +1,22 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const { findUnique, compare, isSignInThrottled, recordFailedSignIn } = vi.hoisted(() => ({
-	findUnique: vi.fn(),
-	compare: vi.fn(),
-	isSignInThrottled: vi.fn(),
-	recordFailedSignIn: vi.fn(),
-}));
+const { findUnique, compare, isSignInThrottled, recordFailedSignIn, lockSignInAttempts, tx, transaction } = vi.hoisted(() => {
+	const findUnique = vi.fn();
+	const tx = { user: { findUnique } };
+	return {
+		findUnique,
+		tx,
+		transaction: vi.fn(async (callback: (client: typeof tx) => unknown) => callback(tx)),
+		lockSignInAttempts: vi.fn(),
+		compare: vi.fn(),
+		isSignInThrottled: vi.fn(),
+		recordFailedSignIn: vi.fn(),
+	};
+});
 vi.mock("next-auth", () => ({ CredentialsSignin: class CredentialsSignin extends Error {} }));
-vi.mock("@/lib/prisma", () => ({ prisma: { user: { findUnique } } }));
+vi.mock("@/lib/prisma", () => ({ prisma: { user: { findUnique }, $transaction: transaction } }));
 vi.mock("bcryptjs", () => ({ default: { compare } }));
-vi.mock("@/lib/auth/login-throttle", () => ({ isSignInThrottled, recordFailedSignIn }));
+vi.mock("@/lib/auth/login-throttle", () => ({ isSignInThrottled, recordFailedSignIn, lockSignInAttempts }));
 
 const { authorize } = await import("@/lib/auth/authorize");
 const { TooManyAttempts, TOO_MANY_ATTEMPTS_CODE } = await import("@/lib/auth/errors");
@@ -70,7 +77,7 @@ describe("authorize", () => {
 		compare.mockResolvedValue(false);
 		expect(await authorize({ email: "a@b.co", password: "bad" }, request("198.51.100.7"))).toBeNull();
 		expect(recordFailedSignIn).toHaveBeenCalledTimes(1);
-		expect(recordFailedSignIn).toHaveBeenCalledWith("a@b.co", hashIp("198.51.100.7"));
+		expect(recordFailedSignIn).toHaveBeenCalledWith("a@b.co", hashIp("198.51.100.7"), tx);
 	});
 
 	it("returns null for an unknown email, comparing against a dummy hash, and records one failed attempt", async () => {
@@ -92,7 +99,16 @@ describe("authorize", () => {
 		findUnique.mockResolvedValue({ ...user, demoSession: { id: "d1", expiresAt: new Date(NOW.getTime() - 1000) } });
 		compare.mockResolvedValue(true);
 		expect(await authorize({ email: "a@b.co", password: "pw" }, request())).toBeNull();
-		expect(recordFailedSignIn).toHaveBeenCalledTimes(1);
+		expect(recordFailedSignIn).not.toHaveBeenCalled();
+	});
+
+	it("locks per email and IP inside one transaction before the throttle check", async () => {
+		findUnique.mockResolvedValue(user);
+		compare.mockResolvedValue(true);
+		await authorize({ email: "A@b.co", password: "pw" }, request("203.0.113.9"));
+		expect(transaction).toHaveBeenCalledTimes(1);
+		expect(lockSignInAttempts).toHaveBeenCalledWith(tx, "a@b.co", hashIp("203.0.113.9"));
+		expect(lockSignInAttempts.mock.invocationCallOrder[0]).toBeLessThan(isSignInThrottled.mock.invocationCallOrder[0]);
 	});
 
 	it("treats a demo session expiring exactly now as expired", async () => {
@@ -115,7 +131,7 @@ describe("authorize", () => {
 		findUnique.mockResolvedValue(user);
 		compare.mockResolvedValue(true);
 		await authorize({ email: "A@b.co", password: "pw" }, request("203.0.113.9"));
-		expect(isSignInThrottled).toHaveBeenCalledWith(hashIp("203.0.113.9"), "a@b.co");
+		expect(isSignInThrottled).toHaveBeenCalledWith(hashIp("203.0.113.9"), "a@b.co", tx);
 		expect(isSignInThrottled.mock.calls[0][0]).not.toContain("203.0.113.9");
 	});
 

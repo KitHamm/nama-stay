@@ -2,6 +2,8 @@ Tests written up to: 45dfe2060cb66f77b7cab825ecc454a784a8abda
 
 ## Covered
 - Sign-in `authorize`: right login, generic null for unknown/wrong/expired, failure recording, bad input, throttle throw - `__tests__/unit/lib/auth/authorize.test.ts` (unit), `__tests__/integration/lib/auth/authorize.test.ts` (integration, real throttle: per email, per IP, 15-minute window)
+- Sign-in atomicity (feedback #4, #5): lock then throttle check in one transaction (unit); 12 parallel wrong attempts per email and per IP let exactly 5 through (integration) - same two authorize test files
+- Expired demo with the right password returns null and records no failure (feedback #6; replaces the earlier expectation of one recorded failure) - same two authorize test files
 - Login and switch throttle counting, window and pruning - `__tests__/integration/lib/auth/login-throttle.test.ts` (integration)
 - Client IP (X-Real-IP, last X-Forwarded-For, unknown) and `hashIp` - `__tests__/unit/lib/auth/client-ip.test.ts` (unit)
 - `hashIp` IPv6 /64 bucketing, IPv4-mapped as IPv4, IPv4 and unreadable values unchanged - `__tests__/unit/lib/auth/client-ip.test.ts` (unit)
