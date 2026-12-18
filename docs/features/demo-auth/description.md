@@ -34,6 +34,9 @@ another visitor's data.
   owner at that moment. Only bcrypt hashes are stored, never the plain password. A lost password means creating a
   new demo account.
 - Unknown email or wrong password give the same generic message.
+- No account exists outside a demo session: the seeded shared admin (`admin@nama-stay.demo` in `prisma/seed.ts`) is
+  removed. The seed no longer creates users, and the "reseed the admin account" job in demo-maintenance and the
+  feature list is no longer needed.
 - Studio data is copied per demo session: creating a demo session clones a template timetable (class types, weekly
   schedule, dated sessions) into it, so the visitor's admin edits and the remaining spots reflect only that demo
   session. demo-auth sets the rule (every studio row carries a `demoSessionId`) and provides the one create-a-demo
@@ -54,7 +57,6 @@ Differs from the design: (to settle)
 ## Done when
 
 ## Open questions
-- Does a seeded shared admin still exist, or is every admin login part of a demo session?
 - Throttle and rate-limit counter storage, and reading the visitor's IP behind nginx.
 - What the visitor sees when the cap or rate limit is hit, or a login is throttled.
 - Landing page per role after sign-in, and `callbackUrl` handling.
