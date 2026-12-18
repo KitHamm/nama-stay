@@ -18,3 +18,9 @@
 - 2026-12-18 16:01 tests: tests needed about feedback #2 no bcrypt hash when creation is refused before the lock - done
 - 2026-12-18 15:59 build: feedback #3 - hashIp and the sign-in throttle check in createDemoAccount moved inside the try, so a failure returns SERVER_ERROR_MESSAGE (app/actions/auth.ts)
 - 2026-12-18 16:05 kit: requested changes, round 2 (3 requests)
+- 2026-12-18 16:07 build: feedback #4 - authorize runs the throttle check, the bcrypt compare and the failure record in one transaction, locked per email and per IP with pg_advisory_xact_lock (lockSignInAttempts in lib/auth/login-throttle.ts)
+- 2026-12-18 16:07 build: feedback #5 - the same lock covers the per-email and per-IP sign-in limits (one commit with #4, since both change the same functions); the role switch's count and record (authorize-switch.ts) are not locked, as the request is about sign-in
+- 2026-12-18 16:07 build: feedback #6 - a valid password for an expired demo session returns null without recording a FAILED_SIGN_IN (lib/auth/authorize.ts)
+- 2026-12-18 16:07 build: record() in login-throttle.ts now prunes and inserts in order with the caller's client, not in a $transaction array, so it can run inside authorize's transaction
+- 2026-12-18 16:07 tests needed: feedback #4 and #5 need a concurrency test: parallel wrong-password authorize calls for one email, and for one IP with different emails, get at most five attempts past the throttle
+- 2026-12-18 16:07 tests needed: feedback #6 needs a test that a correct password for an expired demo session returns null and records no FAILED_SIGN_IN
