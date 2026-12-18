@@ -24,38 +24,40 @@ export async function authorize(raw: unknown, request?: Request) {
 	if (!parsed.success) return null;
 	const { email, password } = parsed.data;
 	const ipHash = hashIp(getClientIp(request?.headers));
-	// One transaction, locked per email and IP: the throttle check, the password compare and the failure record cannot
-	// interleave with another attempt for the same email or IP (standards §6). A throttled attempt throws, so it rolls
-	// back and records nothing.
-	return prisma.$transaction(async (tx) => {
+	// A short transaction, locked per email and IP (standards §6): the throttle check and the failure record of each
+	// attempt run one at a time per email and per IP, so parallel attempts count each other before they compare. The
+	// attempt is recorded as a failure up front, so the slow bcrypt compare below runs outside the transaction and holds
+	// no connection or lock. A throttled attempt throws, so it rolls back and records nothing.
+	const attemptId = await prisma.$transaction(async (tx) => {
 		await lockSignInAttempts(tx, email, ipHash);
 		if (await isSignInThrottled(ipHash, email, tx)) throw new TooManyAttempts();
-		const user = await tx.user.findUnique({
-			where: { email },
-			select: {
-				id: true,
-				email: true,
-				name: true,
-				role: true,
-				passwordHash: true,
-				demoSession: { select: { id: true, expiresAt: true } },
-			},
-		});
-		const valid = await bcrypt.compare(password, user?.passwordHash ?? DUMMY_HASH);
-		if (!user || !valid) {
-			await recordFailedSignIn(email, ipHash, tx);
-			return null;
-		}
-		// The right password for a demo session that has expired is not a failed guess: it is not recorded, so it
-		// can't use up the visitor's throttle. The same generic failure as a wrong password, with no record.
-		if (user.demoSession.expiresAt.getTime() <= Date.now()) return null;
-		return {
-			id: user.id,
-			email: user.email,
-			name: user.name,
-			role: user.role,
-			demoSessionId: user.demoSession.id,
-			demoExpiresAt: user.demoSession.expiresAt.getTime(),
-		};
+		return recordFailedSignIn(email, ipHash, tx);
 	});
+	const user = await prisma.user.findUnique({
+		where: { email },
+		select: {
+			id: true,
+			email: true,
+			name: true,
+			role: true,
+			passwordHash: true,
+			demoSession: { select: { id: true, expiresAt: true } },
+		},
+	});
+	const valid = await bcrypt.compare(password, user?.passwordHash ?? DUMMY_HASH);
+	// A wrong login keeps the failure recorded up front.
+	if (!user || !valid) return null;
+	// The right password is not a failed guess, whether or not its demo session has expired (feedback #6), so the row
+	// recorded up front is removed again. It can't use up the visitor's throttle.
+	await prisma.loginAttempt.deleteMany({ where: { id: attemptId } });
+	// A demo session is dead at expiresAt: the same generic failure as a wrong password, with no record.
+	if (user.demoSession.expiresAt.getTime() <= Date.now()) return null;
+	return {
+		id: user.id,
+		email: user.email,
+		name: user.name,
+		role: user.role,
+		demoSessionId: user.demoSession.id,
+		demoExpiresAt: user.demoSession.expiresAt.getTime(),
+	};
 }

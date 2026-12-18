@@ -29,3 +29,6 @@
 - 2026-12-18 16:09 tests: tests needed about feedback #6 expired demo session with the right password records no FAILED_SIGN_IN - done, unit and integration (the old integration and unit expectation of one recorded failure was updated, as feedback #6 changes it)
 - 2026-12-18 16:09 tests: tests needed about authorize.test.ts failing with prisma.$transaction is not a function - done, the prisma mock has $transaction running the callback with a mocked client, and the lock is mocked
 - 2026-12-18 16:15 kit: requested changes, round 3 (2 requests)
+- 2026-12-18 16:16 build: feedback #7 - bcrypt compare moved out of the transaction (lib/auth/authorize.ts); done by the same change as #8
+- 2026-12-18 16:16 build: feedback #8 - sign-in transaction is now short: lock, throttle check, insert a FAILED_SIGN_IN row (record returns its id); compare outside; a valid login deletes its own row, including an expired demo session's (lib/auth/authorize.ts, lib/auth/login-throttle.ts)
+- 2026-12-18 16:16 tests needed: feedback #8 needs a test for the new path: the compare runs outside the transaction, a valid login deletes its own row, a wrong login keeps it, and parallel attempts still count before compare. authorize.test.ts and the integration tests may fail on the new deleteMany call and the transaction shape

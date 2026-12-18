@@ -13,9 +13,9 @@ type Db = Prisma.TransactionClient;
 const windowStart = () => new Date(Date.now() - THROTTLE_WINDOW_MS);
 
 /**
- * Holds a transaction-scoped lock on this email and this IP, so a sign-in attempt's throttle check, password compare
- * and failure record run one at a time per email and per IP: parallel wrong passwords can't all pass the count before
- * any of them is recorded (standards §6). Taken in a fixed order so two attempts can't deadlock.
+ * Holds a transaction-scoped lock on this email and this IP, so a sign-in attempt's throttle check and failure record
+ * run one at a time per email and per IP: parallel wrong passwords can't all pass the count before any of them is
+ * recorded (standards §6). Taken in a fixed order so two attempts can't deadlock.
  */
 export async function lockSignInAttempts(db: Db, email: string, ipHash: string): Promise<void> {
 	await db.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`email:${email}`}))`;
@@ -45,8 +45,10 @@ export const recordFailedSignIn = (email: string, ipHash: string, db: Db = prism
 export const recordSwitch = (email: string, ipHash: string) => record("SWITCH", email, ipHash, prisma);
 
 // Rows older than the window are never read again, so every write prunes them: the table stays small without a job.
-// Run in order, so inside a caller's transaction the prune and the insert commit together.
-async function record(kind: LoginAttemptKind, email: string, ipHash: string, db: Db): Promise<void> {
+// Run in order, so inside a caller's transaction the prune and the insert commit together. Returns the new row's id,
+// so a caller can delete its own row later (see authorize).
+async function record(kind: LoginAttemptKind, email: string, ipHash: string, db: Db): Promise<string> {
 	await db.loginAttempt.deleteMany({ where: { createdAt: { lt: windowStart() } } });
-	await db.loginAttempt.create({ data: { kind, email, ipHash } });
+	const row = await db.loginAttempt.create({ data: { kind, email, ipHash }, select: { id: true } });
+	return row.id;
 }
