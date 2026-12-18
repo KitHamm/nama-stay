@@ -34,6 +34,9 @@ another visitor's data.
   owner at that moment. Only bcrypt hashes are stored, never the plain password. A lost password means creating a
   new demo account.
 - Unknown email or wrong password give the same generic message.
+- If the hourly limit is hit, the sign-in page says: "You've created several demo accounts recently. Try again in
+  about N minutes, or sign in with one you already have." If the 200 cap is hit: "The studio is fully booked with
+  demo visitors right now. Try again soon." Nothing is created, and the page stays usable.
 - No account exists outside a demo session: the seeded shared admin (`admin@nama-stay.demo` in `prisma/seed.ts`) is
   removed. The seed no longer creates users, and the "reseed the admin account" job in demo-maintenance and the
   feature list is no longer needed.
@@ -64,7 +67,6 @@ Differs from the design: (to settle)
 ## Done when
 
 ## Open questions
-- What the visitor sees when the cap or rate limit is hit, or a login is throttled.
 - Landing page per role after sign-in, and `callbackUrl` handling.
 - Which pages and chrome this feature builds.
 - What happens to a signed-in session when its demo session expires or is purged.
