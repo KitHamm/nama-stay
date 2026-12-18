@@ -3,7 +3,11 @@ import { z } from "zod";
 import { getClientIp, hashIp } from "@/lib/auth/client-ip";
 import { TooManyAttempts } from "@/lib/auth/errors";
 import { isSignInThrottled, lockSignInAttempts, recordFailedSignIn } from "@/lib/auth/login-throttle";
+import { createLogger } from "@kithamm/logger";
+import { toError } from "@/lib/to-error";
 import { prisma } from "@/lib/prisma";
+
+const log = createLogger("authorize");
 
 export const credentialsSchema = z.object({
 	email: z.string().trim().max(254).toLowerCase().email(),
@@ -49,7 +53,12 @@ export async function authorize(raw: unknown, request?: Request) {
 	if (!user || !valid) return null;
 	// The right password is not a failed guess, whether or not its demo session has expired (feedback #6), so the row
 	// recorded up front is removed again. It can't use up the visitor's throttle.
-	await prisma.loginAttempt.deleteMany({ where: { id: attemptId } });
+	// A failing delete (a database blip) must not fail a correct sign-in: the stray row is the lesser harm (feedback #9).
+	try {
+		await prisma.loginAttempt.deleteMany({ where: { id: attemptId } });
+	} catch (error) {
+		log.error("Could not remove the failed-attempt row after a correct password", {}, toError(error));
+	}
 	// A demo session is dead at expiresAt: the same generic failure as a wrong password, with no record.
 	if (user.demoSession.expiresAt.getTime() <= Date.now()) return null;
 	return {

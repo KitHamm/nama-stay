@@ -35,3 +35,5 @@
 - 2026-12-18 16:16 build: test:silent after round 3: 7 failures, all in __tests__/unit/lib/auth/authorize.test.ts with "Cannot read properties of undefined (reading 'deleteMany')", because its prisma mock has no loginAttempt.deleteMany; left for the test writer
 - 2026-12-18 16:18 tests: tests needed about feedback #8 new sign-in path (compare outside the transaction, valid login deletes its own row, wrong login keeps it, parallel attempts count before compare) - done, unit mock gained loginAttempt.deleteMany with new tests; integration test added for own-row removal; parallel tests already cover counting
 - 2026-12-18 16:20 kit: requested changes, round 4 (1 requests)
+- 2026-12-18 16:21 build: feedback #9 - the cleanup delete after a correct password is wrapped in try/catch; a failure is logged and the sign-in still succeeds (lib/auth/authorize.ts)
+- 2026-12-18 16:21 tests needed: feedback #9 needs a test that a failing loginAttempt.deleteMany still signs the visitor in (and logs it)
