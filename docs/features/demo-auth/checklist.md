@@ -8,7 +8,7 @@
 - [x] 8. Demo session creation
 - [x] 9. DAL: expiry, role pages and the signed-in user
 - [x] 10. Auth server actions
-- [ ] 11. Sign-in page
+- [x] 11. Sign-in page
 - [ ] 12. Account and admin landing pages
 - [ ] 13. Temporary site header
 - [ ] 14. Docs
