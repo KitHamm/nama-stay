@@ -13,7 +13,7 @@ export function SwitchRoleButton({ currentRole }: SwitchRoleButtonProps) {
 	const [state, formAction, pending] = useActionState<ActionResponse | undefined>(switchDemoRole, undefined);
 	const label = currentRole === "ADMIN" ? "Switch to dog owner" : "Switch to studio admin";
 	return (
-		<form action={formAction} className="flex flex-col items-end gap-1">
+		<form action={formAction} className="flex flex-col items-start gap-1">
 			<Button type="submit" variant="quiet" size="sm" pending={pending}>
 				{pending ? "Switching…" : label}
 			</Button>

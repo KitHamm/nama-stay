@@ -16,14 +16,17 @@ export async function SiteHeader() {
 					<Image src="/brand/nama-stay-lockup.svg" alt="Nama-Stay" width={151} height={32} priority />
 				</Link>
 				{user ? (
-					<div className="flex flex-wrap items-center justify-end gap-2">
+					// The status text sits above the buttons on small screens and beside them from sm up.
+					<div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:justify-end">
 						<span className="text-sm text-ink-muted">Signed in as {user.role === "ADMIN" ? "studio admin" : "dog owner"}</span>
-						<SwitchRoleButton currentRole={user.role} />
-						<form action={signOutAction}>
-							<Button type="submit" variant="secondary" size="sm">
-								Sign out
-							</Button>
-						</form>
+						<div className="flex flex-wrap items-center gap-2">
+							<SwitchRoleButton currentRole={user.role} />
+							<form action={signOutAction}>
+								<Button type="submit" variant="secondary" size="sm">
+									Sign out
+								</Button>
+							</form>
+						</div>
 					</div>
 				) : (
 					<ButtonLink href="/sign-in" size="sm">
