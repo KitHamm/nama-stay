@@ -1,15 +1,112 @@
 @import "tailwindcss";
 
-/* Placeholder tokens. The first designed feature replaces these with the role-named tokens from docs/design (§11). */
+/* Design tokens from docs/design/nama-stay, named by role (standards §11). From here on the built app, not the
+   design, is the reference. All text pairs meet WCAG 2.2 AA; border-strong and focus meet 3:1 against surface. */
 @theme {
-	--color-surface: #ffffff;
-	--color-ink: #171717;
-	--font-sans: var(--font-geist-sans);
-	--font-mono: var(--font-geist-mono);
+	--color-surface: #f7f3ec; /* page background */
+	--color-surface-raised: #fffefb; /* cards, inputs */
+	--color-surface-sunken: #efe9dd; /* quiet panels, disabled controls */
+	--color-ink: #222b26;
+	--color-ink-muted: #56635b;
+	--color-brand: #3e5c4c; /* primary actions, links */
+	--color-brand-hover: #324b3e;
+	--color-brand-contrast: #fbf8f2; /* text on brand */
+	--color-brand-soft: #dde7dd;
+	--color-accent: #8f4a33; /* eyebrows */
+	--color-accent-soft: #f1ddd2;
+	--color-border: #ddd5c5; /* decorative dividers */
+	--color-border-strong: #857f6d; /* input and control edges */
+	--color-focus: #2b5d8e;
+	--color-success: #2c6445;
+	--color-success-soft: #dcebdd;
+	--color-warning: #6e4a00;
+	--color-warning-soft: #f8e8c4;
+	--color-danger: #a03526;
+	--color-danger-soft: #f6dcd6;
+	--color-info: #24527a;
+	--color-info-soft: #dce8f2;
+
+	/* Soft serif for display (20px and up), humanist sans for reading. The first var is set by next/font in app/layout.tsx. */
+	--font-display: var(--font-cormorant), "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+	--font-sans: var(--font-figtree), "Avenir Next", Seravek, "Gill Sans", "Trebuchet MS", system-ui, sans-serif;
+
+	--text-xs: 0.8125rem;
+	--text-xs--line-height: 1.5;
+	--text-sm: 0.9375rem;
+	--text-sm--line-height: 1.55;
+	--text-base: 1.0625rem;
+	--text-base--line-height: 1.65;
+	--text-lg: 1.25rem;
+	--text-lg--line-height: 1.5;
+	--text-xl: 1.5rem;
+	--text-xl--line-height: 1.35;
+	--text-2xl: 1.875rem;
+	--text-2xl--line-height: 1.2;
+	--text-3xl: 2.5rem;
+	--text-3xl--line-height: 1.12;
+	--text-4xl: 3.25rem;
+	--text-4xl--line-height: 1.05;
+	--text-5xl: 4.25rem;
+	--text-5xl--line-height: 1;
+	--tracking-eyebrow: 0.14em;
+
+	/* Soft, never sharp. Controls (buttons, inputs) use radius-sm. */
+	--radius-sm: 0.5rem;
+	--radius-md: 0.875rem;
+	--radius-lg: 1.25rem;
+	--radius-xl: 1.75rem;
+	--radius-full: 9999px;
+
+	--shadow-soft: 0 1px 2px rgb(34 43 38 / 0.04), 0 6px 20px rgb(34 43 38 / 0.06);
+	--shadow-raised: 0 2px 4px rgb(34 43 38 / 0.05), 0 12px 32px rgb(34 43 38 / 0.09);
+	--shadow-overlay: 0 8px 16px rgb(34 43 38 / 0.08), 0 28px 64px rgb(34 43 38 / 0.18);
+
+	--ease-calm: cubic-bezier(0.25, 0.6, 0.3, 1);
+
+	/* The design's narrow reading column (sign-in and other single-column pages). */
+	--container-narrow: 46rem;
 }
 
-body {
-	background: var(--color-surface);
-	color: var(--color-ink);
-	font-family: var(--font-sans), Arial, Helvetica, sans-serif;
+@layer base {
+	body {
+		background: var(--color-surface);
+		color: var(--color-ink);
+		font-family: var(--font-sans);
+		font-size: var(--text-base);
+		line-height: var(--text-base--line-height);
+		-webkit-font-smoothing: antialiased;
+	}
+	h1,
+	h2,
+	h3 {
+		font-family: var(--font-display);
+		font-weight: 500;
+		letter-spacing: -0.005em;
+		text-wrap: balance;
+	}
+	a {
+		color: var(--color-brand);
+		text-underline-offset: 0.2em;
+		text-decoration-thickness: 1px;
+	}
+	a:hover {
+		color: var(--color-brand-hover);
+		text-decoration-thickness: 2px;
+	}
+	:focus-visible {
+		outline: 3px solid var(--color-focus);
+		outline-offset: 3px;
+	}
+	[tabindex="-1"]:focus {
+		outline: none;
+	}
+	@media (prefers-reduced-motion: reduce) {
+		*,
+		*::before,
+		*::after {
+			animation-duration: 0.001ms !important;
+			transition-duration: 0.001ms !important;
+			scroll-behavior: auto !important;
+		}
+	}
 }

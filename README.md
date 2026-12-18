@@ -43,7 +43,7 @@ Detail in [docs/feature-list.md](docs/feature-list.md).
 <!-- kit:tracker -->
 | Item | Phase | Status | Detail |
 | --- | --- | --- | --- |
-| demo-auth | MVP | planned | Credentials auth, demo sign-in, roles |
+| demo-auth | MVP | merged | Credentials auth, demo sign-in, roles |
 | studio-schema | MVP | planned | Schema and seed for classes and sessions |
 | public-pages | MVP | planned | Home, classes, instructors, FAQ, notices |
 | timetable | MVP | planned | Public weekly timetable |
