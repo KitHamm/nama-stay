@@ -18,7 +18,10 @@ another visitor's data.
 - Credentials sign-in (bcrypt, JWT sessions, role checks at the DAL, login throttling).
 - The `DemoSession` model that owns a demo's logins and, later, all its data.
 - Creating a demo session (owner login plus admin login, generated credentials) behind a cap and a rate limit.
-- Showing the visitor their credentials, plus the sign-in page and account chrome.
+- Showing the visitor their credentials once, after creation.
+- Pages: `/sign-in` (form, create-demo button, limit, throttle and expired messages), the show-once credentials page,
+  and bare `/account` and `/admin` landing pages that show who is signed in. A small temporary header carries
+  sign-in, sign-out and the role switch; public-pages later replaces it with the designed topbar and drawer.
 ### Out
 - Public registration, password reset, email verification (not planned).
 - The scheduled purge of expired demo sessions (`demo-maintenance`); this feature only records the expiry.
@@ -71,6 +74,11 @@ another visitor's data.
   first, client-supplied entry. IPs are stored only as a salted hash.
 
 ## UI and content
+- `/sign-in`: the page head, a notice (in place of "register") that visitors can create a demo account that lasts 24
+  hours with a "Create a 24-hour demo account" button, a divider, and the email and password form. The designed
+  "Try as..." one-click cards are replaced by the single create button.
+- Form errors follow the design's pattern (error summary plus field errors, focus moved to the summary). Sign-in
+  failures use one generic message. Tone stays clear and plain in forms and errors.
 
 ## Design
 Screens: (to settle)
@@ -79,4 +87,4 @@ Differs from the design: (to settle)
 ## Done when
 
 ## Open questions
-- Which pages and chrome this feature builds.
+- Design round: which screens, and differences from the design.
