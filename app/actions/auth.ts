@@ -62,15 +62,15 @@ export async function signInWithPassword(_prev: SignInFormResponse | undefined, 
  * Public on purpose: anyone may create a demo account. The per-IP limit and the live-demo cap are the guard.
  */
 export async function createDemoAccount(): Promise<ActionPayloadResponse<DemoCredentials>> {
-	const ipHash = hashIp(getClientIp(await headers()));
-	// The new owner is signed in straight away, through the login throttle: refuse now rather than create an account
-	// the visitor can't be signed in to.
-	if (await isSignInThrottled(ipHash)) {
-		log.warn("Refused demo creation, IP throttled");
-		return err(TOO_MANY_ATTEMPTS_MESSAGE, "FORBIDDEN");
-	}
 	let result: CreateDemoSessionResult;
 	try {
+		const ipHash = hashIp(getClientIp(await headers()));
+		// The new owner is signed in straight away, through the login throttle: refuse now rather than create an account
+		// the visitor can't be signed in to.
+		if (await isSignInThrottled(ipHash)) {
+			log.warn("Refused demo creation, IP throttled");
+			return err(TOO_MANY_ATTEMPTS_MESSAGE, "FORBIDDEN");
+		}
 		result = await createDemoSession(ipHash);
 	} catch (error) {
 		log.error("Failed to create a demo session", {}, toError(error));

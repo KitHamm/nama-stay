@@ -14,3 +14,4 @@
 - 2026-12-18 15:58 tests needed: feedback #1 needs unit tests for hashIp/ipBucket (IPv6 /64 sharing, IPv4-mapped as IPv4, IPv4 hash unchanged)
 - 2026-12-18 15:59 build: feedback #2 - createDemoSession runs the hourly-limit and live-cap check without the lock before bcrypt, and keeps the locked re-check in the transaction (lib/demo/create-demo-session.ts)
 - 2026-12-18 15:59 tests needed: feedback #2 needs a test that no bcrypt hash happens when the creation is refused (before the lock)
+- 2026-12-18 15:59 build: feedback #3 - hashIp and the sign-in throttle check in createDemoAccount moved inside the try, so a failure returns SERVER_ERROR_MESSAGE (app/actions/auth.ts)
