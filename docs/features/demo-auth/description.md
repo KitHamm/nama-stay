@@ -50,6 +50,10 @@ another visitor's data.
 - `User` gains a link to its `DemoSession`; every later feature's rows carry the demo session too.
 
 ## Security and privacy
+- Login throttle: after 5 failed attempts in 15 minutes for the same email, or from the same IP, further attempts
+  are refused with "Too many attempts, try again in a few minutes". Enforced in `authorize`, not only in the action.
+- The visitor's IP is read from the value nginx appends (`X-Real-IP`, or the last `X-Forwarded-For` entry), never the
+  first, client-supplied entry. IPs are stored only as a salted hash.
 
 ## UI and content
 
@@ -60,7 +64,6 @@ Differs from the design: (to settle)
 ## Done when
 
 ## Open questions
-- Reading the visitor's IP behind nginx, and the login throttle numbers (attempts, window, lockout).
 - What the visitor sees when the cap or rate limit is hit, or a login is throttled.
 - Landing page per role after sign-in, and `callbackUrl` handling.
 - Which pages and chrome this feature builds.
