@@ -101,15 +101,19 @@ describe("SignInForm", () => {
 		expect(screen.getByRole("link", { name: "Enter your password." })).toHaveAttribute("href", "#sign-in-password");
 	});
 
-	it("shows the generic failure in a focused alert and keeps the email", async () => {
+	it("shows the generic failure in an alert, focuses the password field, links them and keeps the email", async () => {
 		const message = "That email and password don't match a demo account. Check them, or create a new demo account.";
 		signInWithPassword.mockResolvedValue({ ok: false, code: "NOT_AUTHORIZED", message });
 		render(<SignInPanel notice={null} />);
 		await userEvent.type(screen.getByLabelText(/Email address/), "a@b.co");
 		await userEvent.type(screen.getByLabelText(/Password/), "bad");
 		await userEvent.click(screen.getByRole("button", { name: "Sign in" }));
-		const alert = (await screen.findByText(message)).closest("[tabindex='-1']") as HTMLElement;
-		await waitFor(() => expect(alert).toHaveFocus());
+		const alert = (await screen.findByText(message)).closest("[role='alert']") as HTMLElement;
+		expect(alert).toBeInTheDocument();
+		const password = screen.getByLabelText(/Password/);
+		await waitFor(() => expect(password).toHaveFocus());
+		expect(alert).not.toHaveFocus();
+		expect(password).toHaveAttribute("aria-describedby", alert.id);
 		expect(screen.getByLabelText(/Email address/)).toHaveValue("a@b.co");
 	});
 

@@ -22,6 +22,8 @@ Tests written up to: d91998d19fc6fad8181e85875e772bbd03ffc140
 - `authorizeSwitch` with real encoded JWTs: own other login only, body ignored, forged/missing cookie, expiry, throttle by IP and demo session, SWITCH records - `__tests__/integration/lib/auth/authorize-switch.test.ts` (integration)
 - Seed creates no users - `__tests__/unit/prisma/seed.test.ts` (unit, source check)
 - Shared helpers updated: `__tests__/utils/db.ts` (`createUser`, `createDemoSession`, `createDemoPair`, `createLoginAttempt`)
+- Credentials view: leave-page warning, note, copy button and statuses, select-all (feedback #10, #11) - `__tests__/unit/app/sign-in/_components/DemoCredentials.test.tsx` (unit)
+- Generic sign-in failure focuses the password field, linked to the alert (feedback #12; the old "alert has focus" expectation was updated) - `__tests__/unit/app/sign-in/_components/SignInPanel.test.tsx` (unit)
 
 ## Not covered
 - Full Auth.js endpoint POST (`/api/auth/callback/credentials`) and the real cookie flow - needs an e2e journey; `authorize` is proved directly instead (standards section 6)
