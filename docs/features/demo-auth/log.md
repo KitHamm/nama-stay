@@ -17,3 +17,4 @@
 - 2026-12-18 16:01 tests: tests needed about feedback #1 hashIp/ipBucket (IPv6 /64 sharing, IPv4-mapped as IPv4, IPv4 hash unchanged) - done
 - 2026-12-18 16:01 tests: tests needed about feedback #2 no bcrypt hash when creation is refused before the lock - done
 - 2026-12-18 15:59 build: feedback #3 - hashIp and the sign-in throttle check in createDemoAccount moved inside the try, so a failure returns SERVER_ERROR_MESSAGE (app/actions/auth.ts)
+- 2026-12-18 16:05 kit: requested changes, round 2 (3 requests)
