@@ -13,4 +13,4 @@
 - [x] 13. Temporary site header
 - [x] 14. Docs
 - [x] 15. Leave-page warning on the credentials view
-- [ ] 16. Copy-password button on the credentials view
+- [x] 16. Copy-password button on the credentials view
