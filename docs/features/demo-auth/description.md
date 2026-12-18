@@ -25,6 +25,10 @@ another visitor's data.
 - Dogs, bookings, timetable and inbox data (later features, which must scope to the demo session).
 
 ## User journeys
+- Landing: after sign-in an owner lands on `/account` and an admin on `/admin`. If sign-in was triggered by a
+  protected page, they return to it only when it is a same-site path their role may open; otherwise they get their
+  role home. External URLs and `//host` tricks are ignored. After creating a demo account the visitor lands on the
+  show-once credentials page (signed in as the owner), then continues to `/account`.
 
 ## Rules and edge cases
 - A demo session expires 24 hours after creation.
@@ -71,5 +75,4 @@ Differs from the design: (to settle)
 ## Done when
 
 ## Open questions
-- Landing page per role after sign-in, and `callbackUrl` handling.
 - Which pages and chrome this feature builds.
