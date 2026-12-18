@@ -43,3 +43,4 @@
 - 2026-12-18 16:26 plan problem: Kit asked in review for a copy-password button, which plan.md lists as out of scope (feedback.md #11)
 - 2026-12-18 16:28 spec: plan updated for the plan problems about the leave-page warning (feedback.md #10, step 15) and the copy-password button (feedback.md #11, step 16; removed from Out of scope)
 - 2026-12-18 16:40 spec: plan updated for the plan problem about the copy-password button (feedback.md #11, step 16; removed from Out of scope)
+- 2026-12-18 16:31 build: step 15 - the leave-page note uses a string expression ({"Don't leave..."}) because react/no-unescaped-entities rejects a bare apostrophe in JSX
