@@ -28,7 +28,11 @@ another visitor's data.
 
 ## Rules and edge cases
 - A demo session expires 24 hours after creation.
-- Both logins of a demo session are generated together with random credentials.
+- Both logins of a demo session are generated together: two emails (an owner one and an admin one, unique per demo
+  session) and ONE random password shared by both, so there is less to forget.
+- The credentials are shown once, right after creation, with a note to save them; the visitor is signed in as the
+  owner at that moment. Only bcrypt hashes are stored, never the plain password. A lost password means creating a
+  new demo account.
 - Unknown email or wrong password give the same generic message.
 - Studio data is copied per demo session: creating a demo session clones a template timetable (class types, weekly
   schedule, dated sessions) into it, so the visitor's admin edits and the remaining spots reflect only that demo
@@ -36,7 +40,7 @@ another visitor's data.
   step that studio-schema extends with the cloning. The cap (200 live) and the 24-hour purge keep the row count bounded.
 
 ## Data
-- `DemoSession`: id, createdAt, expiresAt, the creating IP (hashed), and the credentials shown to the visitor.
+- `DemoSession`: id, createdAt, expiresAt, and the creating IP (hashed). No plain-text password is stored anywhere.
 - `User` gains a link to its `DemoSession`; every later feature's rows carry the demo session too.
 
 ## Security and privacy
@@ -51,7 +55,6 @@ Differs from the design: (to settle)
 
 ## Open questions
 - Does a seeded shared admin still exist, or is every admin login part of a demo session?
-- Where are credentials shown, and are they stored in plain text (earlier choice, now being reconsidered)?
 - Throttle and rate-limit counter storage, and reading the visitor's IP behind nginx.
 - What the visitor sees when the cap or rate limit is hit, or a login is throttled.
 - Landing page per role after sign-in, and `callbackUrl` handling.
