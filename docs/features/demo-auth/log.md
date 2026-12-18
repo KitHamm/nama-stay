@@ -3,3 +3,5 @@
 - 2026-12-18 15:27 build: prisma migrate dev --create-only refuses non-interactive runs, so the migration was written by hand (plan's fallback) as prisma/migrations/20261218153000_demo_auth; migrate dev then applied it cleanly
 - 2026-12-18 15:27 tests needed: __tests__/utils/db.ts createUser must create or take a DemoSession (User.demoSessionId is now required); also add a createDemoSession factory
 - 2026-12-18 15:32 build: the admin landing page's lead and footnote are written to mirror /account (the plan gives the title and eyebrow only)
+- 2026-12-18 15:34 tests needed: __tests__/unit/auth.test.ts fails to load because lib/auth/errors.ts (imported through authorize-switch.ts and auth.ts) takes CredentialsSignin from the next-auth mock, which doesn't export it; the mock needs CredentialsSignin (plan: the test writer updates auth.test.ts)
+- 2026-12-18 15:34 tests needed: __tests__/unit/lib/auth/authorize.test.ts fails to load ("Cannot find module next/server" from next-auth via lib/auth/errors.ts); it needs the next-auth edge mocked or errors.ts's import handled in the test, plus the throttle and AUTH_SECRET mocks the plan lists
