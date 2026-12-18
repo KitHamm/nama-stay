@@ -1,4 +1,4 @@
-Tests written up to: dce488d6d0df1601f8365097c517c794eecf8ad9
+Tests written up to: b4f5db6e5394bb68d3ef85a5940f7508cb473a30
 
 ## Covered
 - Sign-in `authorize`: right login, generic null for unknown/wrong/expired, failure recording, bad input, throttle throw - `__tests__/unit/lib/auth/authorize.test.ts` (unit), `__tests__/integration/lib/auth/authorize.test.ts` (integration, real throttle: per email, per IP, 15-minute window)
