@@ -54,3 +54,4 @@
 - 2026-12-18 16:35 tests: tests needed about feedback #10 and #11 DemoCredentials leave-page warning and copy button - done, __tests__/unit/app/sign-in/_components/DemoCredentials.test.tsx covers beforeunload, the note, writeText, both status messages and select-all
 - 2026-12-18 16:35 tests: tests needed about feedback #12 generic failure focuses the password field and links it to the alert - done, SignInPanel.test.tsx; field errors still focus the summary in the existing test
 - 2026-12-18 16:35 tests: tests needed about SignInPanel.test.tsx line 112 expecting the alert to have focus - done, updated as feedback #12 deliberately changes it
+- 2026-12-18 16:40 kit: requested changes, round 6 (5 requests)
