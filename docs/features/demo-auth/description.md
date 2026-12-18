@@ -81,10 +81,28 @@ another visitor's data.
   failures use one generic message. Tone stays clear and plain in forms and errors.
 
 ## Design
-Screens: (to settle)
-Differs from the design: (to settle)
+Screens: docs/design/nama-stay/01-nama-stay-sit-stay-stretch.html (the Sign in screen, with its validation-errors
+state and its "sign in to see that page" state). The show-once credentials page, `/account` and `/admin` have no
+design and follow the existing screens and tokens.
+Differs from the design:
+- The two one-click "Try as..." cards are replaced by one notice and a "Create a 24-hour demo account" button.
+- The design's hint ("any email, any password of 8 or more characters, an email containing admin signs in as the
+  admin") is removed: it is faked, and the real form only signs in to existing accounts.
+- The real form does not enforce a minimum password length on sign-in (only that one is entered); the design's
+  8-character check was a fake.
+- States the design does not show are added: too many attempts, creation limit hit, studio full, demo expired, and
+  wrong email or password (one generic message).
+- The design's `?need=admin|owner` notice becomes "Sign in as a studio admin / dog owner to see that page".
 
 ## Done when
+- On `/sign-in` I press "Create a 24-hour demo account", see an email each for the owner and the admin plus one
+  shared password, once, and I am signed in as the owner on `/account`.
+- I can switch to the studio admin and back, and sign out and back in with the saved email and password.
+- A second browser creating its own demo account cannot see or reach anything of mine, in either role, and an owner
+  cannot open `/admin`.
+- Wrong passwords five times get "Too many attempts", including when posted straight to the Auth.js endpoint.
+- The sixth demo account created from one IP in an hour is refused with the message; the 201st live demo is refused.
+- After `expiresAt` my logins stop working and I am sent to `/sign-in` with the expired message.
+- No plain-text password is stored, and no seeded admin exists.
 
 ## Open questions
-- Design round: which screens, and differences from the design.
