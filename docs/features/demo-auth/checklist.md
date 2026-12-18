@@ -6,7 +6,7 @@
 - [x] 6. Credentials sign-in: authorize, token and session
 - [x] 7. Role switch provider
 - [x] 8. Demo session creation
-- [ ] 9. DAL: expiry, role pages and the signed-in user
+- [x] 9. DAL: expiry, role pages and the signed-in user
 - [ ] 10. Auth server actions
 - [ ] 11. Sign-in page
 - [ ] 12. Account and admin landing pages
