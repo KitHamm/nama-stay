@@ -56,3 +56,4 @@
 - 2026-12-18 16:35 tests: tests needed about SignInPanel.test.tsx line 112 expecting the alert to have focus - done, updated as feedback #12 deliberately changes it
 - 2026-12-18 16:40 kit: requested changes, round 6 (5 requests)
 - 2026-12-18 16:42 build: feedback #13 and #14 - the header stacks the status text above the buttons below sm and sits beside them from sm up; the switch error is left-aligned under its button (components/SiteHeader.tsx, components/SwitchRoleButton.tsx)
+- 2026-12-18 16:42 build: feedback #15 - the shared "Signed in as" lead is components/SignedInLead.tsx, used as PageHeader's lead by the account and admin pages

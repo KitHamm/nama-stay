@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { SignedInLead } from "@/components/SignedInLead";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { requireOwnerPage } from "@/lib/dal";
 
@@ -11,11 +12,7 @@ export default async function AccountPage() {
 			<PageHeader
 				eyebrow="Dog owner"
 				title="Your account"
-				lead={
-					<>
-						Signed in as {session.user.name} ({session.user.email}).
-					</>
-				}
+				lead={<SignedInLead name={session.user.name} email={session.user.email} />}
 			/>
 			<div className="mx-auto w-full max-w-6xl px-5 pb-16">
 				<p className="max-w-2xl text-ink-muted">This demo account and everything in it is deleted 24 hours after it was created.</p>
