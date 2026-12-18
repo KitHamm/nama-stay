@@ -4,7 +4,7 @@
 - [x] 4. Auth helpers: messages, errors, client IP, landing paths, form schema, notices
 - [x] 5. Login throttle
 - [x] 6. Credentials sign-in: authorize, token and session
-- [ ] 7. Role switch provider
+- [x] 7. Role switch provider
 - [ ] 8. Demo session creation
 - [ ] 9. DAL: expiry, role pages and the signed-in user
 - [ ] 10. Auth server actions

@@ -2,6 +2,7 @@ import NextAuth from "next-auth";
 import Credentials from "next-auth/providers/credentials";
 import { authConfig } from "@/auth.config";
 import { authorize } from "@/lib/auth/authorize";
+import { authorizeSwitch } from "@/lib/auth/authorize-switch";
 import { prisma } from "@/lib/prisma";
 
 // How long a signed-in token is trusted before the user and their demo session are looked up again (a deleted user,
@@ -11,7 +12,10 @@ const RECHECK_MS = 5 * 60 * 1000;
 // Credentials sign-in (email and password) and the demo role switch. Every login belongs to a demo session.
 export const { handlers, auth, signIn, signOut } = NextAuth({
 	...authConfig,
-	providers: [Credentials({ authorize })],
+	providers: [
+		Credentials({ authorize }),
+		Credentials({ id: "demo-switch", name: "Demo role switch", authorize: authorizeSwitch }),
+	],
 	callbacks: {
 		...authConfig.callbacks,
 		async jwt({ token, user }) {
