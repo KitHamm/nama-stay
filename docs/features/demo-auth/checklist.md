@@ -1,0 +1,14 @@
+- [ ] 1. Data model, migration and seed
+- [ ] 2. Design tokens and fonts
+- [ ] 3. Shared UI kit
+- [ ] 4. Auth helpers: messages, errors, client IP, landing paths, form schema, notices
+- [ ] 5. Login throttle
+- [ ] 6. Credentials sign-in: authorize, token and session
+- [ ] 7. Role switch provider
+- [ ] 8. Demo session creation
+- [ ] 9. DAL: expiry, role pages and the signed-in user
+- [ ] 10. Auth server actions
+- [ ] 11. Sign-in page
+- [ ] 12. Account and admin landing pages
+- [ ] 13. Temporary site header
+- [ ] 14. Docs
