@@ -24,3 +24,4 @@
 - 2026-12-18 16:07 build: record() in login-throttle.ts now prunes and inserts in order with the caller's client, not in a $transaction array, so it can run inside authorize's transaction
 - 2026-12-18 16:07 tests needed: feedback #4 and #5 need a concurrency test: parallel wrong-password authorize calls for one email, and for one IP with different emails, get at most five attempts past the throttle
 - 2026-12-18 16:07 tests needed: feedback #6 needs a test that a correct password for an expired demo session returns null and records no FAILED_SIGN_IN
+- 2026-12-18 16:08 tests needed: __tests__/unit/lib/auth/authorize.test.ts (10 tests) fails with "prisma.$transaction is not a function": authorize now runs the check, compare and record in prisma.$transaction under the advisory lock (feedback #4/#5), so its prisma mock needs $transaction (running the callback with the mocked client) and $executeRaw for the lock
