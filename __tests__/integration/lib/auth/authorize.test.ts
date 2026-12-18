@@ -50,6 +50,14 @@ describe("authorize against the database", () => {
 		expect(await failures()).toBe(0);
 	});
 
+	it("removes only its own up-front row on a right password, keeping earlier failures", async () => {
+		const { owner } = await createDemoPair({ password: "right-pw" });
+		await authorize({ email: owner.email, password: "wrong" }, request());
+		await authorize({ email: owner.email, password: "wrong" }, request());
+		for (let i = 0; i < 6; i++) expect(await authorize({ email: owner.email, password: "right-pw" }, request())).not.toBeNull();
+		expect(await failures()).toBe(2);
+	});
+
 	it("lets at most 5 parallel wrong-password attempts for one email through the throttle", async () => {
 		const { owner } = await createDemoPair({ password: "right-pw" });
 		const results = await Promise.allSettled(

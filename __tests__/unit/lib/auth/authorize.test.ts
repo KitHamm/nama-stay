@@ -1,10 +1,12 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const { findUnique, compare, isSignInThrottled, recordFailedSignIn, lockSignInAttempts, tx, transaction } = vi.hoisted(() => {
+const { findUnique, deleteMany, compare, isSignInThrottled, recordFailedSignIn, lockSignInAttempts, tx, transaction } = vi.hoisted(() => {
 	const findUnique = vi.fn();
+	const deleteMany = vi.fn();
 	const tx = { user: { findUnique } };
 	return {
 		findUnique,
+		deleteMany,
 		tx,
 		transaction: vi.fn(async (callback: (client: typeof tx) => unknown) => callback(tx)),
 		lockSignInAttempts: vi.fn(),
@@ -14,7 +16,7 @@ const { findUnique, compare, isSignInThrottled, recordFailedSignIn, lockSignInAt
 	};
 });
 vi.mock("next-auth", () => ({ CredentialsSignin: class CredentialsSignin extends Error {} }));
-vi.mock("@/lib/prisma", () => ({ prisma: { user: { findUnique }, $transaction: transaction } }));
+vi.mock("@/lib/prisma", () => ({ prisma: { user: { findUnique }, loginAttempt: { deleteMany }, $transaction: transaction } }));
 vi.mock("bcryptjs", () => ({ default: { compare } }));
 vi.mock("@/lib/auth/login-throttle", () => ({ isSignInThrottled, recordFailedSignIn, lockSignInAttempts }));
 
@@ -41,7 +43,7 @@ describe("authorize", () => {
 		vi.useFakeTimers();
 		vi.setSystemTime(NOW);
 		isSignInThrottled.mockResolvedValue(false);
-		recordFailedSignIn.mockResolvedValue(undefined);
+		recordFailedSignIn.mockResolvedValue("attempt-1");
 		return () => {
 			vi.useRealTimers();
 			vi.unstubAllEnvs();
@@ -62,7 +64,40 @@ describe("authorize", () => {
 		});
 		expect(result).not.toHaveProperty("passwordHash");
 		expect(compare).toHaveBeenCalledWith("pw", "real-hash");
-		expect(recordFailedSignIn).not.toHaveBeenCalled();
+	});
+
+	it("deletes its own up-front attempt row after a right password", async () => {
+		findUnique.mockResolvedValue(user);
+		compare.mockResolvedValue(true);
+		await authorize({ email: "a@b.co", password: "pw" }, request());
+		expect(deleteMany).toHaveBeenCalledTimes(1);
+		expect(deleteMany).toHaveBeenCalledWith({ where: { id: "attempt-1" } });
+	});
+
+	it("keeps the attempt row after a wrong password or unknown email", async () => {
+		findUnique.mockResolvedValue(user);
+		compare.mockResolvedValue(false);
+		await authorize({ email: "a@b.co", password: "bad" }, request());
+		findUnique.mockResolvedValue(null);
+		await authorize({ email: "x@y.co", password: "bad" }, request());
+		expect(deleteMany).not.toHaveBeenCalled();
+	});
+
+	it("records the attempt inside the transaction but runs the bcrypt compare after it ends", async () => {
+		let transactionDone = false;
+		transaction.mockImplementationOnce(async (callback) => {
+			const result = await callback(tx);
+			transactionDone = true;
+			return result;
+		});
+		findUnique.mockResolvedValue(user);
+		compare.mockImplementation(async () => {
+			expect(transactionDone).toBe(true);
+			return true;
+		});
+		await authorize({ email: "a@b.co", password: "pw" }, request());
+		expect(compare).toHaveBeenCalledTimes(1);
+		expect(recordFailedSignIn.mock.invocationCallOrder[0]).toBeLessThan(compare.mock.invocationCallOrder[0]);
 	});
 
 	it("trims and lowercases the email before the lookup", async () => {
@@ -99,7 +134,7 @@ describe("authorize", () => {
 		findUnique.mockResolvedValue({ ...user, demoSession: { id: "d1", expiresAt: new Date(NOW.getTime() - 1000) } });
 		compare.mockResolvedValue(true);
 		expect(await authorize({ email: "a@b.co", password: "pw" }, request())).toBeNull();
-		expect(recordFailedSignIn).not.toHaveBeenCalled();
+		expect(deleteMany).toHaveBeenCalledWith({ where: { id: "attempt-1" } });
 	});
 
 	it("locks per email and IP inside one transaction before the throttle check", async () => {

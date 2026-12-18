@@ -29,3 +29,7 @@ Tests written up to: 15059fd92b3ed1affef5e37fe582f3e91195ae48
 
 ## Failing on purpose
 - none
+
+## Round 3 follow-up
+- Sign-in transaction is short (feedback #7, #8): attempt recorded up front inside the transaction, bcrypt compare runs after it ends, a right password (also for an expired demo) deletes its own row, a wrong or unknown login keeps it - `__tests__/unit/lib/auth/authorize.test.ts` (unit), `__tests__/integration/lib/auth/authorize.test.ts` (integration, own row only; earlier failures kept)
+- Unit tests that said a right login records no failure now check the row is deleted instead, as the up-front record deliberately changes that.
