@@ -57,3 +57,4 @@
 - 2026-12-18 16:40 kit: requested changes, round 6 (5 requests)
 - 2026-12-18 16:42 build: feedback #13 and #14 - the header stacks the status text above the buttons below sm and sits beside them from sm up; the switch error is left-aligned under its button (components/SiteHeader.tsx, components/SwitchRoleButton.tsx)
 - 2026-12-18 16:42 build: feedback #15 - the shared "Signed in as" lead is components/SignedInLead.tsx, used as PageHeader's lead by the account and admin pages
+- 2026-12-18 16:43 build: feedback #16 - the divider is components/ui/Divider.tsx, with the same classes and the label as its text child, used by SignInPanel

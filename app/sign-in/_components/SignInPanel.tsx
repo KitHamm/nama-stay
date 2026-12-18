@@ -3,6 +3,7 @@
 import { useActionState } from "react";
 import { createDemoAccount } from "@/app/actions/auth";
 import { AlertBanner } from "@/components/ui/AlertBanner";
+import { Divider } from "@/components/ui/Divider";
 import type { ActionPayloadResponse } from "@kithamm/action-response";
 import type { DemoCredentials as DemoCredentialsValues } from "@/lib/demo/create-demo-session";
 import type { SignInNotice } from "@/lib/auth/sign-in-notice";
@@ -23,11 +24,7 @@ export function SignInPanel({ next, notice }: SignInPanelProps) {
 		<>
 			{notice ? <AlertBanner tone={notice.tone} title={notice.title} live={false} className="mb-6" /> : null}
 			<CreateDemoCard action={createAction} pending={creating} error={demo && !demo.ok ? demo.message : undefined} />
-			<div className="my-8 flex items-center gap-4 text-sm text-ink-muted">
-				<span aria-hidden="true" className="h-px flex-1 bg-border" />
-				or sign in with email and password
-				<span aria-hidden="true" className="h-px flex-1 bg-border" />
-			</div>
+			<Divider>or sign in with email and password</Divider>
 			<SignInForm next={next} />
 		</>
 	);
