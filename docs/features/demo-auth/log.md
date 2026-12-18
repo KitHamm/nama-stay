@@ -12,3 +12,5 @@
 - 2026-12-18 15:57 kit: requested changes, round 1 (3 requests)
 - 2026-12-18 15:58 build: feedback #1 - hashIp buckets IPv6 by /64 (IPv4-mapped counts as IPv4, IPv4 hashes unchanged) in lib/auth/client-ip.ts
 - 2026-12-18 15:58 tests needed: feedback #1 needs unit tests for hashIp/ipBucket (IPv6 /64 sharing, IPv4-mapped as IPv4, IPv4 hash unchanged)
+- 2026-12-18 15:59 build: feedback #2 - createDemoSession runs the hourly-limit and live-cap check without the lock before bcrypt, and keeps the locked re-check in the transaction (lib/demo/create-demo-session.ts)
+- 2026-12-18 15:59 tests needed: feedback #2 needs a test that no bcrypt hash happens when the creation is refused (before the lock)

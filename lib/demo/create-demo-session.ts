@@ -18,12 +18,39 @@ export type CreateDemoSessionResult =
 	| { status: "rate-limited"; retryInMinutes: number }
 	| { status: "full" };
 
+type DemoSessionDb = Pick<typeof prisma, "demoSession">;
+
+/**
+ * The refusal the hourly per-IP limit or the live cap gives, or null when a demo may be created. Run once without the
+ * lock, before any hashing (a refused visitor costs no bcrypt work), and again inside the locked transaction, which is
+ * the one that counts.
+ */
+async function refusalFor(db: DemoSessionDb, ipHash: string, now: Date): Promise<CreateDemoSessionResult | null> {
+	const recent = await db.demoSession.findMany({
+		where: { ipHash, createdAt: { gt: new Date(now.getTime() - HOUR_MS) } },
+		orderBy: { createdAt: "asc" },
+		select: { createdAt: true },
+		take: MAX_DEMO_SESSIONS_PER_IP_PER_HOUR,
+	});
+	if (recent.length >= MAX_DEMO_SESSIONS_PER_IP_PER_HOUR) {
+		// The limit frees up when the oldest of those leaves the hour.
+		const freesAt = recent[0].createdAt.getTime() + HOUR_MS;
+		return { status: "rate-limited", retryInMinutes: Math.max(1, Math.ceil((freesAt - now.getTime()) / 60_000)) };
+	}
+	const live = await db.demoSession.count({ where: { expiresAt: { gt: now } } });
+	if (live >= MAX_LIVE_DEMO_SESSIONS) return { status: "full" };
+	return null;
+}
+
 /**
  * Creates a demo session with its owner and admin logins: two emails, one random password shared by both (less to
  * forget), stored only as a bcrypt hash. Refuses when this IP created MAX_DEMO_SESSIONS_PER_IP_PER_HOUR in the last
  * hour, or MAX_LIVE_DEMO_SESSIONS are live. The plain password is returned once, for the visitor to save.
  */
 export async function createDemoSession(ipHash: string, now: Date = new Date()): Promise<CreateDemoSessionResult> {
+	// Lock-free pre-check: a refused visitor gets the answer without any bcrypt work. Not authoritative; see below.
+	const early = await refusalFor(prisma, ipHash, now);
+	if (early) return early;
 	const code = randomBytes(5).toString("hex");
 	const ownerEmail = `owner.${code}@${DEMO_EMAIL_DOMAIN}`;
 	const adminEmail = `admin.${code}@${DEMO_EMAIL_DOMAIN}`;
@@ -33,19 +60,9 @@ export async function createDemoSession(ipHash: string, now: Date = new Date()):
 
 	return prisma.$transaction(async (tx): Promise<CreateDemoSessionResult> => {
 		await tx.$executeRaw`SELECT pg_advisory_xact_lock(${CREATE_LOCK_KEY}::bigint)`;
-		const recent = await tx.demoSession.findMany({
-			where: { ipHash, createdAt: { gt: new Date(now.getTime() - HOUR_MS) } },
-			orderBy: { createdAt: "asc" },
-			select: { createdAt: true },
-			take: MAX_DEMO_SESSIONS_PER_IP_PER_HOUR,
-		});
-		if (recent.length >= MAX_DEMO_SESSIONS_PER_IP_PER_HOUR) {
-			// The limit frees up when the oldest of those leaves the hour.
-			const freesAt = recent[0].createdAt.getTime() + HOUR_MS;
-			return { status: "rate-limited", retryInMinutes: Math.max(1, Math.ceil((freesAt - now.getTime()) / 60_000)) };
-		}
-		const live = await tx.demoSession.count({ where: { expiresAt: { gt: now } } });
-		if (live >= MAX_LIVE_DEMO_SESSIONS) return { status: "full" };
+		// Re-checked under the lock: a concurrent creation may have taken the last place since the pre-check.
+		const refused = await refusalFor(tx, ipHash, now);
+		if (refused) return refused;
 		const demoSession = await tx.demoSession.create({
 			data: {
 				ipHash,
