@@ -27,7 +27,14 @@ export async function authorize(raw: unknown, request?: Request) {
 	if (await isSignInThrottled(ipHash, email)) throw new TooManyAttempts();
 	const user = await prisma.user.findUnique({
 		where: { email },
-		select: { id: true, email: true, name: true, role: true, passwordHash: true, demoSession: { select: { id: true, expiresAt: true } } },
+		select: {
+			id: true,
+			email: true,
+			name: true,
+			role: true,
+			passwordHash: true,
+			demoSession: { select: { id: true, expiresAt: true } },
+		},
 	});
 	const valid = await bcrypt.compare(password, user?.passwordHash ?? DUMMY_HASH);
 	// A demo session is dead at expiresAt, even before the purge deletes it: the same generic failure as a wrong password.

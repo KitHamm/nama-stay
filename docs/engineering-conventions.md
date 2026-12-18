@@ -13,4 +13,10 @@ Tooling gotchas and decisions, added as they are found.
   rewrites `.prettierignore` needs that line restored.
 - **Integration tests:** each Vitest worker gets its own database clone (`nama_stay_w<N>_test`); see
   `__tests__/utils/global-setup.ts`. Needs `postgres_test` running.
-- **Seed:** `prisma/seed.ts` builds its own Prisma client (it runs outside Next, so no `@/` alias).
+- **Seed:** `prisma/seed.ts` builds its own Prisma client (it runs outside Next, so no `@/` alias). It creates no users:
+  every login belongs to a demo session.
+- **Client IP:** read `X-Real-IP`, else the last `X-Forwarded-For` entry (the one nginx appended), never the first,
+  which the client controls. Stored only as an HMAC keyed with `AUTH_SECRET` (`lib/auth/client-ip.ts`).
+- **Session callback:** lives in `auth.config.ts`, so `proxy.ts` shares it with the app. It needs no database.
+- **`TooManyAttempts`:** carries its own `CredentialsSignin` code (`too_many_attempts`), so the action and sign-in page
+  can tell a throttled attempt from a wrong password.

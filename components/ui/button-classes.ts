@@ -8,7 +8,8 @@ export type ButtonStyle = { variant?: ButtonVariant; size?: ButtonSize; block?: 
 const BASE =
 	"inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center gap-2 rounded-sm border-2 font-semibold leading-tight no-underline transition-colors duration-360 ease-calm disabled:cursor-not-allowed disabled:border-border disabled:bg-surface-sunken disabled:text-ink-muted aria-busy:cursor-progress";
 const VARIANTS: Record<ButtonVariant, string> = {
-	primary: "border-brand bg-brand text-brand-contrast hover:border-brand-hover hover:bg-brand-hover hover:text-brand-contrast hover:shadow-soft",
+	primary:
+		"border-brand bg-brand text-brand-contrast hover:border-brand-hover hover:bg-brand-hover hover:text-brand-contrast hover:shadow-soft",
 	secondary: "border-border-strong bg-surface-raised text-brand hover:border-brand hover:bg-brand-soft hover:text-ink",
 	quiet: "border-transparent bg-transparent text-brand hover:bg-brand-soft hover:text-ink",
 };

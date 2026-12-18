@@ -12,10 +12,7 @@ const RECHECK_MS = 5 * 60 * 1000;
 // Credentials sign-in (email and password) and the demo role switch. Every login belongs to a demo session.
 export const { handlers, auth, signIn, signOut } = NextAuth({
 	...authConfig,
-	providers: [
-		Credentials({ authorize }),
-		Credentials({ id: "demo-switch", name: "Demo role switch", authorize: authorizeSwitch }),
-	],
+	providers: [Credentials({ authorize }), Credentials({ id: "demo-switch", name: "Demo role switch", authorize: authorizeSwitch })],
 	callbacks: {
 		...authConfig.callbacks,
 		async jwt({ token, user }) {

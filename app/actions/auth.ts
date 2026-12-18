@@ -10,7 +10,13 @@ import { roleHome, safeNextPath } from "@/lib/auth/landing";
 import { TOO_MANY_ATTEMPTS_CODE } from "@/lib/auth/errors";
 import { getClientIp, hashIp } from "@/lib/auth/client-ip";
 import { isSignInThrottled } from "@/lib/auth/login-throttle";
-import { SERVER_ERROR_MESSAGE, SIGN_IN_FAILED_MESSAGE, STUDIO_FULL_MESSAGE, TOO_MANY_ATTEMPTS_MESSAGE, demoRateLimitMessage } from "@/lib/auth/messages";
+import {
+	SERVER_ERROR_MESSAGE,
+	SIGN_IN_FAILED_MESSAGE,
+	STUDIO_FULL_MESSAGE,
+	TOO_MANY_ATTEMPTS_MESSAGE,
+	demoRateLimitMessage,
+} from "@/lib/auth/messages";
 import { signInFormSchema, type SignInFormResponse } from "@/lib/auth/sign-in-form";
 import { createDemoSession, type CreateDemoSessionResult, type DemoCredentials } from "@/lib/demo/create-demo-session";
 import { isDalError, requireUser } from "@/lib/dal";

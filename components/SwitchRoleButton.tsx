@@ -17,7 +17,11 @@ export function SwitchRoleButton({ currentRole }: SwitchRoleButtonProps) {
 			<Button type="submit" variant="quiet" size="sm" pending={pending}>
 				{pending ? "Switching…" : label}
 			</Button>
-			{state && !state.ok ? <p role="alert" className="text-sm font-medium text-danger">{state.message}</p> : null}
+			{state && !state.ok ? (
+				<p role="alert" className="text-sm font-medium text-danger">
+					{state.message}
+				</p>
+			) : null}
 		</form>
 	);
 }

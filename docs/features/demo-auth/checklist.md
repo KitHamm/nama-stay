@@ -11,4 +11,4 @@
 - [x] 11. Sign-in page
 - [x] 12. Account and admin landing pages
 - [x] 13. Temporary site header
-- [ ] 14. Docs
+- [x] 14. Docs
