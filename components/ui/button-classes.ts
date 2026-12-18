@@ -1,0 +1,23 @@
+// Pure class composition, shared by Button and ButtonLink so a link and a button look the same.
+
+export type ButtonVariant = "primary" | "secondary" | "quiet";
+export type ButtonSize = "sm" | "md" | "lg";
+export type ButtonStyle = { variant?: ButtonVariant; size?: ButtonSize; block?: boolean; className?: string };
+
+// Controls use border-2: Tailwind has no 1.5px border width, and rounding up keeps the edge clearly visible.
+const BASE =
+	"inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center gap-2 rounded-sm border-2 font-semibold leading-tight no-underline transition-colors duration-360 ease-calm disabled:cursor-not-allowed disabled:border-border disabled:bg-surface-sunken disabled:text-ink-muted aria-busy:cursor-progress";
+const VARIANTS: Record<ButtonVariant, string> = {
+	primary: "border-brand bg-brand text-brand-contrast hover:border-brand-hover hover:bg-brand-hover hover:text-brand-contrast hover:shadow-soft",
+	secondary: "border-border-strong bg-surface-raised text-brand hover:border-brand hover:bg-brand-soft hover:text-ink",
+	quiet: "border-transparent bg-transparent text-brand hover:bg-brand-soft hover:text-ink",
+};
+const SIZES: Record<ButtonSize, string> = {
+	sm: "px-4 py-1.5 text-sm",
+	md: "px-5.5 py-2 text-base",
+	lg: "min-h-13 px-7.5 py-3 text-lg",
+};
+
+export function buttonClasses({ variant = "primary", size = "md", block = false, className }: ButtonStyle = {}): string {
+	return [BASE, VARIANTS[variant], SIZES[size], block ? "flex w-full" : "", className ?? ""].filter(Boolean).join(" ");
+}
