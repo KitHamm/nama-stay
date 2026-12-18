@@ -34,6 +34,10 @@ another visitor's data.
   owner at that moment. Only bcrypt hashes are stored, never the plain password. A lost password means creating a
   new demo account.
 - Unknown email or wrong password give the same generic message.
+- A demo session is dead at `expiresAt`, even before the purge job deletes its rows: sign-in with its logins fails
+  (the generic message), and the JWT re-check in `auth.ts` (which already looks the user up every few minutes) also
+  checks the demo session's expiry and signs the visitor out. They land on `/sign-in` with "Your demo account has
+  expired. Create a new one." The purge job only deletes the rows.
 - If the hourly limit is hit, the sign-in page says: "You've created several demo accounts recently. Try again in
   about N minutes, or sign in with one you already have." If the 200 cap is hit: "The studio is fully booked with
   demo visitors right now. Try again soon." Nothing is created, and the page stays usable.
@@ -69,4 +73,3 @@ Differs from the design: (to settle)
 ## Open questions
 - Landing page per role after sign-in, and `callbackUrl` handling.
 - Which pages and chrome this feature builds.
-- What happens to a signed-in session when its demo session expires or is purged.
