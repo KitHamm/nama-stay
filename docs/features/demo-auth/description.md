@@ -1,48 +1,41 @@
 # Demo auth
 
 ## Purpose
-Credentials auth with hashed passwords, sessions and role checks (owner, admin), plus one-click demo sign-in: the
-shared studio admin, or a fresh throwaway sandbox owner per visitor. Sandbox creation is capped (200 live) and rate
-limited (5 per hour per IP), and login attempts are throttled. There is no registration flow. Everything later
-(dog profiles, booking, the admin timetable) builds on the users, roles and DAL helpers this feature settles.
+A normal credentials login (email and password), with no public registration. Where a "register" link would be, the
+sign-in page explains that visitors can create a demo account that lasts 24 hours, with a button to create one.
+Creating it makes a private, sectioned-off slice of the database (a **demo session**) holding its own owner login and
+its own admin login, both given to the visitor. Everything the visitor does with those logins (dogs, bookings,
+timetable edits, inbox) belongs to that demo session and can only be seen through its logins. No visitor ever sees
+another visitor's data.
 
 ## Users and access
-- Public visitor: can open `/sign-in` and use either one-click option.
-- Sandbox owner (role OWNER): a throwaway account created by the one-click owner button, isolated from every other
-  visitor's data.
-- Studio admin (role ADMIN): the one shared, seeded admin account.
+- Public visitor: sees the sign-in form and the "create a 24-hour demo account" button.
+- Demo owner (role OWNER) and demo admin (role ADMIN): the two logins of one demo session. Each can reach only its
+  own demo session's data.
 
 ## Scope
 ### In
+- Credentials sign-in (bcrypt, JWT sessions, role checks at the DAL, login throttling).
+- The `DemoSession` model that owns a demo's logins and, later, all its data.
+- Creating a demo session (owner login plus admin login, generated credentials) behind a cap and a rate limit.
+- Showing the visitor their credentials, plus the sign-in page and account chrome.
 ### Out
 - Public registration, password reset, email verification (not planned).
-- The scheduled purge of old sandboxes and the admin reseed (`demo-maintenance`).
-- Dogs, bookings and inbox data (later features).
+- The scheduled purge of expired demo sessions (`demo-maintenance`); this feature only records the expiry.
+- Dogs, bookings, timetable and inbox data (later features, which must scope to the demo session).
 
 ## User journeys
 
 ## Rules and edge cases
-- The email-and-password form signs in to accounts that already exist, and nothing else: the seeded admin (its demo
-  email and password are printed on the sign-in page) or the visitor's own sandbox owner. Typing a new email never
-  creates an account. Unknown email or wrong password give the same generic message.
-- Each sandbox owner gets a generated email (such as `owner-7f3k@nama-stay.demo`) and a random password, hashed with
-  bcrypt like any other account. Its account page always shows them, so the visitor can sign back in after signing
-  out until the sandbox is purged.
-- A new sandbox contains only its owner account. Creating it happens in one place that later features extend with
-  starter data (dog-profiles adds the two demo dogs the design mentions).
-- "Try as a dog owner" while already signed in as an owner creates nothing and goes to `/account`. Signed out, it
-  always creates a fresh sandbox (the old one is reachable only through the email form). Signed in as the admin, it
-  signs the admin out and creates a fresh sandbox.
-- Signing out of a sandbox leaves it in place until the 24-hour purge.
+- A demo session expires 24 hours after creation.
+- Both logins of a demo session are generated together with random credentials.
+- Unknown email or wrong password give the same generic message.
 
 ## Data
+- `DemoSession`: id, createdAt, expiresAt, the creating IP (hashed), and the credentials shown to the visitor.
+- `User` gains a link to its `DemoSession`; every later feature's rows carry the demo session too.
 
 ## Security and privacy
-- Deliberate, documented exception: a sandbox owner's generated password is also stored in plain text, so its
-  account page can show it at any time. This is acceptable only because the password is random and generated (never
-  chosen by a person, so it is never reused elsewhere), the account holds only throwaway demo data, the plain
-  password is shown only to that signed-in owner, and it is deleted with the sandbox. The admin's password and the
-  login check itself still use only the bcrypt hash.
 
 ## UI and content
 
@@ -53,8 +46,12 @@ Differs from the design: (to settle)
 ## Done when
 
 ## Open questions
-- Where are throttle and rate-limit counters stored, and how is the visitor's IP read behind nginx?
-- What the visitor sees when the sandbox cap or rate limit is hit, or a login is throttled.
-- Where each role lands after sign-in, and how `next`/callbackUrl is handled.
-- Which pages and chrome (header sign-in/out, `/account`, `/admin` placeholders) this feature builds.
-- How a sandbox is marked so the purge job can find it, and what a purged sandbox's session does.
+- Studio data: is the timetable (class types, weekly schedule, sessions) copied per demo session, or shared and
+  read-only with only owner and admin edits layered per session?
+- Does a seeded shared admin still exist, or is every admin login part of a demo session?
+- Where are credentials shown, and are they stored in plain text (earlier choice, now being reconsidered)?
+- Throttle and rate-limit counter storage, and reading the visitor's IP behind nginx.
+- What the visitor sees when the cap or rate limit is hit, or a login is throttled.
+- Landing page per role after sign-in, and `callbackUrl` handling.
+- Which pages and chrome this feature builds.
+- What happens to a signed-in session when its demo session expires or is purged.
