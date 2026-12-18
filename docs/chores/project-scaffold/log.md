@@ -1,0 +1,15 @@
+- 2026-12-18 13:30 kit: chore agreed
+- 2026-12-18 13:50 claude: gate stopped on .prettierignore (scaffold added deploy/ so Prettier leaves the kit-managed deploy templates alone); added to allowed-changes, needs Kit's approval
+- 2026-12-18 13:38 pr: advisories issue #1
+- 2026-12-18 14:05 kit: requested changes, round 1 (5 requests)
+- 2026-12-18 14:05 kit: advisory finding 4 (credentials throttle) left for demo-auth
+- 2026-12-18 14:00 build: feedback #1 - protected paths match the segment (/account, /admin), not a prefix
+- 2026-12-18 14:00 build: feedback #2 - authorize moved to lib/auth/authorize.ts; unit tests for it are needed (see tests needed)
+- 2026-12-18 14:00 build: feedback #4 - jwt re-reads the role every 5 minutes and drops the identity of a deleted user; session throws without a user instead of defaulting id; unit tests needed (see tests needed)
+- 2026-12-18 14:00 build: feedback #5 - credentials email capped at 254 and password at 128 characters in the schema
+- 2026-12-18 14:00 build: JWT type augmentation moved from next-auth/jwt to @auth/core/jwt, where JWT is declared (the re-export did not merge); checkedAt added to it
+- 2026-12-18 14:00 tests needed: lib/auth/authorize.ts unit tests for wrong password, unknown email (dummy-hash path) and bad input (feedback #2); auth.ts jwt and session unit tests for a deleted user, a role change after the re-check interval and a token without a user (feedback #4)
+- 2026-12-18 14:00 tests needed: feedback #3 asks for an edit to __tests__/unit/lib/dal/index.test.ts (drop the unused findUnique mock and its assertions); not done, as the builder may not edit tests
+- 2026-12-18 14:06 build: feedback #6 - jwt returns null (signs out) when the token has no user or role or the account is gone; session returns no user instead of throwing; the unit tests are with the tests needed line above
+- 2026-12-18 14:08 tests: tests needed about lib/auth/authorize.ts unit tests and auth.ts jwt and session unit tests (feedback #2, #4, #6) - done, __tests__/unit/lib/auth/authorize.test.ts and __tests__/unit/auth.test.ts
+- 2026-12-18 14:08 tests: tests needed about the DAL test edit dropping the unused findUnique mock (feedback #3) - done, mock and assertions removed from __tests__/unit/lib/dal/index.test.ts

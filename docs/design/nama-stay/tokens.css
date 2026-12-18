@@ -1,0 +1,67 @@
+/* Nama-Stay design tokens: named by role, mapped straight onto Tailwind v4 @theme.
+   Usage in a Tailwind v4 project:  @import "tailwindcss";  then this file.
+   Utilities this generates: bg-surface, text-ink, text-ink-muted, bg-brand, text-brand-contrast,
+   border-border, ring-focus, font-display, text-2xl, rounded-lg, shadow-soft, and so on. */
+@import "tailwindcss";
+
+@theme {
+  /* Colour: roles, not hues. All text pairs below meet WCAG 2.2 AA (4.5:1);
+     border-strong and focus meet the 3:1 non-text minimum against surface. */
+  --color-surface: #f7f3ec;            /* page background, warm off-white */
+  --color-surface-raised: #fffefb;     /* cards, inputs, dialogs */
+  --color-surface-sunken: #efe9dd;     /* table heads, full badges, quiet panels */
+  --color-ink: #222b26;                /* body text            13.2:1 on surface */
+  --color-ink-muted: #56635b;          /* secondary text        5.7:1 on surface */
+  --color-brand: #3e5c4c;              /* sage, deep. Primary actions, links  6.7:1 */
+  --color-brand-hover: #324b3e;        /* primary hover         9.0:1 with brand-contrast */
+  --color-brand-contrast: #fbf8f2;     /* text on brand         7.0:1 */
+  --color-brand-soft: #dde7dd;         /* sage tint: selected, available */
+  --color-accent: #8f4a33;             /* clay, the one muted accent  5.9:1 on surface */
+  --color-accent-soft: #f1ddd2;        /* clay tint: owner-joins badge */
+  --color-border: #ddd5c5;             /* decorative dividers */
+  --color-border-strong: #857f6d;      /* input and control edges  3.6:1 on surface */
+  --color-focus: #2b5d8e;              /* focus ring            6.2:1 on surface */
+  --color-success: #2c6445;
+  --color-success-soft: #dcebdd;
+  --color-warning: #6e4a00;
+  --color-warning-soft: #f8e8c4;
+  --color-danger: #a03526;
+  --color-danger-soft: #f6dcd6;
+  --color-info: #24527a;
+  --color-info-soft: #dce8f2;
+
+  /* Type: soft serif for display, humanist sans for reading. */
+  --font-display: "Cormorant Garamond", "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  --font-sans: "Figtree", "Avenir Next", Seravek, "Gill Sans", "Trebuchet MS", system-ui, sans-serif;
+  --text-xs: 0.8125rem;   --text-xs--line-height: 1.5;
+  --text-sm: 0.9375rem;   --text-sm--line-height: 1.55;
+  --text-base: 1.0625rem; --text-base--line-height: 1.65;
+  --text-lg: 1.25rem;     --text-lg--line-height: 1.5;
+  --text-xl: 1.5rem;      --text-xl--line-height: 1.35;
+  --text-2xl: 1.875rem;   --text-2xl--line-height: 1.2;
+  --text-3xl: 2.5rem;     --text-3xl--line-height: 1.12;
+  --text-4xl: 3.25rem;    --text-4xl--line-height: 1.05;
+  --text-5xl: 4.25rem;    --text-5xl--line-height: 1;
+  --tracking-eyebrow: 0.14em;
+
+  /* Spacing: Tailwind v4 multiplies this base (p-4 = 1rem). Scale used: 1 2 3 4 5 6 8 10 12 16 20 24. */
+  --spacing: 0.25rem;
+
+  /* Radius: soft, never sharp. Nested radius = parent radius minus padding, floored at radius-sm and never above the parent.
+     Controls (button, input, badge, avatar) use radius-sm so they stay concentric inside every container. */
+  --radius-sm: 0.5rem;
+  --radius-md: 0.875rem;
+  --radius-lg: 1.25rem;
+  --radius-xl: 1.75rem;
+  --radius-full: 9999px;
+
+  /* Shadow: gentle, low contrast. */
+  --shadow-soft: 0 1px 2px rgb(34 43 38 / 0.04), 0 6px 20px rgb(34 43 38 / 0.06);
+  --shadow-raised: 0 2px 4px rgb(34 43 38 / 0.05), 0 12px 32px rgb(34 43 38 / 0.09);
+  --shadow-overlay: 0 8px 16px rgb(34 43 38 / 0.08), 0 28px 64px rgb(34 43 38 / 0.18);
+
+  /* Motion: slow and gentle. Disabled under prefers-reduced-motion in the base layer. */
+  --ease-calm: cubic-bezier(0.25, 0.6, 0.3, 1);
+  --duration-calm: 360ms;
+  --duration-slow: 720ms;
+}

@@ -1,0 +1,15 @@
+@import "tailwindcss";
+
+/* Placeholder tokens. The first designed feature replaces these with the role-named tokens from docs/design (§11). */
+@theme {
+	--color-surface: #ffffff;
+	--color-ink: #171717;
+	--font-sans: var(--font-geist-sans);
+	--font-mono: var(--font-geist-mono);
+}
+
+body {
+	background: var(--color-surface);
+	color: var(--color-ink);
+	font-family: var(--font-sans), Arial, Helvetica, sans-serif;
+}

@@ -1,0 +1,32 @@
+# Generated or not ours to format
+.next/
+dist/
+node_modules/
+coverage/
+uploads/
+generated/
+**/generated/
+*.tsbuildinfo
+next-env.d.ts
+package-lock.json
+
+# Prisma migrations are generated SQL; the schema is formatted by `prisma format` (2 spaces)
+prisma/migrations/
+prisma/schema.prisma
+**/prisma/migrations/
+**/prisma/schema.prisma
+
+# Docs are not formatted (this covers the kit-managed docs/project-standards.md and docs/project-kit-changelog.md)
+docs/
+**/docs/
+
+# Other kit-managed files (overwritten by project-kit; not formatted to project style)
+scripts/README.md
+scripts/check-ui-tokens.mjs
+.project-kit.json
+**/scripts/README.md
+.claude/
+.github/rulesets/
+
+# Kit-managed server templates
+deploy/

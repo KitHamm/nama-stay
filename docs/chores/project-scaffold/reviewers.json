@@ -1,0 +1,16 @@
+{
+    "code": {
+        "passes": 2,
+        "fails": 0,
+        "failStreak": 0,
+        "currentlyPassed": true,
+        "lastReviewedCommit": "4457fc7d634139cc775c8ea26d65dca532e3ddcc"
+    },
+    "security": {
+        "passes": 2,
+        "fails": 0,
+        "failStreak": 0,
+        "currentlyPassed": true,
+        "lastReviewedCommit": "4457fc7d634139cc775c8ea26d65dca532e3ddcc"
+    }
+}

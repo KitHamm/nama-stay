@@ -1,0 +1,2 @@
+- 2026-12-18 14:27 kit: chore agreed
+- 2026-12-18 14:28 build: /write-readme is not runnable from this agent, so the README was edited by hand to its rules: kit:usage section removed, `<!-- kit:usage off -->` added in its place, tracker row for this chore added as in progress

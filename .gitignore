@@ -1,0 +1,37 @@
+# dependencies
+node_modules/
+.pnp
+.pnp.*
+
+# next.js
+.next/
+out/
+coverage/
+
+# local env files (only the example is committed)
+.env*
+!.env.example
+uploads/
+dist/
+generated/
+*.tsbuildinfo
+next-env.d.ts
+.DS_Store
+*.pem
+npm-debug.log*
+**/scripts/.deploy.env
+ecosystem.config.js
+.claude/*
+!.claude/settings.json
+!.claude/release-review-checklist.md
+!.claude/reviews/
+!.claude/standards-checks/
+
+# Kept out of the public repo
+docs/project-tracker.md
+docs/designer-prompt.md
+docs/design/source/
+# Token usage and cost files (per feature, fix and chore, and project-wide)
+docs/**/usage.md
+docs/usage.md
+docs/**/.*.swp

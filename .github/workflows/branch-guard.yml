@@ -1,0 +1,36 @@
+name: Branch Guard
+
+# The only CI job. All lint, type, test and build checks run on the developer's machine in the local gate
+# (scripts/local-pr.sh), which posts the required `local-checks` status. See docs/branch-protection.md.
+#
+# This job exists because a ruleset cannot restrict a PR's source branch: it fails a PR into main that does not come
+# from dev. Its name is the required check context in .github/rulesets/*.json, so it must stay "Branch Guard".
+#
+# No checkout, no install, no Node: it runs for seconds, so it also runs on drafts and bot PRs.
+
+on:
+    pull_request:
+        branches:
+            - dev
+            - main
+        types: [opened, synchronize, reopened, ready_for_review]
+
+permissions: {}
+
+jobs:
+    branch-guard:
+        name: Branch Guard
+        runs-on: ubuntu-latest
+        timeout-minutes: 5
+        steps:
+            - name: main takes pull requests from dev only
+              if: github.base_ref == 'main' && github.head_ref != 'dev'
+              env:
+                  HEAD_REF: ${{ github.head_ref }}
+              run: |
+                  echo "::error::Pull requests into main must come from dev (this one is from $HEAD_REF)."
+                  exit 1
+
+            - name: Source branch is allowed
+              if: github.base_ref != 'main' || github.head_ref == 'dev'
+              run: echo "OK"

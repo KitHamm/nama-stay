@@ -1,0 +1,60 @@
+# Local services for development: a main Postgres database and a separate test database, each with its
+# own named volume so data survives container restarts.
+#
+#   postgres       localhost:${POSTGRES_PORT:-5432}        development data
+#   postgres_test  localhost:${POSTGRES_TEST_PORT:-5433}   integration tests (point TEST_DATABASE_URL here)
+#
+# Mail is not part of this file. Run one shared Mailpit outside the project when needed and point apps at
+# SMTP localhost:1025 (inbox at http://localhost:8025).
+#
+# Variables are read from `.env` next to this file. For another file, pass it explicitly:
+#   docker compose --env-file .env.local up -d
+#
+#   PROJECT_NAME         compose project name (container/network prefix); use the repo or folder name
+#   POSTGRES_USER        database user (shared by both databases)
+#   POSTGRES_PASSWORD    database password (shared by both databases)
+#   POSTGRES_DB          main database name
+#   POSTGRES_TEST_DB     test database name
+#   VOLUME_DATA          volume name for the main database, eg <project>_data
+#   VOLUME_TEST_DATA     volume name for the test database, eg <project>_test_data
+#   POSTGRES_PORT        host port for the main database (default 5432)
+#   POSTGRES_TEST_PORT   host port for the test database (default 5433)
+#
+# Unique volume names and host ports stop two projects sharing (and clobbering) the same data or
+# fighting over a port.
+# Keep the env file gitignored.
+#
+# Matching connection strings:
+#   DATABASE_URL=postgresql://<user>:<password>@localhost:<POSTGRES_PORT>/<POSTGRES_DB>
+#   TEST_DATABASE_URL=postgresql://<user>:<password>@localhost:<POSTGRES_TEST_PORT>/<POSTGRES_TEST_DB>
+
+name: ${PROJECT_NAME}
+
+services:
+    postgres:
+        image: postgres:16
+        environment:
+            POSTGRES_USER: ${POSTGRES_USER}
+            POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+            POSTGRES_DB: ${POSTGRES_DB}
+        ports:
+            - "${POSTGRES_PORT:-5432}:5432"
+        volumes:
+            - data:/var/lib/postgresql/data
+
+    postgres_test:
+        image: postgres:16
+        environment:
+            POSTGRES_USER: ${POSTGRES_USER}
+            POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+            POSTGRES_DB: ${POSTGRES_TEST_DB}
+        ports:
+            - "${POSTGRES_TEST_PORT:-5433}:5432"
+        volumes:
+            - test_data:/var/lib/postgresql/data
+
+volumes:
+    data:
+        name: ${VOLUME_DATA}
+    test_data:
+        name: ${VOLUME_TEST_DATA}

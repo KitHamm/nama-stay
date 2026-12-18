@@ -1,0 +1,8 @@
+# Exceptions the gate allows for this chore, approved with the plan. One "<rule> <target>" per line.
+config eslint.config.mjs
+config tsconfig.json
+config vitest.config.mts
+config vitest.integration.config.mts
+config scripts/pr-gate.config.sh
+scripts package.json
+config .prettierignore

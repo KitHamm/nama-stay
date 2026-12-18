@@ -1,0 +1,40 @@
+name: PR Guard
+
+# Posts the `local-checks` status for pull requests opened by a bot (Dependabot, Renovate). Nobody runs
+# scripts/local-pr.sh for those, so without this a required `local-checks` check would block them forever. The cheap
+# "Branch Guard" job still runs on them.
+#
+# pull_request_target, not pull_request: a Dependabot-triggered pull_request run gets a read-only token and cannot
+# write statuses. This is safe because the job never checks out or runs code from the PR; it only posts a status.
+# Keep it that way. Humans' PRs skip the job (a skipped job bills nothing).
+#
+# Dependabot PRs also cannot read repo secrets: add GH_PACKAGES_TOKEN under Settings -> Secrets -> Dependabot too if
+# the project has private packages, or `npm ci` fails on them.
+
+on:
+    pull_request_target:
+        branches:
+            - dev
+            - main
+        types: [opened, synchronize, reopened, ready_for_review]
+
+permissions: {}
+
+jobs:
+    bot-local-checks:
+        name: Bot local-checks
+        if: endsWith(github.event.pull_request.user.login, '[bot]')
+        runs-on: ubuntu-latest
+        timeout-minutes: 5
+        permissions:
+            statuses: write
+        steps:
+            - name: Post local-checks as success
+              env:
+                  GH_TOKEN: ${{ github.token }}
+                  SHA: ${{ github.event.pull_request.head.sha }}
+                  AUTHOR: ${{ github.event.pull_request.user.login }}
+              run: |
+                  gh api "repos/${{ github.repository }}/statuses/$SHA" \
+                      -f state=success -f context=local-checks \
+                      -f description="Not applicable: opened by $AUTHOR"
