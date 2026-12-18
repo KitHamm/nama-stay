@@ -10,5 +10,5 @@
 - [x] 10. Auth server actions
 - [x] 11. Sign-in page
 - [x] 12. Account and admin landing pages
-- [ ] 13. Temporary site header
+- [x] 13. Temporary site header
 - [ ] 14. Docs
