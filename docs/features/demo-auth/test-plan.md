@@ -2,6 +2,7 @@ Tests written up to: aa2822becacdf09a5f77f99d41560a7b078083e5
 
 ## Covered
 - Sign-in `authorize`: right login, generic null for unknown/wrong/expired, failure recording, bad input, throttle throw - `__tests__/unit/lib/auth/authorize.test.ts` (unit), `__tests__/integration/lib/auth/authorize.test.ts` (integration, real throttle: per email, per IP, 15-minute window)
+- Cleanup delete failure (feedback #9): a rejecting loginAttempt.deleteMany still returns the user and logs an error - `__tests__/unit/lib/auth/authorize.test.ts` (unit)
 - Sign-in atomicity (feedback #4, #5): lock then throttle check in one transaction (unit); 12 parallel wrong attempts per email and per IP let exactly 5 through (integration) - same two authorize test files
 - Expired demo with the right password returns null and records no failure (feedback #6; replaces the earlier expectation of one recorded failure) - same two authorize test files
 - Login and switch throttle counting, window and pruning - `__tests__/integration/lib/auth/login-throttle.test.ts` (integration)

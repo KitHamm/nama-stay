@@ -1,10 +1,12 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const { findUnique, deleteMany, compare, isSignInThrottled, recordFailedSignIn, lockSignInAttempts, tx, transaction } = vi.hoisted(() => {
+const { logError, findUnique, deleteMany, compare, isSignInThrottled, recordFailedSignIn, lockSignInAttempts, tx, transaction } = vi.hoisted(() => {
+	const logError = vi.fn();
 	const findUnique = vi.fn();
 	const deleteMany = vi.fn();
 	const tx = { user: { findUnique } };
 	return {
+		logError,
 		findUnique,
 		deleteMany,
 		tx,
@@ -17,6 +19,7 @@ const { findUnique, deleteMany, compare, isSignInThrottled, recordFailedSignIn, 
 });
 vi.mock("next-auth", () => ({ CredentialsSignin: class CredentialsSignin extends Error {} }));
 vi.mock("@/lib/prisma", () => ({ prisma: { user: { findUnique }, loginAttempt: { deleteMany }, $transaction: transaction } }));
+vi.mock("@kithamm/logger", () => ({ createLogger: () => ({ error: logError, warn: vi.fn(), info: vi.fn(), debug: vi.fn() }) }));
 vi.mock("bcryptjs", () => ({ default: { compare } }));
 vi.mock("@/lib/auth/login-throttle", () => ({ isSignInThrottled, recordFailedSignIn, lockSignInAttempts }));
 
@@ -72,6 +75,15 @@ describe("authorize", () => {
 		await authorize({ email: "a@b.co", password: "pw" }, request());
 		expect(deleteMany).toHaveBeenCalledTimes(1);
 		expect(deleteMany).toHaveBeenCalledWith({ where: { id: "attempt-1" } });
+	});
+
+	it("still signs the visitor in, and logs it, when the cleanup delete fails (feedback #9)", async () => {
+		findUnique.mockResolvedValue(user);
+		compare.mockResolvedValue(true);
+		deleteMany.mockRejectedValueOnce(new Error("db blip"));
+		const result = await authorize({ email: "a@b.co", password: "pw" }, request());
+		expect(result).toMatchObject({ id: user.id, demoSessionId: "d1" });
+		expect(logError).toHaveBeenCalledTimes(1);
 	});
 
 	it("keeps the attempt row after a wrong password or unknown email", async () => {

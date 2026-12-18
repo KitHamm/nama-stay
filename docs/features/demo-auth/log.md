@@ -37,3 +37,4 @@
 - 2026-12-18 16:20 kit: requested changes, round 4 (1 requests)
 - 2026-12-18 16:21 build: feedback #9 - the cleanup delete after a correct password is wrapped in try/catch; a failure is logged and the sign-in still succeeds (lib/auth/authorize.ts)
 - 2026-12-18 16:21 tests needed: feedback #9 needs a test that a failing loginAttempt.deleteMany still signs the visitor in (and logs it)
+- 2026-12-18 16:22 tests: tests needed about feedback #9 failing loginAttempt.deleteMany still signs the visitor in and logs it - done, unit test added in authorize.test.ts (logger mocked)
