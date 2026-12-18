@@ -178,6 +178,13 @@ describe("createDemoAccount", () => {
 		expect(JSON.stringify(result)).not.toContain("password");
 	});
 
+	it("returns a server error, creating nothing, when the sign-in throttle check fails", async () => {
+		m.isSignInThrottled.mockRejectedValue(new Error("db down"));
+		const result = await createDemoAccount();
+		expect(result).toMatchObject({ ok: false, message: "Something went wrong. Try again." });
+		expect(m.createDemoSession).not.toHaveBeenCalled();
+	});
+
 	it("returns a server error when the owner can't be signed in", async () => {
 		m.createDemoSession.mockResolvedValue({ status: "created", demoSessionId: "d1", credentials });
 		m.signIn.mockRejectedValue(new Error("boom"));

@@ -1,5 +1,5 @@
 import bcrypt from "bcryptjs";
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { prisma } from "@/lib/prisma";
 import { createDemoSession as makeDemoSession, resetDatabase } from "../../../utils/db";
 import { createDemoSession, MAX_LIVE_DEMO_SESSIONS } from "@/lib/demo/create-demo-session";
@@ -94,6 +94,32 @@ describe("createDemoSession", () => {
 		expect(await createDemoSession("ip-new", now)).toEqual({ status: "full" });
 		expect(await prisma.demoSession.count()).toBe(MAX_LIVE_DEMO_SESSIONS);
 		expect(await prisma.user.count()).toBe(0);
+	});
+
+	it("does no bcrypt work when refused for the hourly limit or the live cap, and does when created", async () => {
+		const hashSpy = vi.spyOn(bcrypt, "hash");
+		try {
+			const now = new Date("2026-12-18T12:00:00Z");
+			for (let i = 0; i < 5; i++) await makeDemoSession({ ipHash: "ip-1", createdAt: new Date(now.getTime() - 60_000) });
+			expect((await createDemoSession("ip-1", now)).status).toBe("rate-limited");
+			expect(hashSpy).not.toHaveBeenCalled();
+
+			await prisma.demoSession.createMany({
+				data: Array.from({ length: MAX_LIVE_DEMO_SESSIONS }, (_, i) => ({
+					ipHash: `cap-${i}`,
+					createdAt: new Date(now.getTime() - 2 * HOUR),
+					expiresAt: new Date(now.getTime() + HOUR),
+				})),
+			});
+			expect((await createDemoSession("ip-new", now)).status).toBe("full");
+			expect(hashSpy).not.toHaveBeenCalled();
+
+			await resetDatabase();
+			expect((await createDemoSession("ip-ok", now)).status).toBe("created");
+			expect(hashSpy).toHaveBeenCalledTimes(1);
+		} finally {
+			hashSpy.mockRestore();
+		}
 	});
 
 	it("does not count expired demo sessions towards the cap", async () => {
