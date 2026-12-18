@@ -1,2 +1,4 @@
 - 2026-12-18 15:04 kit: description agreed
 - 2026-12-18 15:25 spec: plan written
+- 2026-12-18 15:27 build: prisma migrate dev --create-only refuses non-interactive runs, so the migration was written by hand (plan's fallback) as prisma/migrations/20261218153000_demo_auth; migrate dev then applied it cleanly
+- 2026-12-18 15:27 tests needed: __tests__/utils/db.ts createUser must create or take a DemoSession (User.demoSessionId is now required); also add a createDemoSession factory
