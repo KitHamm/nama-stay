@@ -63,7 +63,7 @@ export function SignInForm({ next }: SignInFormProps) {
 						autoComplete="current-password"
 						required
 						error={fields?.password}
-						aria-describedby={genericFailure ? "sign-in-error" : undefined}
+						{...(genericFailure ? { "aria-describedby": "sign-in-error" } : {})}
 					/>
 				</div>
 				<div className="mt-6">
