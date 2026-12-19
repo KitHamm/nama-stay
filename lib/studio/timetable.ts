@@ -1,3 +1,4 @@
+import type { BadgeTone } from "@/components/ui/Badge";
 import { addCalendarDays, calendarDateKey, dayOfWeek, londonDateOf, type CalendarDate } from "@/lib/dates/london-time";
 
 /** The timetable shows today and the next six London calendar days. */
@@ -26,6 +27,9 @@ export type TimetableDay<S> = {
 };
 
 export type SpotsStatus = "open" | "almost" | "full";
+
+/** The badge tone for each spots state: open is brand, almost full is warning, full is muted. */
+export const SPOTS_TONE: Record<SpotsStatus, BadgeTone> = { open: "brand", almost: "warning", full: "muted" };
 
 /** The day and month of `date` as shown beside a heading ("19 Dec"). */
 export function dayMonthLabel(date: CalendarDate): string {

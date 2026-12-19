@@ -5,3 +5,4 @@
 - 2026-12-19 14:10 pr: advisories issue #8
 - 2026-12-19 15:00 kit: requested changes, round 1 (7 requests)
 - 2026-12-19 14:18 build: feedback #1 - listClassTypes wrapped in React cache() in lib/dal/studio.ts, so the layout and page share one read per request
+- 2026-12-19 14:18 build: feedback #2 - SPOTS_TONE moved from SessionCard.tsx to lib/studio/timetable.ts beside SpotsStatus (type-only import of BadgeTone); the layout imports it from there

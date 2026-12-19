@@ -1,8 +1,8 @@
 import { ClassFilter } from "@/app/timetable/_components/ClassFilter";
-import { SPOTS_TONE } from "@/app/timetable/_components/SessionCard";
 import { Badge } from "@/components/ui/Badge";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { listClassTypes } from "@/lib/dal/studio";
+import { SPOTS_TONE } from "@/lib/studio/timetable";
 
 // The header, filter and key sit in the layout, above the page's loading boundary, so a filter change reloads only the week.
 export default async function TimetableLayout({ children }: LayoutProps<"/timetable">) {
