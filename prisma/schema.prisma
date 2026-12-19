@@ -34,12 +34,16 @@ model User {
 // A visitor's private slice of the database: created from /sign-in, dead at expiresAt, deleted by the
 // demo-maintenance purge. Every studio row later features add carries a demoSessionId too.
 model DemoSession {
-  id        String   @id @default(cuid())
-  createdAt DateTime @default(now())
-  expiresAt DateTime
+  id            String         @id @default(cuid())
+  createdAt     DateTime       @default(now())
+  expiresAt     DateTime
   // HMAC of the creating IP (lib/auth/client-ip.ts). Never the plain IP.
-  ipHash    String
-  users     User[]
+  ipHash        String
+  users         User[]
+  classTypes    ClassType[]
+  instructors   Instructor[]
+  weeklySlots   WeeklySlot[]
+  classSessions ClassSession[]
 
   // The hourly per-IP creation limit and the live-demo cap.
   @@index([ipHash, createdAt])
@@ -64,4 +68,122 @@ model LoginAttempt {
   @@index([email, createdAt])
   @@index([ipHash, createdAt])
   @@index([createdAt])
+}
+
+// Days of the week for the repeating schedule. Mapped to JavaScript day numbers in lib/studio/generate-sessions.ts.
+enum Weekday {
+  MONDAY
+  TUESDAY
+  WEDNESDAY
+  THURSDAY
+  FRIDAY
+  SATURDAY
+  SUNDAY
+}
+
+// A kind of class (Puppy Flow, Doga). Copied from STUDIO_TEMPLATE (lib/studio/template.ts) into every demo session, so
+// a visitor's admin edits only reach their own studio. The slug is the stable name across the template and every clone.
+model ClassType {
+  id              String         @id @default(cuid())
+  demoSessionId   String
+  demoSession     DemoSession    @relation(fields: [demoSessionId], references: [id], onDelete: Cascade)
+  slug            String
+  name            String
+  durationMinutes Int
+  // Dogs per session. Each dated session snapshots it, so a later edit never shrinks a booked session.
+  capacity        Int
+  // Doga: the owner joins in. The owner is not counted as a separate spot (owner-attendance is v2).
+  ownerAttends    Boolean        @default(false)
+  blurb           String
+  whoFor          String
+  ownerNote       String
+  // Public path of the static image (added by public-pages) and its alt text.
+  imagePath       String
+  imageAlt        String
+  // Display order (the template's order).
+  position        Int
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+  weeklySlots     WeeklySlot[]
+  sessions        ClassSession[]
+
+  // Also serves as the demoSessionId index: it is the leading column.
+  @@unique([demoSessionId, slug])
+}
+
+// An instructor. Copied per demo session like ClassType.
+model Instructor {
+  id            String         @id @default(cuid())
+  demoSessionId String
+  demoSession   DemoSession    @relation(fields: [demoSessionId], references: [id], onDelete: Cascade)
+  slug          String
+  name          String
+  // Their job title ("Head instructor"), not a login role.
+  role          String
+  bio           String
+  imagePath     String
+  imageAlt      String
+  position      Int
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+  weeklySlots   WeeklySlot[]
+  sessions      ClassSession[]
+
+  // Also serves as the demoSessionId index: it is the leading column.
+  @@unique([demoSessionId, slug])
+}
+
+// One entry in the repeating weekly schedule. Copied per demo session.
+model WeeklySlot {
+  id            String         @id @default(cuid())
+  demoSessionId String
+  demoSession   DemoSession    @relation(fields: [demoSessionId], references: [id], onDelete: Cascade)
+  // Stable name for the slot ("tue-senior"), so the clone and class-booking can match template slots to rows.
+  slug          String
+  // NoAction, not Restrict: deleting a class type or instructor that is still scheduled fails, but deleting the demo
+  // session (which cascades to all of these at once) succeeds, because NoAction is checked at the end of the statement.
+  classTypeId   String
+  classType     ClassType      @relation(fields: [classTypeId], references: [id], onDelete: NoAction)
+  instructorId  String
+  instructor    Instructor     @relation(fields: [instructorId], references: [id], onDelete: NoAction)
+  weekday       Weekday
+  // Europe/London wall-clock start, "HH:MM" (24-hour). Converted to UTC only through lib/dates/london-time.ts.
+  startTime     String
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+  sessions      ClassSession[]
+
+  // Also serves as the demoSessionId index: it is the leading column.
+  @@unique([demoSessionId, slug])
+  // For the foreign-key checks when class types and instructors are deleted.
+  @@index([classTypeId])
+  @@index([instructorId])
+}
+
+// One dated occurrence of a weekly slot. Generated once, when the demo session is created, for the next 28 days. It
+// snapshots its times, capacity and instructor, so editing the slot or class type later never silently moves or
+// shrinks a session someone has booked (admin-timetable decides how edits reach unbooked sessions).
+model ClassSession {
+  id            String      @id @default(cuid())
+  demoSessionId String
+  demoSession   DemoSession @relation(fields: [demoSessionId], references: [id], onDelete: Cascade)
+  weeklySlotId  String
+  weeklySlot    WeeklySlot  @relation(fields: [weeklySlotId], references: [id], onDelete: NoAction)
+  classTypeId   String
+  classType     ClassType   @relation(fields: [classTypeId], references: [id], onDelete: NoAction)
+  instructorId  String
+  instructor    Instructor  @relation(fields: [instructorId], references: [id], onDelete: NoAction)
+  // UTC instants of the slot's London wall-clock start and end on that date.
+  startsAt      DateTime
+  endsAt        DateTime
+  capacity      Int
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+
+  // At most one session per slot per start time.
+  @@unique([weeklySlotId, startsAt])
+  // Upcoming sessions for one demo session, in time order.
+  @@index([demoSessionId, startsAt])
+  @@index([classTypeId])
+  @@index([instructorId])
 }

@@ -1,7 +1,7 @@
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "@/generated/client/client";
 
-export { LoginAttemptKind, Role } from "@/generated/client/enums";
+export { LoginAttemptKind, Role, Weekday } from "@/generated/client/enums";
 
 // Dev singleton so hot reloads don't open a new pool each time.
 const globalForPrisma = globalThis as unknown as { prisma: PrismaClient };

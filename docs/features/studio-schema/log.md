@@ -1,0 +1,11 @@
+- 2026-12-19 09:27 kit: description agreed
+- 2026-12-19 09:36 spec: plan written
+- 2026-12-19 09:46 build: Docker Desktop is not running and no Postgres listens on 5448/5449, so `migrate dev` can't run. The migration is generated offline (`prisma migrate diff --from-schema` against the committed schema, same folder and name as the plan) and is not yet applied. Apply it with `npm run migrate` once Postgres is up, before the gate runs the integration tests.
+- 2026-12-19 09:48 build: the plan's comment to replace in lib/demo/create-demo-session.ts doesn't match the file's wording ("clones the template timetable into demoSession.id here"); replaced that line with the plan's two lines. Integration tests for step 5 not run: no Postgres.
+- 2026-12-19 09:48 build: `npm run format:check` also flags __tests__/unit/lib/auth/authorize.test.ts, lib/auth/client-ip.ts, lib/auth/login-throttle.ts and README.md. None is in this feature and none was changed here, so they were left as they are.
+- 2026-12-19 09:54 pr: advisories issue #3
+- 2026-12-19 09:58 kit: requested changes, round 1 (2 requests)
+- 2026-12-19 10:02 build: feedback #2 - getSignedInUser in lib/dal/index.ts is wrapped in React cache, so each request shares one lookup
+- 2026-12-19 10:02 tests needed: feedback #1 asks for `.sort()` on `utcHours` in `__tests__/unit/lib/studio/generate-sessions.test.ts` (line 36) to become `.sort((a, b) => a - b)`. That is a test change, which the builder may not make. The current sort gives the right result for [8, 9], so only the comparator is wrong. Test writer to change it; feedback #1 stays unticked.
+- 2026-12-19 10:09 tests: tests needed about feedback #1 `.sort()` comparator on utcHours in generate-sessions.test.ts - done
+- 2026-12-19 10:10 build: feedback #1 done by the test writer's comparator fix (test commit c875876); ticked, no application code change

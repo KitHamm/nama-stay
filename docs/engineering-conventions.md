@@ -20,3 +20,5 @@ Tooling gotchas and decisions, added as they are found.
 - **Session callback:** lives in `auth.config.ts`, so `proxy.ts` shares it with the app. It needs no database.
 - **`TooManyAttempts`:** carries its own `CredentialsSignin` code (`too_many_attempts`), so the action and sign-in page
   can tell a throttled attempt from a wrong password.
+- **Studio times:** slots are Europe/London wall-clock times and sessions are stored in UTC. Convert only with
+  `lib/dates/london-time.ts` (built on `Intl`, no date library), never with local-time getters.
