@@ -128,3 +128,20 @@ export function PlusIcon({ className }: { className?: string }) {
 		</LineIcon>
 	);
 }
+
+export function ChevronDownIcon({ className }: { className?: string }) {
+	return (
+		<LineIcon className={className}>
+			<path d="m6 9 6 6 6-6" />
+		</LineIcon>
+	);
+}
+
+export function CalendarIcon({ className }: { className?: string }) {
+	return (
+		<LineIcon className={className}>
+			<rect x="4" y="5.5" width="16" height="14" rx="2.5" />
+			<path d="M4 10h16M9 3.5v4M15 3.5v4" />
+		</LineIcon>
+	);
+}
