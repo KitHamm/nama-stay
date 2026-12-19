@@ -7,3 +7,4 @@
 - 2026-12-19 09:58 kit: requested changes, round 1 (2 requests)
 - 2026-12-19 10:02 build: feedback #2 - getSignedInUser in lib/dal/index.ts is wrapped in React cache, so each request shares one lookup
 - 2026-12-19 10:02 tests needed: feedback #1 asks for `.sort()` on `utcHours` in `__tests__/unit/lib/studio/generate-sessions.test.ts` (line 36) to become `.sort((a, b) => a - b)`. That is a test change, which the builder may not make. The current sort gives the right result for [8, 9], so only the comparator is wrong. Test writer to change it; feedback #1 stays unticked.
+- 2026-12-19 10:09 tests: tests needed about feedback #1 `.sort()` comparator on utcHours in generate-sessions.test.ts - done

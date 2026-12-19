@@ -33,7 +33,7 @@ describe("generateOccurrences with the template", () => {
 			if (o.slot.slug === "mon-puppy") utcHours.add(o.startsAt.getUTCHours());
 		}
 		// Monday 09:30 is 09:30 UTC before 29 March and 08:30 UTC after it.
-		expect([...utcHours].sort()).toEqual([8, 9]);
+		expect([...utcHours].sort((a, b) => a - b)).toEqual([8, 9]);
 	});
 
 	it("sets endsAt to startsAt plus the duration and returns results in start order", () => {

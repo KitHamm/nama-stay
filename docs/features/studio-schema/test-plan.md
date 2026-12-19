@@ -16,3 +16,6 @@ Tests written up to: cc89f288847139baf8650dec04bf07557814c72d
 
 ## Failing on purpose
 - none
+
+## Follow-up (round 1)
+- Feedback #1: the utcHours sort in `generate-sessions.test.ts` now uses a numeric comparator. Same behaviour, no other test changes. Feedback #2 (cache on getSignedInUser) is covered by the existing `__tests__/unit/lib/dal` tests, which still pass.
