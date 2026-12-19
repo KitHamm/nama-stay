@@ -63,6 +63,7 @@ Detail in [docs/feature-list.md](docs/feature-list.md).
 | owner-attendance | v2 | planned | Owner counts as a spot |
 | project-scaffold | - | merged | Lands the app scaffold on dev |
 | readme-no-usage | - | merged | Keep token usage and cost out of the README |
+| update-project-kit-0-47-2 | - | merged | Update project-kit to 0.47.2 and apply its changelog |
 <!-- /kit:tracker -->
 
 <!-- kit:usage off -->

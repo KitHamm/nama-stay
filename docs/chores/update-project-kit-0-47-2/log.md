@@ -1,0 +1,4 @@
+- 2026-12-19 10:15 kit: chore agreed
+- 2026-12-19 10:16 build: update wrote only kit-managed files (.project-kit.json, docs/project-standards.md, docs/project-kit-changelog.md); .prettierignore, prisma.config.ts, pr-gate.config.sh and .env.example were skipped as locally modified, left unchanged
+- 2026-12-19 10:17 build: changelog 0.47.2 has no Migrate steps; verify grep for allowed-changes in docs/project-standards.md printed 2
+- 2026-12-19 10:17 build: ran changelog --done, .project-kit.json migrated 0.47.1 -> 0.47.2

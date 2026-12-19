@@ -11,6 +11,20 @@ templates this project doesn't use are skipped). Do every **Migrate** step, run 
 Entry format: `Applies to:` lists template names (see `project-kit list`) or `all`. `Breaking:` is `yes` when
 existing projects need manual edits. Steps are literal edits, not suggestions.
 
+## 0.47.2 - 2026-12-18
+
+Applies to: docs
+Breaking: no
+
+- The code-style standards (§3) now say that in a workflow item the gate stops on any `eslint-disable`, `@ts-ignore` or
+  `@ts-expect-error` unless the approved plan's `allowed-changes` lists it, so the "`@ts-expect-error` is fine in tests"
+  rule no longer contradicts the gate rule in §14.
+- `kit` plugin 0.18.4: the test writer never adds a suppression, even in a test.
+
+Migrate: none (`project-kit update` refreshes the standards)
+
+Verify: `grep -c "allowed-changes" docs/project-standards.md` prints 1 or more
+
 ## 0.47.1 - 2026-12-12
 
 Applies to: docs
