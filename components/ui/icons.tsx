@@ -145,3 +145,23 @@ export function CalendarIcon({ className }: { className?: string }) {
 		</LineIcon>
 	);
 }
+
+export function BackIcon({ className }: { className?: string }) {
+	return (
+		<LineIcon className={className}>
+			<path d="M15 5l-7 7 7 7" />
+		</LineIcon>
+	);
+}
+
+export function PawIcon({ className }: { className?: string }) {
+	return (
+		<LineIcon className={className}>
+			<circle cx="7" cy="10" r="1.8" />
+			<circle cx="11" cy="6.8" r="1.8" />
+			<circle cx="15.5" cy="7.2" r="1.8" />
+			<circle cx="18.2" cy="11.2" r="1.8" />
+			<path d="M12.4 11.5c2.6 0 5 2.6 4.4 5-.5 2-3 1.8-4.4 1.2-1.4.6-4 .8-4.5-1.2-.6-2.4 1.9-5 4.5-5z" />
+		</LineIcon>
+	);
+}

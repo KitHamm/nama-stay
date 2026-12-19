@@ -1,6 +1,6 @@
 // Pure class composition, shared by Button and ButtonLink so a link and a button look the same.
 
-export type ButtonVariant = "primary" | "secondary" | "quiet";
+export type ButtonVariant = "primary" | "secondary" | "quiet" | "danger" | "danger-quiet";
 export type ButtonSize = "sm" | "md" | "lg";
 export type ButtonStyle = { variant?: ButtonVariant; size?: ButtonSize; block?: boolean; className?: string };
 
@@ -12,6 +12,9 @@ const VARIANTS: Record<ButtonVariant, string> = {
 		"border-brand bg-brand text-brand-contrast hover:border-brand-hover hover:bg-brand-hover hover:text-brand-contrast hover:shadow-soft",
 	secondary: "border-border-strong bg-surface-raised text-brand hover:border-brand hover:bg-brand-soft hover:text-ink",
 	quiet: "border-transparent bg-transparent text-brand hover:bg-brand-soft hover:text-ink",
+	// For the one action on a screen that destroys something (Remove dog). Light text on danger, as on brand.
+	danger: "border-danger bg-danger text-brand-contrast hover:border-danger-hover hover:bg-danger-hover hover:text-brand-contrast",
+	"danger-quiet": "border-danger bg-transparent text-danger hover:bg-danger-soft hover:text-danger-hover",
 };
 const SIZES: Record<ButtonSize, string> = {
 	sm: "px-4 py-1.5 text-sm",

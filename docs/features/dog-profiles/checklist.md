@@ -3,7 +3,7 @@
 - [x] 3. Starter dogs in every new demo
 - [x] 4. Owner-only paths and the dogs DAL
 - [x] 5. Dog server actions
-- [ ] 6. Tokens and UI kit additions
+- [x] 6. Tokens and UI kit additions
 - [ ] 7. Shared live region, confirm dialog and dog avatar
 - [ ] 8. My dogs list
 - [ ] 9. Add and edit pages with the dog form
