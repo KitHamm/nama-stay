@@ -1,7 +1,7 @@
 import { randomBytes } from "node:crypto";
 import bcrypt from "bcryptjs";
 import { prisma } from "@/lib/prisma";
-import { cloneStudioTemplate } from "@/lib/studio/clone-template";
+import { cloneStudioTemplate, createStarterDogs } from "@/lib/studio/clone-template";
 
 export const DEMO_LIFETIME_MS = 24 * 60 * 60 * 1000;
 export const MAX_LIVE_DEMO_SESSIONS = 200;
@@ -47,7 +47,8 @@ async function refusalFor(db: DemoSessionDb, ipHash: string, now: Date): Promise
  * Creates a demo session with its owner and admin logins: two emails, one random password shared by both (less to
  * forget), stored only as a bcrypt hash. Its studio is copied from the template in the same transaction. Refuses when
  * this IP created MAX_DEMO_SESSIONS_PER_IP_PER_HOUR in the last hour, or MAX_LIVE_DEMO_SESSIONS are live. The plain
- * password is returned once, for the visitor to save.
+ * password is returned once, for the visitor to save. Its studio is copied from the template, and its owner given the
+ * starter dogs, in the same transaction.
  */
 export async function createDemoSession(ipHash: string, now: Date = new Date()): Promise<CreateDemoSessionResult> {
 	// Lock-free pre-check: a refused visitor gets the answer without any bcrypt work. Not authoritative; see below.
@@ -77,10 +78,14 @@ export async function createDemoSession(ipHash: string, now: Date = new Date()):
 					],
 				},
 			},
-			select: { id: true },
+			select: { id: true, users: { where: { role: "OWNER" }, select: { id: true } } },
 		});
 		// The visitor's private studio, in the same transaction: there is never a demo session without one.
 		await cloneStudioTemplate(tx, demoSession.id, now);
+		const ownerUserId = demoSession.users[0]?.id;
+		// Created two lines up, so this can't happen; throwing rolls the whole demo back rather than leave it without dogs.
+		if (!ownerUserId) throw new Error("Demo session was created without its owner login");
+		await createStarterDogs(tx, demoSession.id, ownerUserId, now);
 		return { status: "created", demoSessionId: demoSession.id, credentials: { ownerEmail, adminEmail, password } };
 	});
 }

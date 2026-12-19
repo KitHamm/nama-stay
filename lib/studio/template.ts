@@ -30,11 +30,15 @@ export type TemplateWeeklySlot = {
 /** A fictional studio regular. class-booking creates them (rows only, no logins) and books them to the fill plan. */
 export type TemplateRegular = { ownerName: string; dog: { name: string; breed: string; notes: string | null } };
 
+/** A dog every new demo session's owner login starts with. The field names are the Dog model's. */
+export type TemplateStarterDog = { name: string; breed: string; ageYears: number; notes: string | null; avatar: number };
+
 export type StudioTemplate = {
 	classTypes: readonly StudioClassType[];
 	instructors: readonly StudioInstructor[];
 	weeklySlots: readonly TemplateWeeklySlot[];
 	regulars: readonly TemplateRegular[];
+	starterDogs: readonly TemplateStarterDog[];
 };
 
 /** A template slot with its class type and instructor looked up, ready for generateOccurrences. */
@@ -270,6 +274,17 @@ export const STUDIO_TEMPLATE: StudioTemplate = {
 		{ ownerName: "Dev Patel", dog: { name: "Wren", breed: "Collie cross", notes: null } },
 		{ ownerName: "Noor Haddad", dog: { name: "Basil", breed: "Terrier", notes: "Needs space at the start." } },
 		{ ownerName: "Greta Holm", dog: { name: "Nell", breed: "Lurcher", notes: null } },
+	],
+	// The design's two dogs for the visitor's owner login, in the order My dogs lists them.
+	starterDogs: [
+		{
+			name: "Biscuit",
+			breed: "Beagle",
+			ageYears: 6,
+			notes: "Prefers the corner mat. Food-motivated, so keep snacks out of sight.",
+			avatar: 0,
+		},
+		{ name: "Juniper", breed: "Border Collie", ageYears: 1, notes: "Keen. Rolls over early and often.", avatar: 3 },
 	],
 };
 
