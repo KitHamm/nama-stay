@@ -43,3 +43,4 @@
 - 2026-12-19 23:54 build: feedback #7 - studio details use gap-1.5 and w-20 labels, as the classes facts
 - 2026-12-19 23:54 build: feedback #8 done by plan step 12
 - 2026-12-19 23:54 build: feedback #9 done by plan step 11
+- 2026-12-19 23:55 build: npm run test:silent after the changes: 3 failures, all the planned ones already logged as tests needed (two SiteHeader name tests, the ContactForm expired-session href); no code change made
