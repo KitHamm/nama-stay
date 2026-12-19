@@ -2,7 +2,7 @@
 - [x] 2. The mailer and the demo inbox implementation
 - [x] 3. Booking email copy and the best-effort send
 - [x] 4. Send the booking and cancellation emails
-- [ ] 5. Sign-in for any role, the inbox DAL and copy helpers
+- [x] 5. Sign-in for any role, the inbox DAL and copy helpers
 - [ ] 6. The mark-read action
 - [ ] 7. Mail icon
 - [ ] 8. Inbox page

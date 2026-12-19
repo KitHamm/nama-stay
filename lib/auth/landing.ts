@@ -22,6 +22,16 @@ export function signInPath(role: Role, next: string): string {
 	return `/sign-in?${new URLSearchParams({ need: role === "ADMIN" ? "admin" : "owner", next })}`;
 }
 
+/** Pages any signed-in visitor may open, whatever the role (the demo inbox). */
+export function needsAnySignIn(pathname: string): boolean {
+	return /^\/inbox(\/|$)/.test(pathname);
+}
+
+/** Where a page any role may open sends a signed-out visitor: sign-in, then back to `next`. No role notice. */
+export function signInReturnPath(next: string): string {
+	return `/sign-in?${new URLSearchParams({ next })}`;
+}
+
 function hasControlCharacters(value: string): boolean {
 	for (let i = 0; i < value.length; i++) {
 		const code = value.charCodeAt(i);
