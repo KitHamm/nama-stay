@@ -1,2 +1,4 @@
 - 2026-12-19 17:36 kit: description agreed
 - 2026-12-19 17:50 spec: plan written
+- 2026-12-19 19:25 build: book/page.tsx calls connection() and new Date() where the plan used Date.now(), because the react-hooks purity rule rejects Date.now during render
+- 2026-12-19 19:25 tests needed: __tests__/unit/app/timetable/page.test.tsx fails (server-only imported from a client module) because the timetable page now calls getSignedInUser from @/lib/dal (step 8); the test should mock @/lib/dal's getSignedInUser and read bookedDogs and slotSlug, as the plan's existing-tests list says
