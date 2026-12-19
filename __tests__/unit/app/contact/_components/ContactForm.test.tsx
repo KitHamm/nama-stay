@@ -100,7 +100,7 @@ describe("ContactForm", () => {
 		const user = userEvent.setup();
 		render(<ContactForm initialEmail="o@nama-stay.demo" />);
 		await fillAndSend(user);
-		expect(await screen.findByRole("link", { name: "Create a new demo account" })).toHaveAttribute("href", "/sign-in");
+		expect(await screen.findByRole("link", { name: "Create a new demo account" })).toHaveAttribute("href", "/sign-in?next=%2Fcontact");
 		expect(screen.getByLabelText(/^Your name/)).toHaveValue("Ada");
 	});
 
@@ -133,5 +133,61 @@ describe("ContactForm", () => {
 		expect(screen.getByRole("link", { name: "Back to the studio" })).toHaveAttribute("href", "/");
 		expect(screen.getByRole("link", { name: "Open demo inbox" })).toHaveAttribute("href", "/inbox");
 		expect(screen.queryByRole("button", { name: "Send message" })).not.toBeInTheDocument();
+	});
+
+	describe("Send another message", () => {
+		const sent = () => asResponse({ ok: true, message: "Message sent", payload: { name: "Ada", email: "ada@example.com" } });
+
+		it("offers the button on the success screen", async () => {
+			sendContactMessage.mockResolvedValue(sent());
+			const user = userEvent.setup();
+			render(<ContactForm initialEmail="o@nama-stay.demo" />);
+			await fillAndSend(user);
+			expect(await screen.findByRole("button", { name: "Send another message" })).toBeInTheDocument();
+		});
+
+		it("brings back the form with no alert, name and email kept, message empty and focused", async () => {
+			sendContactMessage.mockResolvedValue(sent());
+			const user = userEvent.setup();
+			render(<ContactForm initialEmail="o@nama-stay.demo" />);
+			await fillAndSend(user);
+			await user.click(await screen.findByRole("button", { name: "Send another message" }));
+			expect(screen.queryByRole("status")).not.toBeInTheDocument();
+			expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+			expect(screen.getByLabelText(/^Your name/)).toHaveValue("Ada");
+			expect(screen.getByLabelText(/^Email address/)).toHaveValue("ada@example.com");
+			expect(screen.getByLabelText(/^Message/)).toHaveValue("");
+			await waitFor(() => expect(screen.getByLabelText(/^Message/)).toHaveFocus());
+		});
+
+		it("sends a second message through the action, which can fail on its own", async () => {
+			sendContactMessage.mockResolvedValueOnce(sent());
+			const user = userEvent.setup();
+			render(<ContactForm initialEmail="o@nama-stay.demo" />);
+			await fillAndSend(user);
+			await user.click(await screen.findByRole("button", { name: "Send another message" }));
+			sendContactMessage.mockResolvedValueOnce(failure("We could not send your message. Nothing was sent. Try again.", "SERVER"));
+			await user.type(screen.getByLabelText(/^Message/), "A second message, long enough.");
+			await user.click(screen.getByRole("button", { name: "Send message" }));
+			expect(await screen.findByRole("alert")).toHaveTextContent("We could not send your message.");
+			expect(sendContactMessage).toHaveBeenCalledTimes(2);
+			const data = sendContactMessage.mock.calls[1][1] as FormData;
+			expect(data.get("name")).toBe("Ada");
+			expect(data.get("email")).toBe("ada@example.com");
+			expect(data.get("message")).toBe("A second message, long enough.");
+			expect(screen.getByLabelText(/^Message/)).toHaveValue("A second message, long enough.");
+		});
+
+		it("can succeed a second time", async () => {
+			sendContactMessage.mockResolvedValue(sent());
+			const user = userEvent.setup();
+			render(<ContactForm initialEmail="o@nama-stay.demo" />);
+			await fillAndSend(user);
+			await user.click(await screen.findByRole("button", { name: "Send another message" }));
+			await user.type(screen.getByLabelText(/^Message/), "A second message, long enough.");
+			await user.click(screen.getByRole("button", { name: "Send message" }));
+			expect(await screen.findByRole("status")).toHaveTextContent("Message sent.");
+			expect(sendContactMessage).toHaveBeenCalledTimes(2);
+		});
 	});
 });

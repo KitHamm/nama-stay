@@ -48,4 +48,24 @@ describe("Contact page", () => {
 		expect(screen.getByLabelText(/^Email address/)).toHaveValue("o@nama-stay.demo");
 		expect(screen.queryByText("Sign in to use the contact form.")).not.toBeInTheDocument();
 	});
+
+	it.each([null, { id: "o", role: "OWNER", email: "o@nama-stay.demo", demoSessionId: "d" }])(
+		"renders one LocalBusiness JSON-LD script, signed in or not (%j)",
+		async (user) => {
+			getSignedInUser.mockResolvedValue(user);
+			const { container } = render(await ContactPage());
+			const scripts = container.querySelectorAll('script[type="application/ld+json"]');
+			expect(scripts).toHaveLength(1);
+			const text = scripts[0].innerHTML;
+			expect(text).not.toContain("<");
+			expect(JSON.parse(text)).toMatchObject({
+				"@type": "LocalBusiness",
+				name: "Nama-Stay",
+				email: "hello@nama-stay.example",
+				telephone: "01234 567 890 (not in use)",
+				openingHours: "Tu-Su 09:00-19:00",
+				address: { "@type": "PostalAddress", streetAddress: "The Old Maltings, Harbour Lane (fictional)" },
+			});
+		},
+	);
 });

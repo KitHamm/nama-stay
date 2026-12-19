@@ -113,4 +113,32 @@ describe("MobileMenu", () => {
 		view.unmount();
 		expect(media.query.removeEventListener).toHaveBeenCalledWith("change", expect.any(Function));
 	});
+
+	describe("with wide", () => {
+		it("keeps the menu button visible above lg, unlike the default", () => {
+			render(
+				<MobileMenu wide>
+					<a href="/x">X</a>
+				</MobileMenu>,
+			);
+			expect(screen.getByRole("button", { name: "Open menu" }).className).not.toContain("lg:hidden");
+		});
+
+		it("hides the menu button from lg by default", () => {
+			setup();
+			expect(screen.getByRole("button", { name: "Open menu" }).className).toContain("lg:hidden");
+		});
+
+		it("does not close an open drawer when the window grows past lg", async () => {
+			const media = stubWideQuery();
+			render(
+				<MobileMenu wide>
+					<a href="/x">X</a>
+				</MobileMenu>,
+			);
+			await userEvent.click(screen.getByRole("button", { name: "Open menu" }));
+			act(() => media.widen(true));
+			expect(document.querySelector("dialog")).toHaveAttribute("open");
+		});
+	});
 });

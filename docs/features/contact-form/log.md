@@ -44,3 +44,7 @@
 - 2026-12-19 23:54 build: feedback #8 done by plan step 12
 - 2026-12-19 23:54 build: feedback #9 done by plan step 11
 - 2026-12-19 23:55 build: npm run test:silent after the changes: 3 failures, all the planned ones already logged as tests needed (two SiteHeader name tests, the ContactForm expired-session href); no code change made
+- 2026-12-19 23:57 tests: tests needed about the ContactForm expired-session href expecting /sign-in?next=%2Fcontact - done
+- 2026-12-19 23:57 tests: tests needed about the SiteHeader bare-name tests and the desktop branch of the signed-in a11y role switch - done
+- 2026-12-19 23:57 tests: tests needed about feedback #1 name with a line break or tab rejected - done
+- 2026-12-19 23:57 tests: tests needed about feedback #3 "Send another message" unit tests - done

@@ -30,12 +30,9 @@ test.describe("signed in", () => {
 		await createDemo(page);
 		// The header re-reads the session on a fresh navigation.
 		await page.goto("/");
-		if (isPhone(testInfo)) {
-			await openDrawer(page);
-			await page.getByRole("dialog", { name: "Menu" }).getByRole("button", { name: "Switch to studio admin" }).click();
-		} else {
-			await page.getByRole("button", { name: "Switch to studio admin" }).click();
-		}
+		// A signed-in visitor's account actions live in the drawer at every width.
+		await openDrawer(page);
+		await page.getByRole("dialog", { name: "Menu" }).getByRole("button", { name: "Switch to studio admin" }).click();
 		await expect(page).toHaveURL(/\/admin$/);
 		await page.goto("/");
 		await expect(page.getByRole("link", { name: "Studio admin" }).first()).toBeAttached();

@@ -19,6 +19,12 @@ describe("contactFormSchema", () => {
 	it.each(["", "   ", null])("rejects an empty name %j", (name) => {
 		expect(errorsFor({ ...valid, name })?.name).toEqual(["Enter your name."]);
 	});
+	it.each(["Ada\nLovelace", "Ada\r\nLovelace", "Ada\tLovelace"])("rejects a name with a control character %j", (name) => {
+		expect(errorsFor({ ...valid, name })?.name).toEqual(["Enter your name."]);
+	});
+	it("accepts a name with ordinary spaces", () => {
+		expect(errorsFor({ ...valid, name: "Ada King Lovelace" })).toBeNull();
+	});
 	it("accepts a name of 100 characters and rejects 101", () => {
 		expect(errorsFor({ ...valid, name: "a".repeat(100) })).toBeNull();
 		expect(errorsFor({ ...valid, name: "a".repeat(101) })?.name).toEqual(["Keep your name under 100 characters."]);

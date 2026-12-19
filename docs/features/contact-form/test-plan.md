@@ -1,4 +1,4 @@
-Tests written up to: 2576135f7d49b9c15f3a4ed83022401d71cea8c9
+Tests written up to: e9412c1e96d087cfcbdc613943de5cba6b434647
 
 ## Covered
 - Nav lists (guest, owner, footer Studio: Contact after FAQ; not in admin nav) - `__tests__/unit/lib/site/navigation.test.ts`, `__tests__/unit/components/SiteHeader.test.tsx`, `__tests__/unit/components/SiteFooter.test.tsx` (unit, updated: Contact no longer an "unbuilt page")
@@ -10,6 +10,11 @@ Tests written up to: 2576135f7d49b9c15f3a4ed83022401d71cea8c9
 - Form behaviour (prefill, errors, focus, pending, success, expired, honeypot attributes) - `__tests__/unit/app/contact/_components/ContactForm.test.tsx` (unit)
 - Page (signed out prompt, signed in form, header copy, studio details) - `__tests__/unit/app/contact/page.test.tsx` (unit)
 - Axe: /contact signed out, signed in, and with the error summary - `__tests__/a11y/public-pages.spec.ts`, `__tests__/a11y/signed-in.spec.ts` (written, not run here; the gate runs them)
+- Round 1: Send another message (button, form restored with name and email kept, message empty and focused, second send fails or succeeds alone) and the expired-session link to `/sign-in?next=%2Fcontact` (existing test updated) - `__tests__/unit/app/contact/_components/ContactForm.test.tsx` (unit)
+- Round 1: one LocalBusiness JSON-LD script on /contact, signed in and out, no raw `<` - `__tests__/unit/app/contact/page.test.tsx` (unit)
+- Round 1: name with line break or tab refused, ordinary spaces accepted - `__tests__/unit/lib/contact/contact-form.test.ts` (unit)
+- Round 1: signed-in account actions only in the drawer, menu button always shown; guest header unchanged; `MobileMenu wide` - `__tests__/unit/components/SiteHeader.test.tsx` (name tests updated to "Signed in as ..."), `__tests__/unit/components/MobileMenu.test.tsx` (unit)
+- Round 1: admin role switch opens the drawer at every width - `__tests__/a11y/signed-in.spec.ts` (updated, not run here)
 
 ## Not covered
 - Sign-in return to /contact after the prompt's button - e2e journey not built; only the link target is unit tested.
