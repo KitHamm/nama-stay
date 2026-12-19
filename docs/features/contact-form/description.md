@@ -109,9 +109,30 @@ When something goes wrong:
 - Built from the existing UI kit (PageHeader, form fields, error summary, AlertBanner, Button).
 
 ## Design
+Screens: docs/design/nama-stay/01-nama-stay-sit-stay-stretch.html (#/contact with empty, validation errors, submitting
+and success states; the FAQ "Another question?" card; Contact in the navs and footer)
+Differs from the design:
+- Signed-out visitors see a sign-in prompt instead of the form (the design lets them submit and then offers "Sign in
+  to see the inbox", which would open a new, empty demo).
+- Email is prefilled with the demo login address; its hint adds "Please do not enter real details."
+- An automatic reply is sent as well as the studio copy; the success text says both are in the inbox.
+- Maximum lengths and their errors, and the rate-limit and send-failure errors, which the design doesn't show.
+- Contact is in the owner's main nav (our owner nav already holds Instructors and FAQ) and in the footer Studio
+  column, not the Account column.
+- The design fakes sending with a timer and sessionStorage; here it is a server action writing real inbox rows.
 
 ## Done when
+- Signed out, /contact shows the sign-in prompt; signing in from it returns to /contact with the form.
+- Kit sends a message as the owner: success alert, then the inbox shows "We got your message" and "Contact form: …",
+  both New, with the right name, email and message paragraphs. The admin login sees the same two.
+- Empty or too-short fields show the error summary and field errors with values kept.
+- The sixth valid send within 15 minutes shows the rate-limit error and adds nothing (integration test, also per IP
+  across demos).
+- A filled honeypot returns success and adds nothing (integration test).
+- A throwing mailer on the studio copy shows the failure error; a throwing auto-reply still shows success (unit or
+  integration test).
+- Contact links appear in the guest and owner navs, footer and FAQ card, not in the admin nav.
+- Unit, integration and a11y tests (including /contact signed out and signed in) pass in the gate.
 
 ## Open questions
-- Design screens and differences.
-- Done when.
+- None.
