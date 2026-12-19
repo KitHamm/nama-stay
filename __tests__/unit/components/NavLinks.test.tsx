@@ -1,0 +1,42 @@
+import { render, screen } from "@testing-library/react";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+const { usePathname } = vi.hoisted(() => ({ usePathname: vi.fn() }));
+vi.mock("next/navigation", () => ({ usePathname }));
+
+const { NavLinks } = await import("@/components/NavLinks");
+
+const LINKS = [
+	{ label: "Classes", href: "/classes" },
+	{ label: "FAQ", href: "/faq" },
+];
+
+describe("NavLinks", () => {
+	beforeEach(() => vi.clearAllMocks());
+
+	it("marks only the current link", () => {
+		usePathname.mockReturnValue("/faq");
+		render(<NavLinks links={LINKS} label="Main" variant="bar" />);
+		expect(screen.getByRole("link", { name: "FAQ" })).toHaveAttribute("aria-current", "page");
+		expect(screen.getByRole("link", { name: "Classes" })).not.toHaveAttribute("aria-current");
+	});
+
+	it("marks the parent link on a child path", () => {
+		usePathname.mockReturnValue("/classes/puppy-flow");
+		render(<NavLinks links={LINKS} label="Menu" variant="drawer" />);
+		expect(screen.getByRole("link", { name: "Classes" })).toHaveAttribute("aria-current", "page");
+		expect(screen.getByRole("link", { name: "FAQ" })).not.toHaveAttribute("aria-current");
+	});
+
+	it("marks nothing for a null pathname", () => {
+		usePathname.mockReturnValue(null);
+		render(<NavLinks links={LINKS} label="Main" variant="bar" />);
+		expect(document.querySelectorAll("[aria-current]")).toHaveLength(0);
+	});
+
+	it("labels the navigation", () => {
+		usePathname.mockReturnValue("/");
+		render(<NavLinks links={LINKS} label="Menu" variant="drawer" />);
+		expect(screen.getByRole("navigation", { name: "Menu" })).toBeInTheDocument();
+	});
+});
