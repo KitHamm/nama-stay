@@ -1,4 +1,4 @@
-Tests written up to: 04298e12cae6ce1a1ef67abd037fec70d8b011df
+Tests written up to: 8e5f081a5169b748e4c57e5933ea2f73515dc125
 
 ## Covered
 - Nav lists with Inbox (owner before My account, admin after Studio admin, none for guests), inbox no longer "unbuilt" (existing tests updated as the plan says) - `__tests__/unit/lib/site/navigation.test.ts`, `__tests__/unit/components/SiteHeader.test.tsx` (unit)
@@ -10,8 +10,10 @@ Tests written up to: 04298e12cae6ce1a1ef67abd037fec70d8b011df
 - Signed-out and expired reads fail before any Prisma call - `__tests__/unit/lib/dal/inbox.test.ts` (unit)
 - `/inbox`, `/inbox/[id]`, error boundary, MarkRead, escaped markup - `__tests__/unit/app/inbox/page.test.tsx` (unit)
 - `requireUserPage` with a path, `needsAnySignIn`, `signInReturnPath`, proxy `authorized` for /inbox - `__tests__/unit/lib/dal/index.test.ts`, `__tests__/unit/lib/auth/landing.test.ts`, `__tests__/unit/auth.config.test.ts` (unit)
+- Round 1 feedback: admin does not see the owner banner or empty-state explanation (#7), error boundary title "We could not load this page." with Back to inbox link (#2; existing boundary test updated for the new copy), 5 second send timeout without a throw (#1) - `__tests__/unit/app/inbox/page.test.tsx`, `__tests__/unit/lib/email/send-owner-email.test.ts` (unit)
 
 ## Not covered
+- Feedback #3, #5, #6 (CSS clamp and layout widths) and #4 (Router Cache, informational) - visual, left to the axe/browser check
 - Axe checks of /inbox and /inbox/[id] at phone and desktop sizes - Playwright journey needs a production build and was not written in this run
 - The `docs/data-model.md` section - documentation, not testable
 

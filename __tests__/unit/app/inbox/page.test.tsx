@@ -43,10 +43,15 @@ const email = (over: Record<string, unknown> = {}) => ({
 	...over,
 });
 
+const session = (role: "OWNER" | "ADMIN") => ({ user: { role } });
+
 const params = (id: string) => ({ params: Promise.resolve({ id }) }) as never;
 
 describe("/inbox page", () => {
-	beforeEach(() => vi.clearAllMocks());
+	beforeEach(() => {
+		vi.clearAllMocks();
+		requireUserPage.mockResolvedValue(session("OWNER"));
+	});
 
 	it("gates on a signed-in user with a way back to /inbox", async () => {
 		listInboxEmails.mockResolvedValue([]);
@@ -84,22 +89,48 @@ describe("/inbox page", () => {
 		expect(screen.getByRole("link", { name: "View timetable" })).toHaveAttribute("href", "/timetable");
 		expect(screen.queryByRole("list", { name: "Messages" })).not.toBeInTheDocument();
 	});
+
+	it("hides the owner's explanatory copy from an admin but keeps the list", async () => {
+		requireUserPage.mockResolvedValue(session("ADMIN"));
+		listInboxEmails.mockResolvedValue([item("a")]);
+		render(await InboxPage());
+		expect(screen.queryByText("Nothing here was really emailed.")).not.toBeInTheDocument();
+		expect(screen.queryByText("This inbox shows the messages the real system would have sent.")).not.toBeInTheDocument();
+		expect(screen.getByRole("list", { name: "Messages" })).toBeInTheDocument();
+	});
+
+	it("shows an admin the empty state title and link without the explanation", async () => {
+		requireUserPage.mockResolvedValue(session("ADMIN"));
+		listInboxEmails.mockResolvedValue([]);
+		render(await InboxPage());
+		expect(screen.getByText("No messages yet")).toBeInTheDocument();
+		expect(screen.getByRole("link", { name: "View timetable" })).toHaveAttribute("href", "/timetable");
+		expect(
+			screen.queryByText("Booking confirmations, cancellations and contact form messages will appear here."),
+		).not.toBeInTheDocument();
+	});
 });
 
 describe("inbox error boundary", () => {
 	it("shows the error alert without leaking the error, and Try again calls retry", async () => {
 		const retry = vi.fn();
 		render(<InboxError error={new Error("secret db detail")} retry={retry} />);
-		expect(screen.getByText("We could not load the inbox.")).toBeInTheDocument();
+		expect(screen.getByText("We could not load this page.")).toBeInTheDocument();
 		expect(screen.queryByText(/secret db detail/)).not.toBeInTheDocument();
 		await userEvent.click(screen.getByRole("button", { name: "Try again" }));
 		expect(retry).toHaveBeenCalledTimes(1);
+	});
+
+	it("offers a Back to inbox link", () => {
+		render(<InboxError error={new Error("x")} retry={vi.fn()} />);
+		expect(screen.getByRole("link", { name: "Back to inbox" })).toHaveAttribute("href", "/inbox");
 	});
 });
 
 describe("/inbox/[id] page", () => {
 	beforeEach(() => {
 		vi.clearAllMocks();
+		requireUserPage.mockResolvedValue(session("OWNER"));
 		markEmailRead.mockResolvedValue({ ok: true });
 	});
 
