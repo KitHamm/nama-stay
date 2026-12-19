@@ -5,6 +5,7 @@ import { ButtonLink } from "@/components/ui/ButtonLink";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { signInReturnPath } from "@/lib/auth/landing";
 import { CONTACT_PATH } from "@/lib/contact/contact-form";
+import { studioStructuredData } from "@/lib/content/contact";
 import { getSignedInUser } from "@/lib/dal";
 import { pageMetadata } from "@/lib/site/metadata";
 
@@ -22,6 +23,11 @@ export default async function ContactPage() {
 	const user = await getSignedInUser();
 	return (
 		<>
+			{/* JSON.stringify doesn't escape "<", so a "</script>" in a value could end the tag early (Next.js JSON-LD guide). */}
+			<script
+				type="application/ld+json"
+				dangerouslySetInnerHTML={{ __html: JSON.stringify(studioStructuredData()).replace(/</g, "\\u003c") }}
+			/>
 			<PageHeader
 				eyebrow="Contact"
 				title="Write to the studio"

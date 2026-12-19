@@ -26,3 +26,4 @@
 - 2026-12-19 23:41 build: step 9 done, ContactForm wrapper remounts the round with a new key for "Send another message"
 - 2026-12-19 23:42 build: step 10 done, expired-session link in ContactForm returns to /contact via signInReturnPath
 - 2026-12-19 23:42 tests needed: the ContactForm unit test that expects href="/sign-in" on the expired-session link now fails by design (plan step 10); the test writer should expect /sign-in?next=%2Fcontact
+- 2026-12-19 23:42 build: step 11 done, studioStructuredData in lib/content/contact.ts rendered as JSON-LD on /contact
