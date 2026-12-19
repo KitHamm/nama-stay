@@ -55,10 +55,7 @@ describe("SiteFooter", () => {
 
 	it("marks the footer email as not a real address, keeping the mailto link", async () => {
 		render(await SiteFooter());
-		expect(screen.getByRole("link", { name: "hello@nama-stay.example" })).toHaveAttribute(
-			"href",
-			"mailto:hello@nama-stay.example",
-		);
+		expect(screen.getByRole("link", { name: "hello@nama-stay.example" })).toHaveAttribute("href", "mailto:hello@nama-stay.example");
 		expect(screen.getByText(/\(not a real address\)/)).toBeInTheDocument();
 	});
 

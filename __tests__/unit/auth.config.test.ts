@@ -71,6 +71,32 @@ describe("proxy authorized callback", () => {
 	});
 });
 
+describe("proxy authorized callback for the inbox", () => {
+	it.each(["/inbox", "/inbox/abc123"])(
+		"sends a signed-out visitor on %s to sign-in with that page as next and no role notice",
+		(path) => {
+			const url = location(call(path, null));
+			expect(url.pathname).toBe("/sign-in");
+			expect(url.searchParams.get("next")).toBe(path);
+			expect(url.searchParams.has("need")).toBe(false);
+		},
+	);
+
+	it("sends an expired visitor on /inbox to the expired sign-in", () => {
+		expect(location(call("/inbox", { demoExpired: true })).searchParams.get("expired")).toBe("1");
+	});
+
+	it.each(["OWNER", "ADMIN"])("lets a signed-in %s open /inbox and a message", (role) => {
+		expect(call("/inbox", { user: { role } })).toBe(true);
+		expect(call("/inbox/abc123", { user: { role } })).toBe(true);
+	});
+
+	it("does not treat look-alike public paths as the inbox", () => {
+		expect(call("/inboxes", null)).toBe(true);
+		expect(call("/classes/inbox", null)).toBe(true);
+	});
+});
+
 describe("config", () => {
 	it("uses /sign-in and a one-day JWT session", () => {
 		expect(authConfig.pages.signIn).toBe("/sign-in");

@@ -15,7 +15,7 @@ vi.mock("next/image", () => ({
 
 const { SiteHeader } = await import("@/components/SiteHeader");
 
-const UNBUILT = /contact|inbox|schedule|gallery/i;
+const UNBUILT = /contact|schedule|gallery/i;
 
 describe("SiteHeader", () => {
 	beforeEach(() => {
@@ -45,7 +45,7 @@ describe("SiteHeader", () => {
 			within(nav)
 				.getAllByRole("link")
 				.map((l) => l.textContent),
-		).toEqual(["Classes", "Timetable", "My dogs", "Instructors", "FAQ", "My account"]);
+		).toEqual(["Classes", "Timetable", "My dogs", "Instructors", "FAQ", "Inbox", "My account"]);
 		expect(screen.getByText("Olive Owner")).toBeInTheDocument();
 		expect(screen.getAllByRole("button", { name: "Switch to studio admin" }).length).toBeGreaterThan(0);
 		expect(screen.getAllByRole("button", { name: "Sign out" }).length).toBeGreaterThan(0);
@@ -58,6 +58,7 @@ describe("SiteHeader", () => {
 		const nav = screen.getByRole("navigation", { name: "Main" });
 		expect(within(nav).getByRole("link", { name: "Studio admin" })).toHaveAttribute("href", "/admin");
 		expect(within(nav).getByRole("link", { name: "Public site" })).toHaveAttribute("href", "/");
+		expect(within(nav).getByRole("link", { name: "Inbox" })).toHaveAttribute("href", "/inbox");
 		expect(within(nav).queryByRole("link", { name: "Classes" })).not.toBeInTheDocument();
 		expect(screen.getByText("Ada Admin")).toBeInTheDocument();
 		expect(screen.getAllByRole("button", { name: "Switch to dog owner" }).length).toBeGreaterThan(0);
