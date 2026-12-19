@@ -1,37 +1,37 @@
 {
     "code": {
-        "passes": 0,
+        "passes": 1,
         "fails": 0,
         "failStreak": 0,
-        "currentlyPassed": false,
-        "lastReviewedCommit": ""
+        "currentlyPassed": true,
+        "lastReviewedCommit": "5e12739dd39e7d10c952b99b61a6093d56b0ccb6"
     },
     "security": {
-        "passes": 0,
+        "passes": 1,
         "fails": 0,
         "failStreak": 0,
-        "currentlyPassed": false,
-        "lastReviewedCommit": ""
+        "currentlyPassed": true,
+        "lastReviewedCommit": "5e12739dd39e7d10c952b99b61a6093d56b0ccb6"
     },
     "ux": {
-        "passes": 0,
+        "passes": 1,
         "fails": 0,
         "failStreak": 0,
-        "currentlyPassed": false,
-        "lastReviewedCommit": ""
+        "currentlyPassed": true,
+        "lastReviewedCommit": "5e12739dd39e7d10c952b99b61a6093d56b0ccb6"
     },
     "ui": {
-        "passes": 0,
+        "passes": 1,
         "fails": 0,
         "failStreak": 0,
-        "currentlyPassed": false,
-        "lastReviewedCommit": ""
+        "currentlyPassed": true,
+        "lastReviewedCommit": "5e12739dd39e7d10c952b99b61a6093d56b0ccb6"
     },
     "seo": {
-        "passes": 0,
+        "passes": 1,
         "fails": 0,
         "failStreak": 0,
-        "currentlyPassed": false,
-        "lastReviewedCommit": ""
+        "currentlyPassed": true,
+        "lastReviewedCommit": "5e12739dd39e7d10c952b99b61a6093d56b0ccb6"
     }
 }
