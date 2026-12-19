@@ -8,9 +8,9 @@ export function StudioDetails() {
 			<h2 id="studio-details-title" className="mb-4 text-xl">
 				Studio details
 			</h2>
-			<dl className="grid gap-2 text-sm">
+			<dl className="grid gap-1.5 text-sm">
 				<div className="flex gap-4">
-					<dt className="w-24 shrink-0 text-ink-muted">Address</dt>
+					<dt className="w-20 shrink-0 text-ink-muted">Address</dt>
 					<dd className="min-w-0 font-medium">
 						{STUDIO_DETAILS.addressLines.map((line) => (
 							<span key={line} className="block">
@@ -20,7 +20,7 @@ export function StudioDetails() {
 					</dd>
 				</div>
 				<div className="flex gap-4">
-					<dt className="w-24 shrink-0 text-ink-muted">Hours</dt>
+					<dt className="w-20 shrink-0 text-ink-muted">Hours</dt>
 					<dd className="min-w-0 font-medium">
 						{STUDIO_DETAILS.hoursLines.map((line) => (
 							<span key={line} className="block">
@@ -30,13 +30,13 @@ export function StudioDetails() {
 					</dd>
 				</div>
 				<div className="flex gap-4">
-					<dt className="w-24 shrink-0 text-ink-muted">Email</dt>
+					<dt className="w-20 shrink-0 text-ink-muted">Email</dt>
 					<dd className="min-w-0 font-medium">
 						<a href={`mailto:${STUDIO_DETAILS.email}`}>{STUDIO_DETAILS.email}</a>
 					</dd>
 				</div>
 				<div className="flex gap-4">
-					<dt className="w-24 shrink-0 text-ink-muted">Phone</dt>
+					<dt className="w-20 shrink-0 text-ink-muted">Phone</dt>
 					<dd className="min-w-0 font-medium">{STUDIO_DETAILS.phone}</dd>
 				</div>
 			</dl>

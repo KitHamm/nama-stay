@@ -40,3 +40,4 @@
 - 2026-12-19 23:54 build: feedback #4 done by plan step 10
 - 2026-12-19 23:55 build: feedback #5 - no code change: the honeypot already has tabindex -1 and autocomplete off; password managers can ignore autocomplete, and a stronger check (timing or a token) is a new approach, so the decision is to keep it as planned until a report comes in
 - 2026-12-19 23:54 build: feedback #6 - placeholder label now font-semibold and text-accent, as the eyebrow style
+- 2026-12-19 23:54 build: feedback #7 - studio details use gap-1.5 and w-20 labels, as the classes facts
