@@ -38,3 +38,4 @@
 - 2026-12-19 23:53 build: feedback #3 done by plan step 9
 - 2026-12-19 23:53 tests needed: feedback #3 - unit tests for "Send another message" as listed in plan.md Round 1 tests (success screen has the button, pressing it restores the form with name and email kept, message empty and focused, second send works)
 - 2026-12-19 23:54 build: feedback #4 done by plan step 10
+- 2026-12-19 23:55 build: feedback #5 - no code change: the honeypot already has tabindex -1 and autocomplete off; password managers can ignore autocomplete, and a stronger check (timing or a token) is a new approach, so the decision is to keep it as planned until a report comes in
