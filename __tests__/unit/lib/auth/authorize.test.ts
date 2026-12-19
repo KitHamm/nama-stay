@@ -1,23 +1,22 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const { logError, findUnique, deleteMany, compare, isSignInThrottled, recordFailedSignIn, lockSignInAttempts, tx, transaction } =
-	vi.hoisted(() => {
-		const logError = vi.fn();
-		const findUnique = vi.fn();
-		const deleteMany = vi.fn();
-		const tx = { user: { findUnique } };
-		return {
-			logError,
-			findUnique,
-			deleteMany,
-			tx,
-			transaction: vi.fn(async (callback: (client: typeof tx) => unknown) => callback(tx)),
-			lockSignInAttempts: vi.fn(),
-			compare: vi.fn(),
-			isSignInThrottled: vi.fn(),
-			recordFailedSignIn: vi.fn(),
-		};
-	});
+const { logError, findUnique, deleteMany, compare, isSignInThrottled, recordFailedSignIn, lockSignInAttempts, tx, transaction } = vi.hoisted(() => {
+	const logError = vi.fn();
+	const findUnique = vi.fn();
+	const deleteMany = vi.fn();
+	const tx = { user: { findUnique } };
+	return {
+		logError,
+		findUnique,
+		deleteMany,
+		tx,
+		transaction: vi.fn(async (callback: (client: typeof tx) => unknown) => callback(tx)),
+		lockSignInAttempts: vi.fn(),
+		compare: vi.fn(),
+		isSignInThrottled: vi.fn(),
+		recordFailedSignIn: vi.fn(),
+	};
+});
 vi.mock("next-auth", () => ({ CredentialsSignin: class CredentialsSignin extends Error {} }));
 vi.mock("@/lib/prisma", () => ({ prisma: { user: { findUnique }, loginAttempt: { deleteMany }, $transaction: transaction } }));
 vi.mock("@kithamm/logger", () => ({ createLogger: () => ({ error: logError, warn: vi.fn(), info: vi.fn(), debug: vi.fn() }) }));
