@@ -52,6 +52,63 @@ test.describe("signed in", () => {
 	});
 });
 
+test.describe("dog pages as owner", () => {
+	test.beforeEach(async ({ context }, testInfo) => {
+		await context.setExtraHTTPHeaders({ "X-Real-IP": ipFor(testInfo, "dogs") });
+	});
+
+	test("/dogs with the two starter dogs", async ({ page }) => {
+		await createDemo(page);
+		await page.goto("/dogs");
+		await expect(page.getByRole("heading", { name: "Your dogs" })).toBeVisible();
+		await expect(page.getByRole("heading", { name: "Biscuit" })).toBeVisible();
+		await expect(page.getByRole("heading", { name: "Juniper" })).toBeVisible();
+		await expectNoViolations(page);
+	});
+
+	test("/dogs empty state", async ({ page }) => {
+		await createDemo(page);
+		await page.goto("/dogs");
+		for (const name of ["Biscuit", "Juniper"]) {
+			await page.getByRole("link", { name: new RegExp(`^Edit\\s*${name}$`) }).click();
+			await page.getByRole("button", { name: "Remove dog" }).click();
+			await page.getByRole("dialog").getByRole("button", { name: "Remove dog" }).click();
+			await expect(page.getByText(`${name} has been removed.`).first()).toBeVisible();
+		}
+		await expect(page.getByText("No dogs yet")).toBeVisible();
+		await expectNoViolations(page);
+	});
+
+	test("/dogs/new", async ({ page }) => {
+		await createDemo(page);
+		await page.goto("/dogs/new");
+		await expect(page.getByRole("heading", { name: "Add a dog" })).toBeVisible();
+		await expectNoViolations(page);
+	});
+
+	test("/dogs/new with the error summary showing", async ({ page }) => {
+		await createDemo(page);
+		await page.goto("/dogs/new");
+		await page.getByRole("button", { name: "Add dog" }).click();
+		await expect(page.getByText("There are 3 problems with this form.")).toBeVisible();
+		await expectNoViolations(page);
+	});
+
+	test("an edit page, and its open remove dialog", async ({ page }) => {
+		await createDemo(page);
+		await page.goto("/dogs");
+		await page.getByRole("link", { name: /^Edit\s*Biscuit$/ }).click();
+		await expect(page.getByRole("heading", { name: "Edit Biscuit" })).toBeVisible();
+		await expectNoViolations(page);
+		await page.getByRole("button", { name: "Remove dog" }).click();
+		await expect(page.getByRole("dialog", { name: "Remove Biscuit?" })).toBeVisible();
+		await expectNoViolations(page);
+		await page.keyboard.press("Escape");
+		await expect(page.getByRole("dialog")).toBeHidden();
+		await expect(page.getByRole("button", { name: "Remove dog" })).toBeFocused();
+	});
+});
+
 test.describe("the drawer by keyboard (phone)", () => {
 	test.beforeEach(async ({ context }, testInfo) => {
 		await context.setExtraHTTPHeaders({ "X-Real-IP": ipFor(testInfo, "drawer") });

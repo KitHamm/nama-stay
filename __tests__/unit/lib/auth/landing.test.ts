@@ -14,6 +14,10 @@ describe("requiredRole", () => {
 		["/admin/timetable", "ADMIN"],
 		["/account", "OWNER"],
 		["/account/dogs", "OWNER"],
+		["/dogs", "OWNER"],
+		["/dogs/new", "OWNER"],
+		["/dogs/abc/edit", "OWNER"],
+		["/dogsled", null],
 		["/", null],
 		["/sign-in", null],
 		["/administrator", null],
@@ -49,6 +53,13 @@ describe("safeNextPath", () => {
 		expect(safeNextPath("/admin/x", "OWNER")).toBeNull();
 		expect(safeNextPath("/account", "ADMIN")).toBeNull();
 		expect(safeNextPath("/account/x", "ADMIN")).toBeNull();
+	});
+
+	it("refuses the dog pages for an admin and allows them for an owner", () => {
+		expect(safeNextPath("/dogs", "ADMIN")).toBeNull();
+		expect(safeNextPath("/dogs/new", "ADMIN")).toBeNull();
+		expect(safeNextPath("/dogs/abc/edit", "ADMIN")).toBeNull();
+		expect(safeNextPath("/dogs/new", "OWNER")).toBe("/dogs/new");
 	});
 
 	it("refuses a dot-segment route to a path the role may not open", () => {

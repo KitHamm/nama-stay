@@ -1,3 +1,4 @@
 - 2026-12-19 15:44 kit: description agreed
 - 2026-12-19 15:59 spec: plan written
 - 2026-12-19 16:04 build: tests needed: __tests__/unit/lib/site/navigation.test.ts and __tests__/unit/components/SiteHeader.test.tsx fail because the owner nav now links "My dogs" (plan, Behaviour the tests must cover: owner labels become ["Classes", "Timetable", "My dogs", "Instructors", "FAQ", "My account"], and "dogs" leaves the unbuilt-page word list in both files)
+- 2026-12-19 16:16 tests: tests needed about navigation.test.ts and SiteHeader.test.tsx failing on the owner nav's My dogs link - done, both owner label lists updated and "dogs" and "my dogs" taken out of the unbuilt-page lists
