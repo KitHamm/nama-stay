@@ -13,3 +13,4 @@
 - 2026-12-19 14:18 build: feedback #5 - checked, no change: Sign in stays in the header for signed-out visitors (SiteHeader, the desktop row and the drawer footer)
 - 2026-12-19 14:19 build: fix - test:silent failed on SessionCard "uses the sunken style only when full": my feedback #4 edit dropped the space before the full-state class, so the classes ran together; restored the space
 - 2026-12-19 14:26 kit: requested changes, round 2 (1 requests)
+- 2026-12-19 14:31 build: feedback #8 - the summary now goes to an always-mounted aria-live region in the layout (TimetableStatusRegion, a client context provider) that the page fills through TimetableSummary, so the region is not replaced by the loading boundary; the page's own live region is removed

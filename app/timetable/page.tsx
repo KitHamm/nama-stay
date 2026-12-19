@@ -1,5 +1,6 @@
 import { connection } from "next/server";
 import { SessionCard } from "@/app/timetable/_components/SessionCard";
+import { TimetableSummary } from "@/app/timetable/_components/TimetableStatus";
 import { ButtonLink } from "@/components/ui/ButtonLink";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { CalendarIcon } from "@/components/ui/icons";
@@ -24,15 +25,14 @@ export default async function TimetablePage({ searchParams }: PageProps<"/timeta
 	);
 	const week = buildWeek(classSlug ? sessions.filter((s) => s.classType.slug === classSlug) : sessions, now);
 	const total = week.reduce((count, day) => count + day.sessions.length, 0);
-	// Screen reader users hear the result when the filter changes, since the skeleton replaces the week before it.
+	// Screen reader users hear the result when the filter changes. The summary goes to the layout's live region, which
+	// stays mounted while this page's loading boundary swaps the week.
 	const className = classTypes.find((c) => c.slug === classSlug)?.name;
 	const summary = `Showing ${total} ${total === 1 ? "session" : "sessions"}${className ? ` for ${className}` : ""}`;
 
 	return (
 		<div className="mx-auto w-full max-w-6xl px-5 pb-16">
-			<p aria-live="polite" className="sr-only">
-				{summary}
-			</p>
+			<TimetableSummary text={summary} />
 			{total === 0 && classSlug ? (
 				<EmptyState
 					icon={<CalendarIcon className="size-14 text-brand" />}

@@ -1,4 +1,5 @@
 import { ClassFilter } from "@/app/timetable/_components/ClassFilter";
+import { TimetableStatusRegion } from "@/app/timetable/_components/TimetableStatus";
 import { Badge } from "@/components/ui/Badge";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { listClassTypes } from "@/lib/dal/studio";
@@ -8,7 +9,7 @@ import { SPOTS_TONE } from "@/lib/studio/timetable";
 export default async function TimetableLayout({ children }: LayoutProps<"/timetable">) {
 	const classTypes = await listClassTypes();
 	return (
-		<>
+		<TimetableStatusRegion>
 			<PageHeader eyebrow="Timetable" title="The next seven days" lead="Pick a session and book your dogs in. Places are limited." />
 			<div className="mx-auto w-full max-w-6xl px-5">
 				<div className="mb-6 flex flex-wrap items-end justify-between gap-4">
@@ -27,6 +28,6 @@ export default async function TimetableLayout({ children }: LayoutProps<"/timeta
 				</div>
 			</div>
 			{children}
-		</>
+		</TimetableStatusRegion>
 	);
 }
