@@ -3,4 +3,5 @@
 - 2026-12-19 23:10 build: step 1 done, migration named contact_form (applied to dev database)
 - 2026-12-19 23:10 build: step 2 done, login-throttle.ts formatted with prettier
 - 2026-12-19 23:11 build: step 3 done, contact lib files formatted with prettier
-- 2026-12-19 23:15 build: step 4 done, send action formatted with prettier (corrects the step 3 line time above to 23:11)
+- 2026-12-19 23:11 build: step 4 done, send action formatted with prettier
+- 2026-12-19 23:12 build: step 5 done, Card accepts as="aside", studio details built from tokens

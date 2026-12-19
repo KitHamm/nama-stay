@@ -2,7 +2,7 @@
 - [x] 2. The contact send throttle
 - [x] 3. Contact form schema, copy and email builders
 - [x] 4. The send action
-- [ ] 5. Studio details aside
+- [x] 5. Studio details aside
 - [ ] 6. The contact form
 - [ ] 7. The Contact page
 - [ ] 8. Contact links and the FAQ card
