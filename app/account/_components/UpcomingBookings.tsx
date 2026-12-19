@@ -34,11 +34,14 @@ export function UpcomingBookings({ bookings }: { bookings: UpcomingRow[] }) {
 	useEffect(() => {
 		if (state && !state.ok) alertRef.current?.focus();
 	}, [state]);
+	// cancellingId is still the row whose Cancel failed, so the alert can name that booking.
+	const failedRow = state && !state.ok ? bookings.find((row) => row.id === cancellingId) : undefined;
 
 	return (
 		<div className="grid gap-4">
 			{state && !state.ok ? (
 				<AlertBanner ref={alertRef} focusable id="booking-cancel-error" tone="error" title={state.message}>
+					{failedRow ? <p>{`The booking for ${failedRow.context} was not cancelled.`}</p> : null}
 					{state.code === "EXPIRED" ? (
 						<p>
 							<Link href="/sign-in">Create a new demo account</Link>
