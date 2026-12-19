@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 import { fontVariables } from "@/app/fonts";
 import { DemoBanner } from "@/components/DemoBanner";
+import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
 
 export const metadata: Metadata = {
@@ -25,6 +26,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
 				<main id="main" tabIndex={-1} className="flex-1">
 					{children}
 				</main>
+				<SiteFooter />
 			</body>
 		</html>
 	);
