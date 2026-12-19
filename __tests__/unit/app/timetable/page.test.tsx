@@ -7,6 +7,7 @@ vi.mock("next/server", () => ({ connection: async () => undefined }));
 vi.mock("@/lib/dal/studio", () => ({ listClassTypes, listUpcomingSessions }));
 
 const { default: TimetablePage, metadata } = await import("@/app/timetable/page");
+const { TimetableStatusRegion } = await import("@/app/timetable/_components/TimetableStatus");
 
 const NOW = new Date("2026-12-19T12:00:00Z"); // Saturday 19 Dec, GMT
 
@@ -30,7 +31,8 @@ const SESSIONS = [
 
 async function renderPage(params: Record<string, string | string[] | undefined> = {}) {
 	const ui = await TimetablePage({ searchParams: Promise.resolve(params) } as unknown as Parameters<typeof TimetablePage>[0]);
-	return render(ui);
+	// The summary is announced by the layout's live region, so render the page inside it as the layout does.
+	return render(<TimetableStatusRegion>{ui}</TimetableStatusRegion>);
 }
 
 describe("TimetablePage", () => {
@@ -136,7 +138,7 @@ describe("TimetablePage", () => {
 		expect(screen.getByText("Showing 3 sessions")).toHaveAttribute("aria-live", "polite");
 		unmount();
 		await renderPage({ class: "doga" });
-		expect(screen.getByText("Showing 1 session for Doga")).toBeInTheDocument();
+		expect(screen.getByText("Showing 1 session for Doga")).toHaveAttribute("aria-live", "polite");
 	});
 
 	it("announces zero sessions for the chosen class", async () => {
@@ -153,5 +155,25 @@ describe("TimetablePage", () => {
 	it("is titled Dog yoga timetable with the canonical path unchanged", () => {
 		expect(metadata.title).toBe("Dog yoga timetable");
 		expect(metadata.alternates?.canonical).toMatch(/\/timetable$/);
+	});
+});
+
+describe("TimetableStatusRegion", () => {
+	it("keeps one live region mounted and changes its text when the summary changes", async () => {
+		const { TimetableSummary } = await import("@/app/timetable/_components/TimetableStatus");
+		const { rerender } = render(
+			<TimetableStatusRegion>
+				<TimetableSummary text="Showing 3 sessions" />
+			</TimetableStatusRegion>,
+		);
+		const region = screen.getByText("Showing 3 sessions");
+		expect(region).toHaveAttribute("aria-live", "polite");
+		rerender(
+			<TimetableStatusRegion>
+				<TimetableSummary text="Showing 1 session for Doga" />
+			</TimetableStatusRegion>,
+		);
+		expect(region).toBeInTheDocument();
+		expect(region).toHaveTextContent("Showing 1 session for Doga");
 	});
 });
