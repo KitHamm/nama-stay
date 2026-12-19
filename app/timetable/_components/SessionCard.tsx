@@ -14,7 +14,7 @@ export function SessionCard({ session, dayLabel, spotsLeft }: SessionCardProps) 
 	return (
 		<article
 			aria-label={`${session.classType.name}, ${dayLabel} at ${start}`}
-			className={`grid min-w-0 gap-2 rounded-md border border-border p-4 xl:p-3${full ? "bg-surface-sunken" : "bg-surface-raised shadow-soft"}`}
+			className={`grid min-w-0 gap-2 rounded-md border border-border p-4 xl:p-3 ${full ? "bg-surface-sunken" : "bg-surface-raised shadow-soft"}`}
 		>
 			<p className="font-bold tabular-nums">
 				{start}
