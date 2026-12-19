@@ -4,3 +4,4 @@
 - 2026-12-19 09:48 build: the plan's comment to replace in lib/demo/create-demo-session.ts doesn't match the file's wording ("clones the template timetable into demoSession.id here"); replaced that line with the plan's two lines. Integration tests for step 5 not run: no Postgres.
 - 2026-12-19 09:48 build: `npm run format:check` also flags __tests__/unit/lib/auth/authorize.test.ts, lib/auth/client-ip.ts, lib/auth/login-throttle.ts and README.md. None is in this feature and none was changed here, so they were left as they are.
 - 2026-12-19 09:54 pr: advisories issue #3
+- 2026-12-19 09:58 kit: requested changes, round 1 (2 requests)

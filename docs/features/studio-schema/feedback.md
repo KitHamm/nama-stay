@@ -1,0 +1,3 @@
+## Round 1 (2026-12-19)
+- [ ] 1. Date-crossing generation tests only use `.sort()` on numbers: in `__tests__/unit/lib/studio/generate-sessions.test.ts` (around L36, review said L41) `[...utcHours].sort()` compares numbers as strings. Use `.sort((a, b) => a - b)`. (advisory finding 1)
+- [ ] 2. Signed-in DAL reads repeat the session lookup per call: `lib/dal/studio.ts` calls `getSignedInUser()` in each of its three reads, and `getSignedInUser` in `lib/dal/index.ts` is not wrapped in React `cache` (the underlying `getSession` already is). Wrap `getSignedInUser` in `cache` so the lookup is shared per request, and check `__tests__/unit/lib/dal/index.test.ts` still passes. (advisory finding 2)
