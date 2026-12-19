@@ -1,4 +1,4 @@
-- [ ] 1. Data model and migration
+- [x] 1. Data model and migration
 - [ ] 2. London wall-clock helper
 - [ ] 3. The studio template
 - [ ] 4. Session generation
