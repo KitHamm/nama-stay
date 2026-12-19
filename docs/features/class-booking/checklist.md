@@ -1,0 +1,12 @@
+- [x] 1. Booking models and migration
+- [x] 2. Regulars and the fill plan in every new demo
+- [x] 3. Booking rules, copy, links and flash
+- [x] 4. Spots on the timetable and the bookings DAL
+- [x] 5. Book and cancel actions
+- [x] 6. Removing a booked dog
+- [x] 7. UI kit additions
+- [x] 8. Book and Full on timetable cards
+- [x] 9. Book a session page
+- [x] 10. My bookings
+- [x] 11. Back to the booking after creating a demo
+- [x] 12. Keep the ticked dogs after a refusal

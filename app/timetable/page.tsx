@@ -4,6 +4,8 @@ import { TimetableSummary } from "@/app/timetable/_components/TimetableStatus";
 import { ButtonLink } from "@/components/ui/ButtonLink";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { CalendarIcon } from "@/components/ui/icons";
+import { getSignedInUser } from "@/lib/dal";
+import { bookHref } from "@/lib/bookings/links";
 import { listClassTypes, listUpcomingSessions } from "@/lib/dal/studio";
 import { pageMetadata } from "@/lib/site/metadata";
 import { buildWeek, resolveClassFilter, spotsLeft, TIMETABLE_PATH } from "@/lib/studio/timetable";
@@ -18,7 +20,13 @@ export default async function TimetablePage({ searchParams }: PageProps<"/timeta
 	// The week depends on the current time, so the page renders per request and is never prerendered with a stale clock.
 	await connection();
 	const now = new Date();
-	const [params, classTypes, sessions] = await Promise.all([searchParams, listClassTypes(), listUpcomingSessions(now)]);
+	const [params, classTypes, sessions, user] = await Promise.all([
+		searchParams,
+		listClassTypes(),
+		listUpcomingSessions(now),
+		// The DAL and this page share the cached getSignedInUser, so the link and the data always agree.
+		getSignedInUser(),
+	]);
 	const classSlug = resolveClassFilter(
 		params.class,
 		classTypes.map((c) => c.slug),
@@ -65,8 +73,8 @@ export default async function TimetablePage({ searchParams }: PageProps<"/timeta
 											key={session.id}
 											session={session}
 											dayLabel={day.shortLabel}
-											// No Booking model exists yet, so no dogs are booked; class-booking passes each session's booked dogs here.
-											spotsLeft={spotsLeft(session.capacity, 0)}
+											spotsLeft={spotsLeft(session.capacity, session.bookedDogs)}
+											bookHref={bookHref(session, user !== null)}
 										/>
 									))}
 								</div>

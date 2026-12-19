@@ -4,7 +4,7 @@ import { prisma } from "@/lib/prisma";
 
 export type OwnerDog = { id: string; name: string; breed: string; ageYears: number; notes: string | null; avatar: number };
 
-const OWNER_DOG_SELECT = { id: true, name: true, breed: true, ageYears: true, notes: true, avatar: true } as const;
+export const OWNER_DOG_SELECT = { id: true, name: true, breed: true, ageYears: true, notes: true, avatar: true } as const;
 
 // The signed-in owner's live dogs, from the session and never from input. Pages gate with requireOwnerPage before calling
 // these, so a missing owner here is a bug: fail closed by throwing (the error boundary shows it).

@@ -42,12 +42,27 @@ removes all of them.
   (`ownerUserId`) or, for class-booking's studio regulars who have no login, to a named owner (`ownerName`).
 - An owner has at most 10 live (not removed) dogs. The cap is checked in the same transaction as the insert, under a
   per-owner lock.
-- Removing a dog deletes it, unless bookings reference it (class-booking): then `removedAt` is set and every owner read
-  and write skips it.
+- Removing a dog deletes it, unless past bookings reference it: then `removedAt` is set and every owner read and write
+  skips it.
 - Every new demo session's owner starts with two dogs from `STUDIO_TEMPLATE.starterDogs`, created in the demo-creation
   transaction.
 - Reads and writes go through `lib/dal/dogs.ts` and `app/actions/dogs.ts`, always filtered by the session's
   `demoSessionId` and `ownerUserId`.
+
+### Bookings
+
+- **`Booking`**: a demo session, a class session, the owner login (null for a studio regular's booking) and a created
+  time. **`BookingDog`**: one row per dog, carrying the session too, unique on (session, dog), so a dog is in a session
+  at most once across all bookings.
+- Booking runs in one transaction that locks the session row and the chosen dogs, re-checks each dog is the owner's
+  live dog, the session hasn't started, no dog is already in it and every dog fits; otherwise nothing is booked.
+- Spots left everywhere is capacity minus `BookingDog` rows.
+- Cancelling deletes the booking and its dog rows. Booking and cancelling close when the session starts.
+- Every new demo session gets the template's twelve regulars' dogs (`ownerName`, no login) and their bookings: every
+  session of a slot is filled until its spots left equals the slot's `targetSpotsLeft` (`lib/studio/fill-plan.ts`).
+  Signed out, the timetable computes the same numbers from the template without a database read.
+- Removing a dog deletes its upcoming rows (and any booking left empty), then soft-deletes it if past rows still
+  reference it, otherwise deletes it.
 
 Expiry: a demo session is dead at `expiresAt`. Its logins can't sign in and an existing session ends (the JWT carries
 the expiry). The rows are deleted later by the demo-maintenance purge, which cascades to everything it owns.

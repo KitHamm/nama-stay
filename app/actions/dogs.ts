@@ -9,8 +9,10 @@ import { isDalError, requireOwner } from "@/lib/dal";
 import { dogFormSchema, readDogFormData, type DogFormResponse } from "@/lib/dogs/dog-form";
 import { DOG_CAP_MESSAGE, DOG_FORM_INVALID_MESSAGE, DOG_GONE_MESSAGE, DOG_SAVE_FAILED_MESSAGE, MAX_DOGS } from "@/lib/dogs/dog-rules";
 import { DOG_FLASH_COOKIE, DOG_FLASH_MAX_AGE_SECONDS, DOG_FLASH_PATH, encodeDogFlash, type DogFlashKind } from "@/lib/dogs/flash";
+import { ACCOUNT_PATH } from "@/lib/bookings/flash";
 import { isPrismaError, prisma } from "@/lib/prisma";
 import { toError } from "@/lib/to-error";
+import { TIMETABLE_PATH } from "@/lib/studio/timetable";
 
 const log = createLogger("dogActions");
 
@@ -36,6 +38,9 @@ async function flashAndRedirect(kind: DogFlashKind, name: string): Promise<never
 		httpOnly: false,
 	});
 	revalidatePath(DOGS_PATH);
+	// Removing a dog changes bookings and spots, so My bookings and the timetable re-render too.
+	revalidatePath(ACCOUNT_PATH);
+	revalidatePath(TIMETABLE_PATH);
 	redirect(DOGS_PATH);
 }
 
@@ -120,22 +125,42 @@ export async function removeDog(dogId: string): Promise<ActionResponse> {
 		return err(DOG_GONE_MESSAGE, "NOT_FOUND");
 	}
 
-	let name: string;
+	const now = new Date();
+	let name: string | null;
 	try {
-		// Nothing references a dog until class-booking adds bookings, so a removed dog is always deleted. class-booking sets
-		// removedAt instead for a dog its bookings reference. An already-removed dog is "no longer on your account".
-		const dog = await prisma.dog.delete({
-			where: { id: dogId, demoSessionId, ownerUserId, removedAt: null },
-			select: { name: true },
+		name = await prisma.$transaction(async (tx) => {
+			// Locked, so a booking in another tab either finishes first (and its rows are dropped here) or sees the dog gone.
+			await tx.$queryRaw`SELECT 1 FROM "Dog" WHERE id = ${dogId} AND "demoSessionId" = ${demoSessionId} AND "ownerUserId" = ${ownerUserId} FOR UPDATE`;
+			const dog = await tx.dog.findFirst({
+				where: { id: dogId, demoSessionId, ownerUserId, removedAt: null },
+				select: { name: true },
+			});
+			if (!dog) return null;
+			const upcoming = await tx.bookingDog.findMany({
+				where: { dogId, classSession: { startsAt: { gt: now } } },
+				select: { id: true, bookingId: true },
+			});
+			// With no upcoming rows there is nothing to delete, so the two deletes are skipped rather than run on an empty list.
+			if (upcoming.length > 0) {
+				await tx.bookingDog.deleteMany({ where: { id: { in: upcoming.map((row) => row.id) } } });
+				// A booking that was only for this dog has nothing left to book.
+				await tx.booking.deleteMany({ where: { id: { in: upcoming.map((row) => row.bookingId) }, dogs: { none: {} } } });
+			}
+			// Past (started) rows keep pointing at the dog, so it is soft-deleted; with none left it is deleted outright.
+			if ((await tx.bookingDog.count({ where: { dogId } })) > 0) {
+				await tx.dog.update({ where: { id: dogId }, data: { removedAt: now } });
+			} else {
+				await tx.dog.delete({ where: { id: dogId } });
+			}
+			return dog.name;
 		});
-		name = dog.name;
 	} catch (error) {
-		if (isPrismaError(error, "P2025")) {
-			log.warn("Refused dog removal, not on this account", { userId: ownerUserId, dogId });
-			return err(DOG_GONE_MESSAGE, "NOT_FOUND");
-		}
 		log.error("Failed to remove a dog", { userId: ownerUserId, dogId }, toError(error));
 		return err(DOG_SAVE_FAILED_MESSAGE, "SERVER");
+	}
+	if (name === null) {
+		log.warn("Refused dog removal, not on this account", { userId: ownerUserId, dogId });
+		return err(DOG_GONE_MESSAGE, "NOT_FOUND");
 	}
 
 	log.info("Removed a dog", { userId: ownerUserId, dogId });

@@ -1,10 +1,13 @@
-import type { ComponentProps } from "react";
+import type { ComponentProps, MouseEvent } from "react";
 import { buttonClasses, type ButtonStyle } from "@/components/ui/button-classes";
 
 export type ButtonProps = ComponentProps<"button"> & ButtonStyle & { pending?: boolean };
 
 /** A button. While `pending` it is disabled and marked busy; the caller changes the label. */
-export function Button({ variant, size, block, className, pending, disabled, type, ...rest }: ButtonProps) {
+export function Button({ variant, size, block, className, pending, disabled, type, onClick, ...rest }: ButtonProps) {
+	// aria-disabled keeps the control focusable (the timetable's Full), so it must not act on a click either: a submit
+	// button would otherwise still submit its form, and a handler would still run.
+	const ariaDisabled = rest["aria-disabled"] === true || rest["aria-disabled"] === "true";
 	return (
 		<button
 			type={type ?? "button"}
@@ -12,6 +15,11 @@ export function Button({ variant, size, block, className, pending, disabled, typ
 			aria-busy={pending || undefined}
 			className={buttonClasses({ variant, size, block, className })}
 			{...rest}
+			onClick={ariaDisabled ? preventClick : onClick}
 		/>
 	);
+}
+
+function preventClick(event: MouseEvent<HTMLButtonElement>) {
+	event.preventDefault();
 }

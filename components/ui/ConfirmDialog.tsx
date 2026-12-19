@@ -2,11 +2,14 @@
 
 import { useId, useRef, type ReactNode } from "react";
 import { Button } from "@/components/ui/Button";
-import type { ButtonVariant } from "@/components/ui/button-classes";
+import type { ButtonSize, ButtonVariant } from "@/components/ui/button-classes";
 
 type ConfirmDialogProps = {
 	triggerLabel: string;
 	triggerVariant?: ButtonVariant;
+	triggerSize?: ButtonSize;
+	/** Screen-reader context after the label, for a trigger repeated per row. */
+	triggerContext?: string;
 	triggerClassName?: string;
 	/** Busy state for the trigger while the confirmed action runs. */
 	triggerPending?: boolean;
@@ -26,6 +29,8 @@ type ConfirmDialogProps = {
 export function ConfirmDialog({
 	triggerLabel,
 	triggerVariant = "secondary",
+	triggerSize,
+	triggerContext,
 	triggerClassName,
 	triggerPending,
 	title,
@@ -46,12 +51,14 @@ export function ConfirmDialog({
 			<Button
 				ref={triggerRef}
 				variant={triggerVariant}
+				size={triggerSize}
 				className={triggerClassName}
 				pending={triggerPending}
 				aria-haspopup="dialog"
 				onClick={() => dialogRef.current?.showModal()}
 			>
 				{triggerLabel}
+				{triggerContext ? <span className="sr-only"> {triggerContext}</span> : null}
 			</Button>
 			{/* Never put a display utility on the dialog itself: it would override the browser's display: none when closed. */}
 			<dialog

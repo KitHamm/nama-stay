@@ -7,10 +7,14 @@ import { ButtonLink } from "@/components/ui/ButtonLink";
 import { Card } from "@/components/ui/Card";
 import type { DemoCredentials as DemoCredentialsValues } from "@/lib/demo/create-demo-session";
 
-type DemoCredentialsProps = { credentials: DemoCredentialsValues };
+type DemoCredentialsProps = {
+	credentials: DemoCredentialsValues;
+	/** A safe owner path to return to, such as the booking page the visitor came from. */
+	continueHref?: string;
+};
 
 /** The show-once view of a new demo account's logins. The plain password exists only in this response. */
-export function DemoCredentials({ credentials }: DemoCredentialsProps) {
+export function DemoCredentials({ credentials, continueHref }: DemoCredentialsProps) {
 	const headingRef = useRef<HTMLHeadingElement>(null);
 	useEffect(() => {
 		headingRef.current?.focus();
@@ -83,8 +87,8 @@ export function DemoCredentials({ credentials }: DemoCredentialsProps) {
 					Switch between the two from the header at any time. The account and everything in it is deleted 24 hours after it was
 					created.
 				</p>
-				<ButtonLink href="/account" className="mt-6">
-					Continue to my account
+				<ButtonLink href={continueHref ?? "/account"} className="mt-6">
+					{continueHref ? "Continue where you left off" : "Continue to my account"}
 				</ButtonLink>
 			</Card>
 		</div>

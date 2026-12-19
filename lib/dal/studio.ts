@@ -2,6 +2,7 @@ import "server-only";
 import { cache } from "react";
 import { getSignedInUser } from "@/lib/dal";
 import { prisma } from "@/lib/prisma";
+import { fillCount } from "@/lib/studio/fill-plan";
 import { generateOccurrences } from "@/lib/studio/generate-sessions";
 import { resolveTemplateSlots, STUDIO_TEMPLATE, type StudioClassType, type StudioInstructor } from "@/lib/studio/template";
 
@@ -57,8 +58,11 @@ export async function listInstructors(): Promise<StudioInstructor[]> {
 	});
 }
 
-/** Sessions starting after `now`, in time order. Signed out, they are computed from the template at full capacity. */
-export async function listUpcomingSessions(now: Date = new Date()): Promise<UpcomingSession[]> {
+/** A timetable session: its slot's slug (the signed-out Book link) and how many dogs are booked into it. */
+export type TimetableSession = UpcomingSession & { slotSlug: string; bookedDogs: number };
+
+/** Sessions starting after `now`, in time order. Signed out, they are computed from the template, with the fill plan's bookings. */
+export async function listUpcomingSessions(now: Date = new Date()): Promise<TimetableSession[]> {
 	const user = await getSignedInUser();
 	if (!user) {
 		return generateOccurrences(resolveTemplateSlots(), now).map(({ slot, startsAt, endsAt }) => ({
@@ -74,9 +78,11 @@ export async function listUpcomingSessions(now: Date = new Date()): Promise<Upco
 				ownerAttends: slot.classType.ownerAttends,
 			},
 			instructor: { slug: slot.instructor.slug, name: slot.instructor.name },
+			slotSlug: slot.slug,
+			bookedDogs: fillCount(slot.classType.capacity, slot.targetSpotsLeft),
 		}));
 	}
-	return prisma.classSession.findMany({
+	const rows = await prisma.classSession.findMany({
 		where: { demoSessionId: user.demoSessionId, startsAt: { gt: now } },
 		orderBy: [{ startsAt: "asc" }, { id: "asc" }],
 		select: {
@@ -86,6 +92,13 @@ export async function listUpcomingSessions(now: Date = new Date()): Promise<Upco
 			capacity: true,
 			classType: { select: { slug: true, name: true, durationMinutes: true, ownerAttends: true } },
 			instructor: { select: { slug: true, name: true } },
+			weeklySlot: { select: { slug: true } },
+			_count: { select: { bookingDogs: true } },
 		},
 	});
+	return rows.map(({ weeklySlot, _count, ...session }) => ({
+		...session,
+		slotSlug: weeklySlot.slug,
+		bookedDogs: _count.bookingDogs,
+	}));
 }

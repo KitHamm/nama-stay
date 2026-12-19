@@ -6,6 +6,7 @@ import { AlertBanner } from "@/components/ui/AlertBanner";
 import { Divider } from "@/components/ui/Divider";
 import type { ActionPayloadResponse } from "@kithamm/action-response";
 import type { DemoCredentials as DemoCredentialsValues } from "@/lib/demo/create-demo-session";
+import { safeNextPath } from "@/lib/auth/landing";
 import type { SignInNotice } from "@/lib/auth/sign-in-notice";
 import { CreateDemoCard } from "@/app/sign-in/_components/CreateDemoCard";
 import { DemoCredentials } from "@/app/sign-in/_components/DemoCredentials";
@@ -19,7 +20,9 @@ export function SignInPanel({ next, notice }: SignInPanelProps) {
 		undefined,
 	);
 	// Once created, the show-once credentials replace the page's form and cards.
-	if (demo?.ok) return <DemoCredentials credentials={demo.payload} />;
+	// The new owner is signed in by the create action, so the owner check is the right one for the return path.
+	const ownerReturn = safeNextPath(next, "OWNER");
+	if (demo?.ok) return <DemoCredentials credentials={demo.payload} continueHref={ownerReturn ?? undefined} />;
 	return (
 		<>
 			{notice ? <AlertBanner tone={notice.tone} title={notice.title} live={false} className="mb-6" /> : null}

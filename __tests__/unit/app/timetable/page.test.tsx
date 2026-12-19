@@ -1,17 +1,22 @@
 import { render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { UpcomingSession } from "@/lib/dal/studio";
+import type { TimetableSession } from "@/lib/dal/studio";
 
-const { listClassTypes, listUpcomingSessions } = vi.hoisted(() => ({ listClassTypes: vi.fn(), listUpcomingSessions: vi.fn() }));
+const { listClassTypes, listUpcomingSessions, getSignedInUser } = vi.hoisted(() => ({
+	listClassTypes: vi.fn(),
+	listUpcomingSessions: vi.fn(),
+	getSignedInUser: vi.fn(),
+}));
 vi.mock("next/server", () => ({ connection: async () => undefined }));
 vi.mock("@/lib/dal/studio", () => ({ listClassTypes, listUpcomingSessions }));
+vi.mock("@/lib/dal", () => ({ getSignedInUser }));
 
 const { default: TimetablePage, metadata } = await import("@/app/timetable/page");
 const { TimetableStatusRegion } = await import("@/app/timetable/_components/TimetableStatus");
 
 const NOW = new Date("2026-12-19T12:00:00Z"); // Saturday 19 Dec, GMT
 
-function make(slug: string, name: string, iso: string): UpcomingSession {
+function make(slug: string, name: string, iso: string, bookedDogs = 0): TimetableSession {
 	const startsAt = new Date(iso);
 	return {
 		id: `${slug}-${iso}`,
@@ -20,6 +25,8 @@ function make(slug: string, name: string, iso: string): UpcomingSession {
 		capacity: 8,
 		classType: { slug, name, durationMinutes: 40, ownerAttends: false },
 		instructor: { slug: "ada", name: "Ada Paws" },
+		slotSlug: `${slug}-slot`,
+		bookedDogs,
 	};
 }
 
@@ -40,6 +47,7 @@ describe("TimetablePage", () => {
 		vi.clearAllMocks();
 		vi.useFakeTimers({ toFake: ["Date"] });
 		vi.setSystemTime(NOW);
+		getSignedInUser.mockResolvedValue(null);
 		listClassTypes.mockResolvedValue([
 			{ slug: "puppy-flow", name: "Puppy Flow" },
 			{ slug: "doga", name: "Doga" },
@@ -127,10 +135,47 @@ describe("TimetablePage", () => {
 		expect(screen.getAllByText("8 spots left")).toHaveLength(3);
 	});
 
-	it("has no h1 of its own and no write controls", async () => {
+	it("has no h1 of its own", async () => {
 		await renderPage();
 		expect(screen.queryByRole("heading", { level: 1 })).not.toBeInTheDocument();
-		expect(screen.queryByRole("button")).not.toBeInTheDocument();
+	});
+
+	it("shows the spots left from each session's booked dogs, with Only N left and Full badges", async () => {
+		listUpcomingSessions.mockResolvedValue([
+			make("puppy-flow", "Puppy Flow", "2026-12-19T15:00:00Z", 3),
+			make("doga", "Doga", "2026-12-20T09:30:00Z", 7),
+			make("puppy-flow", "Puppy Flow", "2026-12-21T09:30:00Z", 8),
+		]);
+		await renderPage();
+		expect(screen.getByText("5 spots left")).toBeInTheDocument();
+		expect(screen.getByText("Only 1 left")).toBeInTheDocument();
+		expect(screen.getAllByText("Full").length).toBeGreaterThan(0);
+	});
+
+	it("links Book to the session by id when signed in", async () => {
+		getSignedInUser.mockResolvedValue({ id: "u", role: "OWNER", demoSessionId: "d" });
+		await renderPage({ class: "doga" });
+		const link = screen.getByRole("link", { name: /^Book/ });
+		expect(link).toHaveAttribute("href", `/book/${encodeURIComponent("doga-2026-12-20T09:30:00Z")}`);
+		expect(link).toHaveAccessibleName(/^Book\s?Doga, Sun 20 Dec at 09:30$/);
+	});
+
+	it("links Book to sign-in with the slot return path when signed out", async () => {
+		await renderPage({ class: "doga" });
+		const href = screen.getByRole("link", { name: /^Book/ }).getAttribute("href")!;
+		const url = new URL(href, "http://x");
+		expect(url.pathname).toBe("/sign-in");
+		expect(url.searchParams.get("need")).toBe("owner");
+		expect(url.searchParams.get("next")).toBe("/book?slot=doga-slot&at=2026-12-20T09%3A30%3A00.000Z");
+	});
+
+	it("shows a disabled Full button, with no link, on a full session", async () => {
+		listUpcomingSessions.mockResolvedValue([make("doga", "Doga", "2026-12-20T09:30:00Z", 8)]);
+		await renderPage();
+		const button = screen.getByRole("button", { name: /^Full/ });
+		expect(button).toHaveAttribute("aria-disabled", "true");
+		expect(button).toHaveAccessibleName("Full: Doga, Sun 20 Dec at 09:30");
+		expect(screen.queryByRole("link", { name: /^Book/ })).not.toBeInTheDocument();
 	});
 
 	it("announces the result politely: all sessions, one session for a class, none", async () => {

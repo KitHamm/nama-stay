@@ -9,6 +9,8 @@ export function roleHome(role: Role): "/admin" | "/account" {
 }
 
 /** The role a protected path needs, or null for a public path. */
+// /book is left out on purpose: it would make safeNextPath drop an admin's return path, and the description wants the
+// admin to land on the owner-page notice. Its pages gate with requireOwnerPage.
 export function requiredRole(pathname: string): Role | null {
 	if (/^\/admin(\/|$)/.test(pathname)) return "ADMIN";
 	if (/^\/(account|dogs)(\/|$)/.test(pathname)) return "OWNER";

@@ -13,6 +13,20 @@ export const TIMETABLE_PATH = "/timetable";
 const WEEKDAY_NAMES = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 const WEEKDAY_SHORT = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 const MONTH_SHORT = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const MONTH_LONG = [
+	"January",
+	"February",
+	"March",
+	"April",
+	"May",
+	"June",
+	"July",
+	"August",
+	"September",
+	"October",
+	"November",
+	"December",
+];
 
 export type TimetableDay<S> = {
 	/** calendarDateKey of the day, for React keys and heading ids. */
@@ -39,6 +53,11 @@ export function dayMonthLabel(date: CalendarDate): string {
 /** The weekday and day and month of `date` ("Sat 19 Dec"). */
 export function shortDateLabel(date: CalendarDate): string {
 	return `${WEEKDAY_SHORT[dayOfWeek(date)]} ${dayMonthLabel(date)}`;
+}
+
+/** The weekday, day and full month of `date` ("Sunday 20 December"). */
+export function longDateLabel(date: CalendarDate): string {
+	return `${WEEKDAY_NAMES[dayOfWeek(date)]} ${date.day} ${MONTH_LONG[date.month - 1]}`;
 }
 
 /** The seven London days starting today, with each day's sessions that have not yet started, in their input order. */

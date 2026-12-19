@@ -50,7 +50,7 @@ Detail in [docs/feature-list.md](docs/feature-list.md).
 | public-pages              | MVP   | merged    | Home, classes, instructors, FAQ, notices                     |
 | timetable                 | MVP   | merged    | Public weekly timetable (class-timetable)                    |
 | dog-profiles              | MVP   | merged    | Owners manage their dogs                                     |
-| class-booking             | MVP   | planned   | Booking with capacity and cancel                             |
+| class-booking             | MVP   | merged    | Booking with capacity and cancel                             |
 | demo-inbox                | MVP   | planned   | In-app inbox for emails                                      |
 | contact-form              | MVP   | planned   | Rate-limited form to the inbox                               |
 | admin-timetable           | MVP   | planned   | Admin schedule and attendance                                |

@@ -97,6 +97,14 @@ function LineIcon({ className, children }: { className?: string; children: React
 	);
 }
 
+export function CheckIcon({ className }: { className?: string }) {
+	return (
+		<LineIcon className={className}>
+			<path d="M5 12.5l4.5 4.5L19 7.5" />
+		</LineIcon>
+	);
+}
+
 export function MenuIcon({ className }: { className?: string }) {
 	return (
 		<LineIcon className={className}>
