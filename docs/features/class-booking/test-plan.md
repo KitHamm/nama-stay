@@ -1,4 +1,4 @@
-Tests written up to: 4bc9ebb91d68890d1537dab1c91bb253cecf52cf
+Tests written up to: c13c1aef7e7b86c6d9e35d7e1b49c10c7e1e88e4
 
 ## Covered
 - fillCount, regularsForSlot (counts, wrapping, floor of 0, throws), and the template's fill plan fits its regulars - `__tests__/unit/lib/studio/fill-plan.test.ts` (unit)
@@ -23,6 +23,7 @@ Tests written up to: 4bc9ebb91d68890d1537dab1c91bb253cecf52cf
 - Accessibility of the booking page and My bookings, and the signed-in a11y spec's old "Your account" heading - needs the Playwright run in the gate (no spec asserts "Your account" in `__tests__/a11y` now).
 - Real-browser focus behaviour of the native dialog and the stacked table layout - jsdom only; left to a11y/e2e.
 - A Book link's accessible name in jsdom reads "BookPuppy Flow..." (no space between the label and the sr-only context in a flex link); the tests accept either. Worth a look in a browser.
+- Button ignores clicks and form submits while aria-disabled, acts normally otherwise - `__tests__/unit/components/ui/Button.test.tsx` (unit)
 
 ## Failing on purpose
-- `__tests__/unit/app/book/_components/BookingPanel.test.tsx` "shows the refusal's alert, focuses it and keeps the selection" - after a refusal the dog checkboxes come back unticked (the `<form action>` reset is not undone for the controlled inputs), though description.md says the selection is kept.
+- none (the earlier BookingPanel selection-kept failure now passes)
