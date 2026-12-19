@@ -33,6 +33,27 @@ describe("SiteFooter", () => {
 		expect(screen.getByRole("link", { name: "Demo notice" })).toBeInTheDocument();
 	});
 
+	it.each(["/admin", "/admin/", "/admin/bookings", "/admin/classes/new"])("shows the compact footer on %s", async (path) => {
+		usePathname.mockReturnValue(path);
+		render(await SiteFooter());
+		expect(screen.queryByRole("heading", { name: "Studio" })).not.toBeInTheDocument();
+	});
+
+	it("shows the full footer on look-alike paths", async () => {
+		usePathname.mockReturnValue("/administrator");
+		render(await SiteFooter());
+		expect(screen.getByRole("heading", { name: "Studio" })).toBeInTheDocument();
+	});
+
+	it("marks the footer email as not a real address, keeping the mailto link", async () => {
+		render(await SiteFooter());
+		expect(screen.getByRole("link", { name: "hello@nama-stay.example" })).toHaveAttribute(
+			"href",
+			"mailto:hello@nama-stay.example",
+		);
+		expect(screen.getByText(/\(not a real address\)/)).toBeInTheDocument();
+	});
+
 	it("has no source link without SOURCE_CODE_URL", async () => {
 		render(await SiteFooter());
 		expect(screen.queryByRole("link", { name: /source code/i })).not.toBeInTheDocument();

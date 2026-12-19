@@ -3,6 +3,8 @@ Tests written up to: 0e97e4e397868129af1478a28e50fdd84d78fbc6
 ## Covered
 - Round 1: drawer closes when the viewport grows past lg, ignores non-wide changes, removes its listener - `__tests__/unit/components/MobileMenu.test.tsx` (unit)
 - Round 1: bar links share `rounded-full` in current and other states - `__tests__/unit/components/NavLinks.test.tsx` (unit)
+- Round 2: compact footer on /admin and nested admin paths, full footer on look-alike /administrator - `__tests__/unit/components/SiteFooter.test.tsx` (unit)
+- Round 2: footer email shows "(not a real address)" and keeps the mailto link - `__tests__/unit/components/SiteFooter.test.tsx` (unit)
 - Round 1: AccountActions extraction is behaviour-neutral, covered by existing `SiteHeader.test.tsx`
 - Role nav lists, footer account links, `isCurrentPath` - `__tests__/unit/lib/site/navigation.test.ts` (unit)
 - `firstSentence`, `capacityLabel`, `ownerLabel` - `__tests__/unit/lib/studio/class-facts.test.ts` (unit)
