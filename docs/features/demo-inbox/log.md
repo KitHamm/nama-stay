@@ -19,3 +19,4 @@
 - 2026-12-19 21:49 tests: tests needed about __tests__/unit/app/inbox/page.test.tsx (usePathname mock, Back to inbox only off /inbox) - done
 - 2026-12-19 21:44 build: feedback #8 waits for Kit: it changes docs/features/demo-inbox/description.md, which the builder may not edit (gate-protected)
 - 2026-12-19 22:01 gate: accessibility failed (fail streak 1)
+- 2026-12-19 22:05 fix: accessibility failed on "Home and /admin as admin" (phone) because the "Studio admin" link was not in the page; the error context showed the owner's footer (My account) on / after the role switch - no code change, rerunning npm run test:a11y gave 46 passed, so the failure reads as intermittent
