@@ -27,7 +27,14 @@ function londonParts(instant: Date): LondonParts {
 		if (!part) throw new Error(`Intl returned no ${type} for ${STUDIO_TIME_ZONE}`);
 		return Number(part.value);
 	};
-	return { year: read("year"), month: read("month"), day: read("day"), hour: read("hour"), minute: read("minute"), second: read("second") };
+	return {
+		year: read("year"),
+		month: read("month"),
+		day: read("day"),
+		hour: read("hour"),
+		minute: read("minute"),
+		second: read("second"),
+	};
 }
 
 /** How far London's clock is ahead of UTC at `instant`, in milliseconds: 0 in winter (GMT), one hour in summer (BST). */
