@@ -26,6 +26,7 @@ model User {
   demoSession   DemoSession @relation(fields: [demoSessionId], references: [id], onDelete: Cascade)
   createdAt     DateTime    @default(now())
   updatedAt     DateTime    @updatedAt
+  dogs          Dog[]
 
   // One owner and one admin per demo session: the role switch relies on there being exactly one "other" login.
   @@unique([demoSessionId, role])
@@ -44,6 +45,7 @@ model DemoSession {
   instructors   Instructor[]
   weeklySlots   WeeklySlot[]
   classSessions ClassSession[]
+  dogs          Dog[]
 
   // The hourly per-IP creation limit and the live-demo cap.
   @@index([ipHash, createdAt])
@@ -186,4 +188,35 @@ model ClassSession {
   @@index([demoSessionId, startsAt])
   @@index([classTypeId])
   @@index([instructorId])
+}
+
+// A dog. A visitor's owner login manages its own dogs (dog-profiles). class-booking's studio regulars have no login, so
+// their dogs have no ownerUserId and carry the owner's name in ownerName instead.
+model Dog {
+  id            String      @id @default(cuid())
+  demoSessionId String
+  demoSession   DemoSession @relation(fields: [demoSessionId], references: [id], onDelete: Cascade)
+  // The owner's login. Null for a studio regular's dog.
+  ownerUserId   String?
+  ownerUser     User?       @relation(fields: [ownerUserId], references: [id], onDelete: Cascade)
+  // A studio regular's name. Null when the owner has a login (the login's name is used).
+  ownerName     String?
+  name          String
+  breed         String
+  // Whole years, 0 to 30. 0 means under one year.
+  ageYears      Int
+  notes         String?
+  // Which of the 8 illustrated avatars (components/DogAvatar.tsx), 0 to 7. There is no photo upload.
+  avatar        Int
+  // Set instead of deleting when bookings reference the dog (class-booking), so past bookings keep pointing at it.
+  // Every owner read and write skips removed dogs. A dog with no bookings is deleted outright, which keeps the table
+  // bounded by the 10-dog cap plus dogs with bookings.
+  removedAt     DateTime?
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+
+  // The owner's list, oldest first. Its leading column also serves as the demoSessionId index.
+  @@index([demoSessionId, ownerUserId, createdAt])
+  // For the cascade when a login is deleted.
+  @@index([ownerUserId])
 }

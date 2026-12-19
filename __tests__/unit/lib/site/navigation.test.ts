@@ -8,9 +8,14 @@ describe("navFor", () => {
 		expect(navFor(null).map((l) => l.label)).toEqual(["Classes", "Timetable", "Instructors", "FAQ"]);
 		expect(navFor(null)[1]).toEqual({ label: "Timetable", href: "/timetable" });
 	});
-	it("gives an owner the guest links plus My account", () => {
-		expect(navFor("OWNER").map((l) => l.label)).toEqual(["Classes", "Timetable", "Instructors", "FAQ", "My account"]);
+	it("gives an owner the guest links plus My dogs after Timetable, and My account", () => {
+		expect(navFor("OWNER").map((l) => l.label)).toEqual(["Classes", "Timetable", "My dogs", "Instructors", "FAQ", "My account"]);
 		expect(hrefs(navFor("OWNER"))).toContain("/account");
+		expect(navFor("OWNER")[2]).toEqual({ label: "My dogs", href: "/dogs" });
+	});
+	it("never shows My dogs to a signed-out visitor or the admin", () => {
+		expect(hrefs(navFor(null))).not.toContain("/dogs");
+		expect(hrefs(navFor("ADMIN"))).not.toContain("/dogs");
 	});
 	it("never links the timetable in the admin nav", () => {
 		expect(hrefs(navFor("ADMIN"))).not.toContain("/timetable");
@@ -28,7 +33,7 @@ describe("navFor", () => {
 		const text = navFor(role)
 			.map((l) => `${l.label} ${l.href}`.toLowerCase())
 			.join(" ");
-		for (const word of ["contact", "dogs", "inbox", "schedule", "gallery"]) expect(text).not.toContain(word);
+		for (const word of ["contact", "inbox", "schedule", "gallery"]) expect(text).not.toContain(word);
 	});
 });
 

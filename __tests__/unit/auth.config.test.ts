@@ -32,6 +32,21 @@ describe("proxy authorized callback", () => {
 		expect(call(path, null)).toBe(true);
 	});
 
+	it.each(["/dogs", "/dogs/new", "/dogs/abc/edit"])("sends a signed-out visitor on %s to sign-in with that page as next", (path) => {
+		const url = location(call(path, null));
+		expect(url.pathname).toBe("/sign-in");
+		expect(url.searchParams.get("need")).toBe("owner");
+		expect(url.searchParams.get("next")).toBe(path);
+	});
+
+	it("lets a signed-in owner open /dogs", () => {
+		expect(call("/dogs", { user: { role: "OWNER" } })).toBe(true);
+	});
+
+	it("sends an expired demo on /dogs to the expired sign-in", () => {
+		expect(location(call("/dogs", { demoExpired: true })).searchParams.get("expired")).toBe("1");
+	});
+
 	it("sends a signed-out visitor on /account to sign-in with the owner notice and the way back", () => {
 		const url = location(call("/account/dogs?x=1", null));
 		expect(url.pathname).toBe("/sign-in");

@@ -1,0 +1,20 @@
+- 2026-12-19 15:44 kit: description agreed
+- 2026-12-19 15:59 spec: plan written
+- 2026-12-19 16:04 build: tests needed: __tests__/unit/lib/site/navigation.test.ts and __tests__/unit/components/SiteHeader.test.tsx fail because the owner nav now links "My dogs" (plan, Behaviour the tests must cover: owner labels become ["Classes", "Timetable", "My dogs", "Instructors", "FAQ", "My account"], and "dogs" leaves the unbuilt-page word list in both files)
+- 2026-12-19 16:16 tests: tests needed about navigation.test.ts and SiteHeader.test.tsx failing on the owner nav's My dogs link - done, both owner label lists updated and "dogs" and "my dogs" taken out of the unbuilt-page lists
+- 2026-12-19 16:21 pr: advisories issue #10
+- 2026-12-19 16:24 kit: requested changes, round 1 (9 requests)
+- 2026-12-19 16:24 plan problem: Kit asked in review for an unsaved-changes guard on the dog form (feedback.md #5)
+- 2026-12-19 16:26 spec: plan updated for the plan problem about the unsaved-changes guard on the dog form (feedback.md #5): steps 11 and 12
+- 2026-12-19 16:34 build: feedback #1 - LiveStatus clears the live region on unmount, so a repeated flash is announced again
+- 2026-12-19 16:34 build: feedback #4 - same change as #1 (LiveStatus clears on unmount, so an identical flash is a real change)
+- 2026-12-19 16:34 build: feedback #2 - DogAvatar adds the className only when given (no trailing space); DogCard picks the notes colour in a variable, no cn helper
+- 2026-12-19 16:34 build: feedback #3 - left migration_lock.toml as Prisma 7 writes it (its header comments come from the migrate command, which rewrites them every time)
+- 2026-12-19 16:35 build: feedback #5 done by plan step 12 (the unsaved-changes guard on the dog form, with steps 11 and 12 ticked)
+- 2026-12-19 16:35 build: feedback #6 - the error boundary gets a "Go to My dogs" link beside "Try again", kept the message (the description accepts it on the new and edit pages)
+- 2026-12-19 16:36 build: feedback #7 - no change: the design's form screen (docs/design/nama-stay, #/dogs/new) uses the narrow container and its own h1, and the request keeps the narrow layout where the design specifies it
+- 2026-12-19 16:36 build: feedback #8 - DogCapNote's banner is capped at max-w-2xl (the lead's width); the 375px check is for the browser pass
+- 2026-12-19 16:36 build: feedback #9 - avatar options get hover:border-border-strong only while unchecked (not-has-checked), so the checked border stays
+- 2026-12-19 16:50 kit: requested changes, round 2 (1 requests)
+- 2026-12-19 16:52 build: tests needed: feedback #10 - revert the formatting-only hunks in __tests__/unit/lib/auth/authorize.test.ts (the hoisted block) and __tests__/unit/components/SiteFooter.test.tsx (one assertion) to match origin/dev; no behaviour or assertion change
+- 2026-12-19 17:01 tests: tests needed about feedback #10, reverting the formatting-only hunks in authorize.test.ts and SiteFooter.test.tsx - done, both files restored from origin/dev and still pass

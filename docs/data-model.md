@@ -35,6 +35,20 @@ gets the template, computed in code at full capacity, in the same shape. Studio 
 Deleting a class type, instructor or slot that sessions still use fails (`NO ACTION`); deleting the demo session
 removes all of them.
 
+### Dogs
+
+- **`Dog`**: name, breed, age in whole years (0 is under one year), optional notes, an avatar (0 to 7, one of the
+  illustrated set; there is no photo upload) and `removedAt`. It belongs to a demo session and either to the owner login
+  (`ownerUserId`) or, for class-booking's studio regulars who have no login, to a named owner (`ownerName`).
+- An owner has at most 10 live (not removed) dogs. The cap is checked in the same transaction as the insert, under a
+  per-owner lock.
+- Removing a dog deletes it, unless bookings reference it (class-booking): then `removedAt` is set and every owner read
+  and write skips it.
+- Every new demo session's owner starts with two dogs from `STUDIO_TEMPLATE.starterDogs`, created in the demo-creation
+  transaction.
+- Reads and writes go through `lib/dal/dogs.ts` and `app/actions/dogs.ts`, always filtered by the session's
+  `demoSessionId` and `ownerUserId`.
+
 Expiry: a demo session is dead at `expiresAt`. Its logins can't sign in and an existing session ends (the JWT carries
 the expiry). The rows are deleted later by the demo-maintenance purge, which cascades to everything it owns.
 

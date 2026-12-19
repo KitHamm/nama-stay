@@ -57,3 +57,20 @@ export async function cloneStudioTemplate(db: StudioDb, demoSessionId: string, n
 		})),
 	});
 }
+
+type DogDb = Pick<typeof prisma, "dog">;
+
+/**
+ * Gives the demo session's owner login the template's starter dogs. Runs in createDemoSession's transaction, after the
+ * studio clone. Each gets a createdAt a millisecond after the one before, so the oldest-first list keeps the template order.
+ */
+export async function createStarterDogs(db: DogDb, demoSessionId: string, ownerUserId: string, now: Date): Promise<void> {
+	await db.dog.createMany({
+		data: STUDIO_TEMPLATE.starterDogs.map((dog, index) => ({
+			...dog,
+			demoSessionId,
+			ownerUserId,
+			createdAt: new Date(now.getTime() + index),
+		})),
+	});
+}

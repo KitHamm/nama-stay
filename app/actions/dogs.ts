@@ -1,0 +1,143 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
+import { err, errForm, type ActionResponse } from "@kithamm/action-response";
+import { createLogger } from "@kithamm/logger";
+import { isDalError, requireOwner } from "@/lib/dal";
+import { dogFormSchema, readDogFormData, type DogFormResponse } from "@/lib/dogs/dog-form";
+import { DOG_CAP_MESSAGE, DOG_FORM_INVALID_MESSAGE, DOG_GONE_MESSAGE, DOG_SAVE_FAILED_MESSAGE, MAX_DOGS } from "@/lib/dogs/dog-rules";
+import { DOG_FLASH_COOKIE, DOG_FLASH_MAX_AGE_SECONDS, DOG_FLASH_PATH, encodeDogFlash, type DogFlashKind } from "@/lib/dogs/flash";
+import { isPrismaError, prisma } from "@/lib/prisma";
+import { toError } from "@/lib/to-error";
+
+const log = createLogger("dogActions");
+
+// Never log a dog's name, breed or notes (free text a visitor types): ids only.
+
+const DOGS_PATH = "/dogs";
+// cuids are 25 characters. Anything else can't be a dog id, so it gets the same answer as a missing dog.
+const MAX_DOG_ID_LENGTH = 64;
+
+function isDogId(value: unknown): value is string {
+	return typeof value === "string" && value.length > 0 && value.length <= MAX_DOG_ID_LENGTH;
+}
+
+/** Sets the flash for My dogs and goes there. Called only after a successful write, outside any try/catch. */
+async function flashAndRedirect(kind: DogFlashKind, name: string): Promise<never> {
+	(await cookies()).set(DOG_FLASH_COOKIE, encodeDogFlash(kind, name), {
+		path: DOG_FLASH_PATH,
+		maxAge: DOG_FLASH_MAX_AGE_SECONDS,
+		sameSite: "lax",
+		secure: process.env.NODE_ENV === "production",
+		// Not httpOnly on purpose: DogFlash deletes it in the browser once shown, so a refresh doesn't repeat it. It holds
+		// only a name this owner typed.
+		httpOnly: false,
+	});
+	revalidatePath(DOGS_PATH);
+	redirect(DOGS_PATH);
+}
+
+export async function createDog(_prev: DogFormResponse | undefined, formData: FormData): Promise<DogFormResponse> {
+	const session = await requireOwner();
+	if (isDalError(session)) return session;
+	const { demoSessionId, id: ownerUserId } = session.user;
+
+	const parsed = dogFormSchema.safeParse(readDogFormData(formData));
+	if (!parsed.success) {
+		log.warn("Rejected dog, invalid fields", { userId: ownerUserId });
+		return errForm(DOG_FORM_INVALID_MESSAGE, parsed.error, "VALIDATION");
+	}
+
+	let dogId: string | null;
+	try {
+		dogId = await prisma.$transaction(async (tx) => {
+			// One owner's adds run one at a time, so the count and the insert can't interleave (standards §5): two quick
+			// submits at 9 dogs end with 10. The lock is released when the transaction ends.
+			await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`dogs:${ownerUserId}`}))`;
+			const live = await tx.dog.count({ where: { demoSessionId, ownerUserId, removedAt: null } });
+			if (live >= MAX_DOGS) return null;
+			const dog = await tx.dog.create({ data: { ...parsed.data, demoSessionId, ownerUserId }, select: { id: true } });
+			return dog.id;
+		});
+	} catch (error) {
+		log.error("Failed to add a dog", { userId: ownerUserId }, toError(error));
+		return err(DOG_SAVE_FAILED_MESSAGE, "SERVER");
+	}
+	if (!dogId) {
+		log.warn("Refused dog, owner at the cap", { userId: ownerUserId });
+		return err(DOG_CAP_MESSAGE, "CONFLICT");
+	}
+
+	log.info("Added a dog", { userId: ownerUserId, dogId });
+	return flashAndRedirect("added", parsed.data.name);
+}
+
+export async function updateDog(dogId: string, _prev: DogFormResponse | undefined, formData: FormData): Promise<DogFormResponse> {
+	const session = await requireOwner();
+	if (isDalError(session)) return session;
+	const { demoSessionId, id: ownerUserId } = session.user;
+	if (!isDogId(dogId)) {
+		log.warn("Refused dog update, not a dog id", { userId: ownerUserId });
+		return err(DOG_GONE_MESSAGE, "NOT_FOUND");
+	}
+
+	const parsed = dogFormSchema.safeParse(readDogFormData(formData));
+	if (!parsed.success) {
+		log.warn("Rejected dog update, invalid fields", { userId: ownerUserId, dogId });
+		return errForm(DOG_FORM_INVALID_MESSAGE, parsed.error, "VALIDATION");
+	}
+
+	let name: string;
+	try {
+		// The scope is in the write itself, so a dog removed in another tab, another owner's or a made-up id all fail here.
+		const dog = await prisma.dog.update({
+			where: { id: dogId, demoSessionId, ownerUserId, removedAt: null },
+			data: parsed.data,
+			select: { name: true },
+		});
+		name = dog.name;
+	} catch (error) {
+		if (isPrismaError(error, "P2025")) {
+			log.warn("Refused dog update, not on this account", { userId: ownerUserId, dogId });
+			return err(DOG_GONE_MESSAGE, "NOT_FOUND");
+		}
+		log.error("Failed to update a dog", { userId: ownerUserId, dogId }, toError(error));
+		return err(DOG_SAVE_FAILED_MESSAGE, "SERVER");
+	}
+
+	log.info("Updated a dog", { userId: ownerUserId, dogId });
+	return flashAndRedirect("updated", name);
+}
+
+export async function removeDog(dogId: string): Promise<ActionResponse> {
+	const session = await requireOwner();
+	if (isDalError(session)) return session;
+	const { demoSessionId, id: ownerUserId } = session.user;
+	if (!isDogId(dogId)) {
+		log.warn("Refused dog removal, not a dog id", { userId: ownerUserId });
+		return err(DOG_GONE_MESSAGE, "NOT_FOUND");
+	}
+
+	let name: string;
+	try {
+		// Nothing references a dog until class-booking adds bookings, so a removed dog is always deleted. class-booking sets
+		// removedAt instead for a dog its bookings reference. An already-removed dog is "no longer on your account".
+		const dog = await prisma.dog.delete({
+			where: { id: dogId, demoSessionId, ownerUserId, removedAt: null },
+			select: { name: true },
+		});
+		name = dog.name;
+	} catch (error) {
+		if (isPrismaError(error, "P2025")) {
+			log.warn("Refused dog removal, not on this account", { userId: ownerUserId, dogId });
+			return err(DOG_GONE_MESSAGE, "NOT_FOUND");
+		}
+		log.error("Failed to remove a dog", { userId: ownerUserId, dogId }, toError(error));
+		return err(DOG_SAVE_FAILED_MESSAGE, "SERVER");
+	}
+
+	log.info("Removed a dog", { userId: ownerUserId, dogId });
+	return flashAndRedirect("removed", name);
+}

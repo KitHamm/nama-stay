@@ -15,7 +15,7 @@ vi.mock("next/image", () => ({
 
 const { SiteHeader } = await import("@/components/SiteHeader");
 
-const UNBUILT = /contact|my dogs|inbox|schedule|gallery/i;
+const UNBUILT = /contact|inbox|schedule|gallery/i;
 
 describe("SiteHeader", () => {
 	beforeEach(() => {
@@ -45,7 +45,7 @@ describe("SiteHeader", () => {
 			within(nav)
 				.getAllByRole("link")
 				.map((l) => l.textContent),
-		).toEqual(["Classes", "Timetable", "Instructors", "FAQ", "My account"]);
+		).toEqual(["Classes", "Timetable", "My dogs", "Instructors", "FAQ", "My account"]);
 		expect(screen.getByText("Olive Owner")).toBeInTheDocument();
 		expect(screen.getAllByRole("button", { name: "Switch to studio admin" }).length).toBeGreaterThan(0);
 		expect(screen.getAllByRole("button", { name: "Sign out" }).length).toBeGreaterThan(0);

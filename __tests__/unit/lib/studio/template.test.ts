@@ -12,6 +12,19 @@ describe("STUDIO_TEMPLATE", () => {
 		]);
 	});
 
+	it("has the two starter dogs, Biscuit then Juniper, as the description defines them", () => {
+		expect(STUDIO_TEMPLATE.starterDogs).toEqual([
+			{
+				name: "Biscuit",
+				breed: "Beagle",
+				ageYears: 6,
+				notes: "Prefers the corner mat. Food-motivated, so keep snacks out of sight.",
+				avatar: 0,
+			},
+			{ name: "Juniper", breed: "Border Collie", ageYears: 1, notes: "Keen. Rolls over early and often.", avatar: 3 },
+		]);
+	});
+
 	it("has the 4 instructors", () => {
 		expect(STUDIO_TEMPLATE.instructors.map((i) => i.name)).toEqual(["Imogen Aldous", "Tomás Varga", "Ines Okafor-Reid", "Ravi Menon"]);
 	});

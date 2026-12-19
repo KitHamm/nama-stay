@@ -1,0 +1,12 @@
+- [x] 1. Dog model and migration
+- [x] 2. Dog rules, form schema and flash
+- [x] 3. Starter dogs in every new demo
+- [x] 4. Owner-only paths and the dogs DAL
+- [x] 5. Dog server actions
+- [x] 6. Tokens and UI kit additions
+- [x] 7. Shared live region, confirm dialog and dog avatar
+- [x] 8. My dogs list
+- [x] 9. Add and edit pages with the dog form
+- [x] 10. "My dogs" in the owner nav
+- [x] 11. Unsaved-changes guard
+- [x] 12. Guard the dog form

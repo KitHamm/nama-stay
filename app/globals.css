@@ -23,6 +23,7 @@
 	--color-warning-soft: #f8e8c4;
 	--color-danger: #a03526;
 	--color-danger-soft: #f6dcd6;
+	--color-danger-hover: #872b1e; /* danger buttons on hover; danger-quiet text on hover */
 	--color-info: #24527a;
 	--color-info-soft: #dce8f2;
 	--color-on-ink-muted: #d9e1d8; /* secondary text and headings on ink (footer) */
@@ -64,12 +65,31 @@
 
 	--ease-calm: cubic-bezier(0.25, 0.6, 0.3, 1);
 
-	/* The drawer slides in from the left; the hero image breathes very slowly. Both stop under prefers-reduced-motion. */
+	/* The drawer slides in from the left; the hero image breathes very slowly; the confirm dialog fades in (a bottom sheet
+	   slides up below sm). All stop under prefers-reduced-motion. */
 	--animate-drawer: drawer 360ms var(--ease-calm);
 	--animate-breathe: breathe 14s ease-in-out infinite;
+	--animate-fade: fade 360ms var(--ease-calm);
+	--animate-sheet: sheet 360ms var(--ease-calm);
 	@keyframes drawer {
 		from {
 			transform: translateX(-100%);
+		}
+		to {
+			transform: none;
+		}
+	}
+	@keyframes fade {
+		from {
+			opacity: 0;
+		}
+		to {
+			opacity: 1;
+		}
+	}
+	@keyframes sheet {
+		from {
+			transform: translateY(100%);
 		}
 		to {
 			transform: none;
