@@ -11,6 +11,11 @@ describe("dogs error boundary", () => {
 		expect(screen.queryByText(/secret db detail/)).not.toBeInTheDocument();
 	});
 
+	it("offers a way back to My dogs", () => {
+		render(<DogsError error={new Error("x")} retry={vi.fn()} />);
+		expect(screen.getByRole("link", { name: "Go to My dogs" })).toHaveAttribute("href", "/dogs");
+	});
+
 	it("Try again calls retry", async () => {
 		const retry = vi.fn();
 		render(<DogsError error={new Error("x")} retry={retry} />);

@@ -1,4 +1,4 @@
-Tests written up to: d9d08082e8167d7fae6a1794159bb1a6e1aa65f8
+Tests written up to: 4da274173ef6d39d10872f15aa84ad56fe212f29
 
 ## Covered
 - Owner nav lists My dogs after Timetable (owner only, not guest or admin) - `__tests__/unit/lib/site/navigation.test.ts`, `__tests__/unit/components/SiteHeader.test.tsx` (unit; existing tests updated as the plan says)
@@ -16,8 +16,13 @@ Tests written up to: d9d08082e8167d7fae6a1794159bb1a6e1aa65f8
 - Dogs DAL: only the signed-in owner's live dogs, oldest first, find returns null for removed, missing, other owner and other demo, fails closed for no session or the admin - `__tests__/integration/lib/dal/dogs.test.ts` (integration)
 - Starter dogs: Biscuit then Juniper, none for the admin, atomic with demo creation, cascades on demo or login delete, required demo session, regulars' dogs fit the model - `__tests__/integration/lib/demo/starter-dogs.test.ts` (integration)
 - Accessibility with axe: /dogs with dogs and empty, /dogs/new (also with the error summary), the edit page and the open remove dialog, Escape returns focus - `__tests__/a11y/signed-in.spec.ts` (a11y, desktop and phone, passing)
+- Unsaved-changes guard (feedback 5): link click detection, beforeunload, confirm and decline, no second prompt, cleanup; the form asks once a value differs and not when clean or reverted - `__tests__/unit/lib/site/unsaved-changes.test.tsx`, `__tests__/unit/app/dogs/_components/DogForm.test.tsx` (unit)
+- Error boundary links back to /dogs (feedback 6) - `__tests__/unit/app/dogs/error.test.tsx` (unit)
+- LiveStatus clears the region on unmount so a repeated flash is announced again - `__tests__/unit/components/LiveStatus.test.tsx` (unit)
 
 ## Not covered
+- Styling-only fixes (feedback 7 to 9: form title layout, cap note width, avatar hover) and class-name tidying - visual, no behaviour to assert
+
 - Soft delete of a dog that bookings reference, and cancelling its upcoming bookings - class-booking, the Booking model doesn't exist yet
 - Signed-out redirect and the admin's owner-page notice through the real page components (the redirect is the DAL's `requireOwnerPage`, covered in `__tests__/unit/lib/dal/index.test.ts`, and the proxy rule above)
 - A real browser's modal dialog focus trap (jsdom mocks `showModal`); the a11y spec covers open, Escape and focus return in Chromium

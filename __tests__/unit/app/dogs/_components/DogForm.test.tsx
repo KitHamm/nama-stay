@@ -177,4 +177,30 @@ describe("DogForm", () => {
 		await waitFor(() => expect(removeAction).toHaveBeenCalledTimes(1));
 		expect(await screen.findByText("This dog is no longer on your account.")).toBeInTheDocument();
 	});
+
+	it("unsaved-changes guard: asks before leaving once a value differs, not while clean or after reverting", async () => {
+		const confirm = vi.spyOn(window, "confirm").mockReturnValue(false);
+		renderAdd();
+		const cancel = screen.getByRole("link", { name: "Cancel" });
+		const clean = new MouseEvent("click", { bubbles: true, cancelable: true });
+		cancel.dispatchEvent(clean);
+		expect(confirm).not.toHaveBeenCalled();
+		expect(clean.defaultPrevented).toBe(false);
+
+		await userEvent.type(screen.getByLabelText(/^Notes/), "Shy");
+		const dirty = new MouseEvent("click", { bubbles: true, cancelable: true });
+		cancel.dispatchEvent(dirty);
+		expect(confirm).toHaveBeenCalledTimes(1);
+		expect(dirty.defaultPrevented).toBe(true);
+		const unload = new Event("beforeunload", { cancelable: true });
+		window.dispatchEvent(unload);
+		expect(unload.defaultPrevented).toBe(true);
+
+		await userEvent.clear(screen.getByLabelText(/^Notes/));
+		const reverted = new MouseEvent("click", { bubbles: true, cancelable: true });
+		cancel.dispatchEvent(reverted);
+		expect(confirm).toHaveBeenCalledTimes(1);
+		expect(reverted.defaultPrevented).toBe(false);
+		confirm.mockRestore();
+	});
 });
