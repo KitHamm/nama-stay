@@ -1,2 +1,3 @@
 - 2026-12-19 23:00 kit: description agreed
 - 2026-12-19 23:07 spec: plan written
+- 2026-12-19 23:10 build: step 1 done, migration named contact_form (applied to dev database)

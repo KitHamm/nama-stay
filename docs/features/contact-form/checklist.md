@@ -1,4 +1,4 @@
-- [ ] 1. Throttle columns and migration
+- [x] 1. Throttle columns and migration
 - [ ] 2. The contact send throttle
 - [ ] 3. Contact form schema, copy and email builders
 - [ ] 4. The send action

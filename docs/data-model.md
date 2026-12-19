@@ -8,8 +8,9 @@ demo session and can only be seen through its logins.
 - **`User`** is a login. Each demo session has exactly one OWNER and one ADMIN, unique on `demoSessionId` + `role`,
   because the role switch relies on there being exactly one "other" login. Passwords are bcrypt hashes only. Both logins
   of a session share one password, shown once when the session is created.
-- **`LoginAttempt`** records failed sign-ins and role switches for the throttle. It covers a 15-minute window and is
-  pruned on each write, so it never needs a job.
+- **`LoginAttempt`** records failed sign-ins, role switches and contact form sends for the throttle. It covers a
+  15-minute window and is pruned on each write, so it never needs a job. Sign-in and switch rows carry the email;
+  contact rows carry the sending demo session instead (`demoSessionId`, optional, cascade-deleted with the demo).
 
 ### The studio
 
@@ -73,6 +74,10 @@ removes all of them.
   inserts the message and deletes that demo's messages beyond the newest 100, in one transaction.
 - Booking and cancelling send their email after their own write has committed, best effort: a failed send is logged
   and the booking or cancellation stands.
+- The contact form (`app/actions/contact.ts`) sends two messages through the same mailer: the studio copy (from the
+  name and address the visitor typed, to the studio) and then an automatic reply back to them. The studio copy is the
+  send; the reply is best effort. Sends are limited to 5 per demo session and 5 per IP in 15 minutes
+  (`CONTACT_SEND` rows in `LoginAttempt`), which also bounds how fast a burst can push older messages past the cap.
 - Reads and the mark-read write go through `lib/dal/inbox.ts` and `app/actions/inbox.ts`, filtered by `demoSessionId`.
   Existing demos start with an empty inbox; nothing is backfilled.
 

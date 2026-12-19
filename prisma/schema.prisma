@@ -50,6 +50,7 @@ model DemoSession {
   bookings      Booking[]
   bookingDogs   BookingDog[]
   demoEmails    DemoEmail[]
+  loginAttempts LoginAttempt[]
 
   // The hourly per-IP creation limit and the live-demo cap.
   @@index([ipHash, createdAt])
@@ -59,20 +60,28 @@ model DemoSession {
 enum LoginAttemptKind {
   FAILED_SIGN_IN
   SWITCH
+  // A contact form send that passed validation (contact-form). Counted per demo session and per IP.
+  CONTACT_SEND
 }
 
-// Throttle records (lib/auth/login-throttle.ts): failed sign-ins and role switches in the last 15 minutes.
-// Rows older than that are pruned on each write, so the table stays small without a job.
+// Throttle records (lib/auth/login-throttle.ts): failed sign-ins, role switches and contact form sends in the last
+// 15 minutes. Rows older than that are pruned on each write, so the table stays small without a job.
 model LoginAttempt {
   id        String           @id @default(cuid())
   kind      LoginAttemptKind
-  // Normalised (trimmed, lower-case) email the attempt was for.
-  email     String
+  // Normalised (trimmed, lower-case) email the attempt was for. Null for a contact send, which is counted by demo
+  // session instead.
+  email     String?
   ipHash    String
-  createdAt DateTime         @default(now())
+  // The sending demo session, for contact sends only (sign-in attempts happen before there is one). Deleting the demo
+  // session deletes its rows, though the prune would remove them within 15 minutes anyway.
+  demoSessionId String?
+  demoSession   DemoSession?     @relation(fields: [demoSessionId], references: [id], onDelete: Cascade)
+  createdAt     DateTime         @default(now())
 
   @@index([email, createdAt])
   @@index([ipHash, createdAt])
+  @@index([demoSessionId, createdAt])
   @@index([createdAt])
 }
 
