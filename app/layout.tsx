@@ -4,10 +4,15 @@ import { fontVariables } from "@/app/fonts";
 import { DemoBanner } from "@/components/DemoBanner";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
+import { siteUrl } from "@/lib/site/site-url";
 
 export const metadata: Metadata = {
-	title: { default: "Nama-Stay", template: "%s · Nama-Stay" },
-	description: "Sit. Stay. Stretch. A demo booking studio for dog yoga.",
+	metadataBase: siteUrl(),
+	title: { default: "Nama-Stay · Sit. Stay. Stretch.", template: "%s · Nama-Stay" },
+	description: "Sit. Stay. Stretch. A fictional yoga studio for dogs, built as a portfolio demo.",
+	// A fictional demo must never be indexed. The X-Robots-Tag header (next.config.ts) covers non-HTML responses too.
+	robots: { index: false, follow: false },
+	openGraph: { type: "website", siteName: "Nama-Stay", locale: "en_GB" },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

@@ -4,7 +4,7 @@
 - [x] 4. Site helpers and content
 - [x] 5. Site header, drawer and layout
 - [x] 6. Footer
-- [ ] 7. Metadata, robots and noindex
+- [x] 7. Metadata, robots and noindex
 - [ ] 8. Home
 - [ ] 9. Classes and Instructors
 - [ ] 10. FAQ
