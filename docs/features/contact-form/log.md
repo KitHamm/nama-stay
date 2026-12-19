@@ -14,3 +14,8 @@
 - 2026-12-19 23:19 tests: tests needed about the four unit test files that pin the old nav, footer and FAQ lists - done
 - 2026-12-19 23:19 tests: tests needed about the planned failures and the unbuilt-page patterns naming contact - done
 - 2026-12-19 23:28 pr: advisories issue #16
+- 2026-12-19 23:45 kit: requested changes, round 1 (9 requests)
+- 2026-12-19 23:45 plan problem: Kit asked in review for "Send another message" button after success (feedback.md #3)
+- 2026-12-19 23:45 plan problem: Kit asked in review for expired-session link returning to the contact page (feedback.md #4)
+- 2026-12-19 23:45 plan problem: Kit asked in review for owner nav fit at the lg breakpoint, possibly a SiteHeader change (feedback.md #8)
+- 2026-12-19 23:45 plan problem: Kit asked in review for LocalBusiness JSON-LD on /contact (feedback.md #9)
