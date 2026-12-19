@@ -1,3 +1,4 @@
 - 2026-12-19 09:27 kit: description agreed
 - 2026-12-19 09:36 spec: plan written
 - 2026-12-19 09:46 build: Docker Desktop is not running and no Postgres listens on 5448/5449, so `migrate dev` can't run. The migration is generated offline (`prisma migrate diff --from-schema` against the committed schema, same folder and name as the plan) and is not yet applied. Apply it with `npm run migrate` once Postgres is up, before the gate runs the integration tests.
+- 2026-12-19 09:48 build: the plan's comment to replace in lib/demo/create-demo-session.ts doesn't match the file's wording ("clones the template timetable into demoSession.id here"); replaced that line with the plan's two lines. Integration tests for step 5 not run: no Postgres.

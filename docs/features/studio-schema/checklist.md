@@ -2,6 +2,6 @@
 - [x] 2. London wall-clock helper
 - [x] 3. The studio template
 - [x] 4. Session generation
-- [ ] 5. Clone the template into each new demo session
+- [x] 5. Clone the template into each new demo session
 - [ ] 6. Studio DAL
 - [ ] 7. Docs
