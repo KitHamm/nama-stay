@@ -1,0 +1,37 @@
+{
+    "code": {
+        "passes": 0,
+        "fails": 0,
+        "failStreak": 0,
+        "currentlyPassed": false,
+        "lastReviewedCommit": ""
+    },
+    "ux": {
+        "passes": 0,
+        "fails": 0,
+        "failStreak": 0,
+        "currentlyPassed": false,
+        "lastReviewedCommit": ""
+    },
+    "ui": {
+        "passes": 0,
+        "fails": 0,
+        "failStreak": 0,
+        "currentlyPassed": false,
+        "lastReviewedCommit": ""
+    },
+    "seo": {
+        "passes": 0,
+        "fails": 0,
+        "failStreak": 0,
+        "currentlyPassed": false,
+        "lastReviewedCommit": ""
+    },
+    "security": {
+        "passes": 0,
+        "fails": 0,
+        "failStreak": 0,
+        "currentlyPassed": false,
+        "lastReviewedCommit": ""
+    }
+}
