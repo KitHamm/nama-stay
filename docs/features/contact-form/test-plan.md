@@ -1,0 +1,19 @@
+Tests written up to: 2576135f7d49b9c15f3a4ed83022401d71cea8c9
+
+## Covered
+- Nav lists (guest, owner, footer Studio: Contact after FAQ; not in admin nav) - `__tests__/unit/lib/site/navigation.test.ts`, `__tests__/unit/components/SiteHeader.test.tsx`, `__tests__/unit/components/SiteFooter.test.tsx` (unit, updated: Contact no longer an "unbuilt page")
+- FAQ "Another question?" card and link - `__tests__/unit/app/pages.test.tsx` (unit, updated)
+- Validation rules, boundaries, CRLF counting, honeypot reader - `__tests__/unit/lib/contact/contact-form.test.ts` (unit)
+- Email builders (paragraphs, subject 47/48/49, emoji, studio copy, auto-reply) - `__tests__/unit/lib/contact/contact-emails.test.ts` (unit)
+- Action: authorization, validation, order, send addressing, honeypot, failures, ids-only logs - `__tests__/unit/app/actions/contact.test.ts` (unit)
+- Action against the database: two inbox rows, scoping, demoSessionId ignored, limit of 5 per demo and per IP, window and prune, parallel sends, honeypot, mailer failures - `__tests__/integration/app/actions/contact.test.ts` (integration)
+- Form behaviour (prefill, errors, focus, pending, success, expired, honeypot attributes) - `__tests__/unit/app/contact/_components/ContactForm.test.tsx` (unit)
+- Page (signed out prompt, signed in form, header copy, studio details) - `__tests__/unit/app/contact/page.test.tsx` (unit)
+- Axe: /contact signed out, signed in, and with the error summary - `__tests__/a11y/public-pages.spec.ts`, `__tests__/a11y/signed-in.spec.ts` (written, not run here; the gate runs them)
+
+## Not covered
+- Sign-in return to /contact after the prompt's button - e2e journey not built; only the link target is unit tested.
+- Sent times in Europe/London - existing inbox behaviour, already tested there.
+
+## Failing on purpose
+- none

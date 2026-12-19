@@ -11,3 +11,5 @@
 - 2026-12-19 23:14 tests needed: the plan says the existing unit tests that pin the old lists now fail by design: __tests__/unit/lib/site/navigation.test.ts, __tests__/unit/components/SiteHeader.test.tsx, __tests__/unit/components/SiteFooter.test.tsx and __tests__/unit/app/pages.test.tsx (FAQ "no contact card" test) need updating to include Contact and the card
 - 2026-12-19 23:14 build: npm run test:silent run after step 8: 11 tests fail in the four files above, all pinning the old lists. Two more pin "contact" as an unbuilt page: the UNBUILT pattern in __tests__/unit/components/SiteHeader.test.tsx and the matching "never links an unbuilt page" test in __tests__/unit/lib/site/navigation.test.ts. Test writer to update them, no code change made
 - 2026-12-19 23:14 tests needed: the failures above are the planned test updates; the test writer should update the four unit test files and the unbuilt-page patterns
+- 2026-12-19 23:19 tests: tests needed about the four unit test files that pin the old nav, footer and FAQ lists - done
+- 2026-12-19 23:19 tests: tests needed about the planned failures and the unbuilt-page patterns naming contact - done

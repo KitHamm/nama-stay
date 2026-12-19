@@ -52,6 +52,28 @@ test.describe("signed in", () => {
 	});
 });
 
+test.describe("contact page as owner", () => {
+	test.beforeEach(async ({ context }, testInfo) => {
+		await context.setExtraHTTPHeaders({ "X-Real-IP": ipFor(testInfo, "contact") });
+	});
+
+	test("/contact with the form", async ({ page }) => {
+		await createDemo(page);
+		await page.goto("/contact");
+		await expect(page.getByRole("heading", { name: "Write to the studio" })).toBeVisible();
+		await expect(page.getByRole("button", { name: "Send message" })).toBeVisible();
+		await expectNoViolations(page);
+	});
+
+	test("/contact with the error summary showing", async ({ page }) => {
+		await createDemo(page);
+		await page.goto("/contact");
+		await page.getByRole("button", { name: "Send message" }).click();
+		await expect(page.getByText("Enter your name.").first()).toBeVisible();
+		await expectNoViolations(page);
+	});
+});
+
 test.describe("dog pages as owner", () => {
 	test.beforeEach(async ({ context }, testInfo) => {
 		await context.setExtraHTTPHeaders({ "X-Real-IP": ipFor(testInfo, "dogs") });
