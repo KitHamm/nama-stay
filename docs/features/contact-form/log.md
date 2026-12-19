@@ -23,3 +23,4 @@
 - 2026-12-19 23:40 spec: plan problem about the expired-session link returning to the contact page (feedback.md #4) resolved by step 10
 - 2026-12-19 23:40 spec: plan problem about owner nav fit at the lg breakpoint (feedback.md #8) resolved by step 12
 - 2026-12-19 23:40 spec: plan problem about LocalBusiness JSON-LD on /contact (feedback.md #9) resolved by step 11
+- 2026-12-19 23:41 build: step 9 done, ContactForm wrapper remounts the round with a new key for "Send another message"

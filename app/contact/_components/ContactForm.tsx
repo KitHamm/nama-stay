@@ -10,17 +10,55 @@ import { ErrorSummary } from "@/components/ui/ErrorSummary";
 import { Field } from "@/components/ui/Field";
 import { TextArea } from "@/components/ui/TextArea";
 import { signInReturnPath } from "@/lib/auth/landing";
-import { CONTACT_PATH, HONEYPOT_FIELD, type ContactFormResponse, type ContactFormValues } from "@/lib/contact/contact-form";
+import {
+	CONTACT_PATH,
+	HONEYPOT_FIELD,
+	type ContactFormResponse,
+	type ContactFormValues,
+	type ContactSentPayload,
+} from "@/lib/contact/contact-form";
 import { INBOX_PATH } from "@/lib/email/message";
 
 type ContactFormProps = { initialEmail: string };
 
+type ContactFormRoundProps = {
+	initial: ContactFormValues;
+	/** True after "Send another message": the message field takes focus, since the name and address are kept. */
+	focusMessage: boolean;
+	onSendAnother: (sent: ContactSentPayload) => void;
+};
+
 /** The contact form for a signed-in visitor. Errors keep the values typed, and every result moves focus to its message. */
 export function ContactForm({ initialEmail }: ContactFormProps) {
+	// "Send another message" remounts the round with a new key: a fresh action state, the name and address just sent,
+	// and an empty message.
+	const [round, setRound] = useState({
+		key: 0,
+		initial: { name: "", email: initialEmail, message: "" } satisfies ContactFormValues,
+		focusMessage: false,
+	});
+	return (
+		<ContactFormRound
+			key={round.key}
+			initial={round.initial}
+			focusMessage={round.focusMessage}
+			onSendAnother={(sent) =>
+				setRound((current) => ({
+					key: current.key + 1,
+					initial: { name: sent.name, email: sent.email, message: "" },
+					focusMessage: true,
+				}))
+			}
+		/>
+	);
+}
+
+function ContactFormRound({ initial, focusMessage, onSendAnother }: ContactFormRoundProps) {
 	const [state, formAction, pending] = useActionState<ContactFormResponse | undefined, FormData>(sendContactMessage, undefined);
 	// Controlled, so the values survive React resetting the form after the action, whatever the result.
-	const [values, setValues] = useState<ContactFormValues>({ name: "", email: initialEmail, message: "" });
+	const [values, setValues] = useState<ContactFormValues>(initial);
 	const focusRef = useRef<HTMLDivElement>(null);
+	const messageRef = useRef<HTMLTextAreaElement>(null);
 	const fields = state && !state.ok ? state.fields : undefined;
 	const fieldErrors = [
 		fields?.name ? { fieldId: "contact-name", message: fields.name } : null,
@@ -32,6 +70,9 @@ export function ContactForm({ initialEmail }: ContactFormProps) {
 	useEffect(() => {
 		if (state) focusRef.current?.focus();
 	}, [state]);
+	useEffect(() => {
+		if (focusMessage) messageRef.current?.focus();
+	}, [focusMessage]);
 
 	function update<K extends keyof ContactFormValues>(key: K, value: ContactFormValues[K]) {
 		setValues((current) => ({ ...current, [key]: value }));
@@ -52,6 +93,9 @@ export function ContactForm({ initialEmail }: ContactFormProps) {
 					<ButtonLink href={INBOX_PATH} variant="quiet">
 						Open demo inbox
 					</ButtonLink>
+					<Button type="button" variant="quiet" onClick={() => onSendAnother(state.payload)}>
+						Send another message
+					</Button>
 				</div>
 			</>
 		);
@@ -108,6 +152,7 @@ export function ContactForm({ initialEmail }: ContactFormProps) {
 				{/* No maxLength: the server's error explains the limit instead of the browser silently cutting text. */}
 				<TextArea
 					id="contact-message"
+					ref={messageRef}
 					name="message"
 					label="Message"
 					hint="At least 10 characters."
