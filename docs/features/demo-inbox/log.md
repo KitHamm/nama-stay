@@ -23,3 +23,4 @@
 - 2026-12-19 22:14 gate: accessibility failed (fail streak 2)
 - 2026-12-19 22:40 fix: the intermittent phone admin a11y failure was real - proxy.ts re-set the session cookie on every response, so a link prefetch sent before the role switch could finish after it and restore the owner cookie (7 of 20 runs failed); prefetches now skip the proxy (30 of 30 pass)
 - 2026-12-19 22:33 kit: requested changes, round 3 (1 requests)
+- 2026-12-19 22:34 kit: feedback #10 - description.md line 48 now says "Back to inbox" shows on a message page only; no code change

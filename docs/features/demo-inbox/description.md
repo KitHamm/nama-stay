@@ -45,7 +45,7 @@ Admin: opens Inbox from the admin nav and sees the same list and messages.
 When something goes wrong:
 - No messages: empty state "No messages yet" / "Booking confirmations, cancellations and contact form messages will
   appear here." with "View timetable".
-- Inbox can't load: error alert "We could not load this page." with "Try again" and "Back to inbox".
+- Inbox can't load: error alert "We could not load this page." with "Try again"; on a message page also "Back to inbox".
 - Unknown message id, or another demo's: 404.
 - Marking read fails: nothing shown; the message stays "New" and is marked next time it's opened.
 - Sending fails after a booking or cancellation: see Rules; the visitor sees the normal flash and no email.
