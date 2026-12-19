@@ -45,7 +45,7 @@ export function StudioDetails() {
 				aria-label={`Image placeholder: ${STUDIO_DETAILS.imageDescription}`}
 				className="mt-5 flex aspect-16/10 flex-col justify-end gap-1 overflow-hidden rounded-md border border-border bg-linear-to-br from-brand-soft to-surface-sunken p-4 text-ink"
 			>
-				<span className="text-xs font-bold tracking-eyebrow uppercase">Image placeholder</span>
+				<span className="text-xs font-semibold tracking-eyebrow text-accent uppercase">Image placeholder</span>
 				<span className="max-w-xs text-sm">{STUDIO_DETAILS.imageDescription}</span>
 			</figure>
 		</Card>
