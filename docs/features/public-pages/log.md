@@ -4,3 +4,4 @@
 - 2026-12-19 11:40 build: step 8 imports listClassTypes from @/lib/dal/studio, the DAL index does not re-export it
 - 2026-12-19 11:43 build: step 13 `npx playwright test --list` exits 1 with "No tests found" until the test writer adds specs, as the plan expects
 - 2026-12-19 12:05 review: ui failed with 1 blocking (reviews/ui-1.md)
+- 2026-12-19 12:06 fix: ui blocking, focus ring almost invisible on the dark footer - footer links and the logo link now use focus-visible:outline-surface

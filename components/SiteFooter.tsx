@@ -7,7 +7,8 @@ import { FOOTER_STUDIO_LINKS, footerAccountLinks } from "@/lib/site/navigation";
 import { sourceCodeUrl } from "@/lib/site/source-code";
 
 // Every link on the ink footer sets its own colour, as the base link colour would vanish on the background.
-const LINK = "text-surface hover:text-surface-raised";
+// The focus outline is set to the surface colour too: the global blue focus ring is almost invisible on ink.
+const LINK = "text-surface hover:text-surface-raised focus-visible:outline-surface";
 const COLUMN_HEADING = "mb-3 font-sans text-xs font-semibold tracking-eyebrow text-on-ink-muted uppercase";
 
 /** The footer on every page, with the compact variant on admin pages. The source link shows only when configured. */
@@ -24,7 +25,7 @@ function FullFooter({ role, source }: { role: Role | null; source: string | null
 			<div className="mx-auto w-full max-w-6xl px-5">
 				<div className="grid gap-8 md:grid-cols-4">
 					<div className="grid content-start gap-4">
-						<Link href="/">
+						<Link href="/" className="focus-visible:outline-surface">
 							<Image src="/brand/nama-stay-lockup-on-dark.svg" alt="Nama-Stay, home" width={151} height={32} />
 						</Link>
 						<p className="text-sm text-on-ink-muted">Sit. Stay. Stretch.</p>
