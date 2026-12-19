@@ -1,4 +1,4 @@
-Tests written up to: 8c25b4ff58e69b12d47e6f20400555a68dd1932d
+Tests written up to: 4bc9ebb91d68890d1537dab1c91bb253cecf52cf
 
 ## Covered
 - fillCount, regularsForSlot (counts, wrapping, floor of 0, throws), and the template's fill plan fits its regulars - `__tests__/unit/lib/studio/fill-plan.test.ts` (unit)
