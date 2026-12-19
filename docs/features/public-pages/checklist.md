@@ -1,0 +1,14 @@
+- [ ] 1. Check the images
+- [ ] 2. Tokens, fonts and base styles
+- [ ] 3. UI kit additions
+- [ ] 4. Site helpers and content
+- [ ] 5. Site header, drawer and layout
+- [ ] 6. Footer
+- [ ] 7. Metadata, robots and noindex
+- [ ] 8. Home
+- [ ] 9. Classes and Instructors
+- [ ] 10. FAQ
+- [ ] 11. Demo notice and Accessibility statement
+- [ ] 12. 404, error pages and server-side error logging
+- [ ] 13. Accessibility check tooling
+- [ ] 14. Docs
