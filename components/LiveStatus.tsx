@@ -23,11 +23,16 @@ export function LiveStatusRegion({ children }: { children: ReactNode }) {
 	);
 }
 
-/** Renders nothing; passes the text up to the layout's live region whenever it changes. */
+/**
+ * Renders nothing; passes the text up to the layout's live region whenever it changes. When it unmounts (the page
+ * changes), the region is cleared, so the same text shown again later is a real change and is announced again.
+ */
 export function LiveStatus({ text }: { text: string }) {
 	const setStatus = useContext(StatusSetterContext);
 	useEffect(() => {
 		setStatus?.(text);
 	}, [setStatus, text]);
+	// Clears only on unmount: clearing on every text change would batch with the new text and leave it unchanged.
+	useEffect(() => () => setStatus?.(""), [setStatus]);
 	return null;
 }

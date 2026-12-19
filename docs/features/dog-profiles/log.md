@@ -6,3 +6,5 @@
 - 2026-12-19 16:24 kit: requested changes, round 1 (9 requests)
 - 2026-12-19 16:24 plan problem: Kit asked in review for an unsaved-changes guard on the dog form (feedback.md #5)
 - 2026-12-19 16:26 spec: plan updated for the plan problem about the unsaved-changes guard on the dog form (feedback.md #5): steps 11 and 12
+- 2026-12-19 16:34 build: feedback #1 - LiveStatus clears the live region on unmount, so a repeated flash is announced again
+- 2026-12-19 16:34 build: feedback #4 - same change as #1 (LiveStatus clears on unmount, so an identical flash is a real change)
