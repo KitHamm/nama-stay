@@ -1,5 +1,5 @@
 - [x] 1. Data model and migration
-- [ ] 2. London wall-clock helper
+- [x] 2. London wall-clock helper
 - [ ] 3. The studio template
 - [ ] 4. Session generation
 - [ ] 5. Clone the template into each new demo session
