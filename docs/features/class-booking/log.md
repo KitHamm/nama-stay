@@ -16,3 +16,4 @@
 - 2026-12-19 20:19 build: feedback #5 - the booking fieldset is described by the hint and the error alert when one is shown
 - 2026-12-19 20:19 build: feedback #8 - the dog checklist legend uses the text-sm, font-semibold, text-ink classes of the other form legends
 - 2026-12-19 20:19 build: feedback #9 - Card accepts as="section"; BookingSummary renders Card as a section; the alternatives panel is Card as="div" with mt-5 and no sunken background
+- 2026-12-19 20:19 build: feedback #6 - confirmed the aria-disabled colours meet contrast (muted ink on sunken surface is about 5.2:1); Button now ignores clicks while aria-disabled is set, so a submit button can't submit
