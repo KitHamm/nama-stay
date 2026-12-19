@@ -4,4 +4,4 @@
 - [x] 4. Session generation
 - [x] 5. Clone the template into each new demo session
 - [x] 6. Studio DAL
-- [ ] 7. Docs
+- [x] 7. Docs

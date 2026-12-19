@@ -72,7 +72,7 @@ It is a public portfolio demo for prospective employers and clients. The joke li
 ## Hosting and care
 - Hosted by Kit on one of his droplets at nama-stay.kitmakesthings.com and linked from his personal site.
 - Scheduled jobs (host cron): purge demo sessions older than 24 hours.
-- Limits: class sessions have a capacity of 8 dogs (6 for Doga), sessions are generated 4 weeks ahead; at most 200 live sandboxes, and 5 sandbox creations per hour per IP.
+- Limits: each class type has its own capacity (Puppy Flow 8, Senior Dog Gentle Stretch 6, Anxious Dog Calm Class 5, Doga 6), sessions are generated 4 weeks ahead; at most 200 live sandboxes, and 5 sandbox creations per hour per IP.
 - No ongoing client care: it is a demo; Kit keeps dependencies and CI green.
 
 ## Open questions
