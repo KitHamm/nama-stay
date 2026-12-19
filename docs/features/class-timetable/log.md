@@ -1,2 +1,3 @@
 - 2026-12-19 13:51 kit: description agreed
 - 2026-12-19 13:57 spec: plan written
+- 2026-12-19 14:01 build: tests needed: test:silent fails in 9 existing tests that the plan changes on purpose: __tests__/unit/lib/site/navigation.test.ts (guest and owner label lists, "timetable" in the never-linked list), __tests__/unit/components/SiteHeader.test.tsx (UNBUILT pattern and expected link lists), __tests__/unit/app/pages.test.tsx (404 secondary button is now "View timetable"). Test writer to update them.
