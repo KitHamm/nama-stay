@@ -4,3 +4,4 @@
 - 2026-12-19 14:05 tests: tests needed about the nine existing tests the plan changes (navigation, SiteHeader, pages 404) - done, updated those expectations and added footer and admin-nav cases
 - 2026-12-19 14:10 pr: advisories issue #8
 - 2026-12-19 15:00 kit: requested changes, round 1 (7 requests)
+- 2026-12-19 14:18 build: feedback #1 - listClassTypes wrapped in React cache() in lib/dal/studio.ts, so the layout and page share one read per request
