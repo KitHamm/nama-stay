@@ -1,4 +1,4 @@
-Tests written up to: PENDING
+Tests written up to: d9d08082e8167d7fae6a1794159bb1a6e1aa65f8
 
 ## Covered
 - Owner nav lists My dogs after Timetable (owner only, not guest or admin) - `__tests__/unit/lib/site/navigation.test.ts`, `__tests__/unit/components/SiteHeader.test.tsx` (unit; existing tests updated as the plan says)
