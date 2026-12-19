@@ -24,3 +24,5 @@
 - 2026-12-19 23:40 spec: plan problem about owner nav fit at the lg breakpoint (feedback.md #8) resolved by step 12
 - 2026-12-19 23:40 spec: plan problem about LocalBusiness JSON-LD on /contact (feedback.md #9) resolved by step 11
 - 2026-12-19 23:41 build: step 9 done, ContactForm wrapper remounts the round with a new key for "Send another message"
+- 2026-12-19 23:42 build: step 10 done, expired-session link in ContactForm returns to /contact via signInReturnPath
+- 2026-12-19 23:42 tests needed: the ContactForm unit test that expects href="/sign-in" on the expired-session link now fails by design (plan step 10); the test writer should expect /sign-in?next=%2Fcontact

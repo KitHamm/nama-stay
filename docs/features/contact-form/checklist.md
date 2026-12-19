@@ -7,6 +7,6 @@
 - [x] 7. The Contact page
 - [x] 8. Contact links and the FAQ card
 - [x] 9. Send another message
-- [ ] 10. Expired session returns to the contact page
+- [x] 10. Expired session returns to the contact page
 - [ ] 11. LocalBusiness structured data
 - [ ] 12. Signed-in account actions in the drawer

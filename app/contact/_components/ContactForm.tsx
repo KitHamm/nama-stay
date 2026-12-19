@@ -111,7 +111,7 @@ function ContactFormRound({ initial, focusMessage, onSendAnother }: ContactFormR
 				<AlertBanner ref={focusRef} focusable id="contact-form-error" tone="error" title={failure.message} className="mb-6">
 					{failure.code === "EXPIRED" ? (
 						<p>
-							<Link href="/sign-in">Create a new demo account</Link>
+							<Link href={signInReturnPath(CONTACT_PATH)}>Create a new demo account</Link>
 						</p>
 					) : null}
 					{failure.code === "NOT_AUTHORIZED" ? (
