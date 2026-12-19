@@ -5,6 +5,6 @@
 - [x] 5. Dog server actions
 - [x] 6. Tokens and UI kit additions
 - [x] 7. Shared live region, confirm dialog and dog avatar
-- [ ] 8. My dogs list
+- [x] 8. My dogs list
 - [ ] 9. Add and edit pages with the dog form
 - [ ] 10. "My dogs" in the owner nav
