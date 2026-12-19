@@ -29,7 +29,10 @@ export type TemplateWeeklySlot = {
 
 /** A fictional studio regular. class-booking creates them (rows only, no logins) and books them to the fill plan. */
 // The dog's fields are the Dog model's names (the Dog model requires ageYears and avatar).
-export type TemplateRegular = { ownerName: string; dog: { name: string; breed: string; ageYears: number; notes: string | null; avatar: number } };
+export type TemplateRegular = {
+	ownerName: string;
+	dog: { name: string; breed: string; ageYears: number; notes: string | null; avatar: number };
+};
 
 /** A dog every new demo session's owner login starts with. The field names are the Dog model's. */
 export type TemplateStarterDog = { name: string; breed: string; ageYears: number; notes: string | null; avatar: number };
@@ -267,7 +270,10 @@ export const STUDIO_TEMPLATE: StudioTemplate = {
 		{ ownerName: "Tom Hale", dog: { name: "Gus", breed: "Labrador", ageYears: 9, notes: "Stiff back left hip.", avatar: 2 } },
 		{ ownerName: "Ada Brennan", dog: { name: "Pepper", breed: "Whippet", ageYears: 5, notes: "Prefers a blanket.", avatar: 5 } },
 		{ ownerName: "Jonas Weber", dog: { name: "Otto", breed: "Dachshund", ageYears: 7, notes: null, avatar: 4 } },
-		{ ownerName: "Sofia Reyes", dog: { name: "Luna", breed: "Cockapoo", ageYears: 2, notes: "Excited at first, then not.", avatar: 6 } },
+		{
+			ownerName: "Sofia Reyes",
+			dog: { name: "Luna", breed: "Cockapoo", ageYears: 2, notes: "Excited at first, then not.", avatar: 6 },
+		},
 		{ ownerName: "Callum Reid", dog: { name: "Bramble", breed: "Spaniel", ageYears: 4, notes: null, avatar: 0 } },
 		{ ownerName: "Hana Ito", dog: { name: "Juno", breed: "Greyhound", ageYears: 6, notes: "Nervous of doors.", avatar: 3 } },
 		{ ownerName: "Eli Moss", dog: { name: "Moss", breed: "Labrador", ageYears: 11, notes: "Eleven years old.", avatar: 2 } },

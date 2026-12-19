@@ -1,0 +1,85 @@
+import { formatLondonTime, londonDateOf } from "@/lib/dates/london-time";
+import type { BookingProblem } from "@/lib/bookings/booking-rules";
+import { longDateLabel, shortDateLabel } from "@/lib/studio/timetable";
+
+export function plural(count: number, one: string, many: string): string {
+	return `${count} ${count === 1 ? one : many}`;
+}
+
+/** "Biscuit", "Biscuit and Juniper", "A, B and C". */
+export function joinNames(names: readonly string[]): string {
+	if (names.length <= 1) return names.join("");
+	return `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`;
+}
+
+/** "Doga, Sun 20 Dec at 10:00": screen-reader context for buttons, and the dialog's and cancel flash's wording. */
+export function sessionContext(className: string, startsAt: Date): string {
+	return `${className}, ${shortDateLabel(londonDateOf(startsAt))} at ${formatLondonTime(startsAt)}`;
+}
+
+/** "Sunday 20 December, 10:00 to 11:00" (booking page summary). */
+export function longWhenLabel(startsAt: Date, endsAt: Date): string {
+	return `${longDateLabel(londonDateOf(startsAt))}, ${formatLondonTime(startsAt)} to ${formatLondonTime(endsAt)}`;
+}
+
+/** "Sun 20 Dec, 10:00 to 11:00" (My bookings tables). */
+export function shortWhenLabel(startsAt: Date, endsAt: Date): string {
+	return `${shortDateLabel(londonDateOf(startsAt))}, ${formatLondonTime(startsAt)} to ${formatLondonTime(endsAt)}`;
+}
+
+/** "Sun 20 Dec, 10:00" (the full state's other sessions). */
+export function dayTimeLabel(startsAt: Date): string {
+	return `${shortDateLabel(londonDateOf(startsAt))}, ${formatLondonTime(startsAt)}`;
+}
+
+/** "6 dogs, 2 spots left", or "6 pairs, 2 spots left" when the owner joins. */
+export function capacitySummary(capacity: number, spotsLeft: number, ownerAttends: boolean): string {
+	const places = ownerAttends ? plural(capacity, "pair", "pairs") : plural(capacity, "dog", "dogs");
+	return `${places}, ${plural(spotsLeft, "spot", "spots")} left`;
+}
+
+/** The hint under the dog checklist for `selected` dogs. */
+export type CapacityHint = { kind: "hint"; text: string } | { kind: "warning"; title: string; body: string };
+
+export function capacityHint(spotsLeft: number, selected: number): CapacityHint {
+	if (selected === 0) {
+		return { kind: "hint", text: `${plural(spotsLeft, "spot", "spots")} left. Choose the dogs who are coming.` };
+	}
+	if (selected > spotsLeft) {
+		return {
+			kind: "warning",
+			title: `Not enough spots for ${selected} dogs.`,
+			body: `This session has ${plural(spotsLeft, "spot", "spots")} left. Remove ${plural(selected - spotsLeft, "dog", "dogs")} from your selection, or choose another session.`,
+		};
+	}
+	return {
+		kind: "hint",
+		text: `${plural(selected, "spot", "spots")} of ${spotsLeft} will be used. ${spotsLeft - selected} left after your booking.`,
+	};
+}
+
+/** The alert for a refused booking. */
+export function problemCopy(problem: BookingProblem): { tone: "error" | "info"; title: string; body?: string } {
+	switch (problem.kind) {
+		case "no-dogs":
+			return { tone: "error", title: "Choose at least one dog.", body: "Select the dogs who are coming to this session." };
+		case "too-many":
+			return {
+				tone: "error",
+				title: `We cannot book ${problem.requested} dogs.`,
+				body: `There ${problem.spotsLeft === 1 ? "is" : "are"} only ${plural(problem.spotsLeft, "spot", "spots")} left. Remove ${plural(problem.requested - problem.spotsLeft, "dog", "dogs")} from your selection or choose another session.`,
+			};
+		case "unbookable":
+			return { tone: "error", title: "Some of these dogs can no longer be booked into this session." };
+		case "full":
+			return { tone: "error", title: "This session is full.", body: "There are no spots left. Another time may suit you." };
+		case "started":
+			return { tone: "info", title: "This session has already started.", body: "Choose a later session from the timetable." };
+	}
+}
+
+/** The cancel dialog's body. */
+export function cancelDialogBody(className: string, startsAt: Date, dogNames: readonly string[]): string {
+	const places = dogNames.length > 1 ? "places" : "place";
+	return `${sessionContext(className, startsAt)}, for ${joinNames(dogNames)}. The ${places} will be released. This cannot be undone, but you can book again if spots remain.`;
+}
