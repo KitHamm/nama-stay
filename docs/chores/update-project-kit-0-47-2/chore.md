@@ -21,6 +21,6 @@ Very low: the changelog entry applies to docs only. If `update` also rewrites a 
 shows it and the checks (lint and types, ui tokens, unit and integration tests) catch anything it breaks.
 
 ## Checklist
-- [ ] 1. Run `npx @kithamm/project-kit@0.47.2 update` and check the diff only touches kit-managed files
+- [x] 1. Run `npx @kithamm/project-kit@0.47.2 update` and check the diff only touches kit-managed files
 - [ ] 2. Run `changelog`, apply the Migrate steps (none for 0.47.2), run the Verify grep
 - [ ] 3. Run `changelog --done`

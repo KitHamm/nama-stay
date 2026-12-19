@@ -1,1 +1,2 @@
 - 2026-12-19 10:15 kit: chore agreed
+- 2026-12-19 10:16 build: update wrote only kit-managed files (.project-kit.json, docs/project-standards.md, docs/project-kit-changelog.md); .prettierignore, prisma.config.ts, pr-gate.config.sh and .env.example were skipped as locally modified, left unchanged
