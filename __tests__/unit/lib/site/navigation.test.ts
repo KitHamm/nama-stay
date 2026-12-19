@@ -1,15 +1,22 @@
 import { describe, expect, it } from "vitest";
-import { footerAccountLinks, isCurrentPath, navFor } from "@/lib/site/navigation";
+import { FOOTER_STUDIO_LINKS, footerAccountLinks, isCurrentPath, navFor } from "@/lib/site/navigation";
 
 const hrefs = (links: readonly { href: string }[]) => links.map((l) => l.href);
 
 describe("navFor", () => {
-	it("gives a signed-out visitor Classes, Instructors and FAQ", () => {
-		expect(navFor(null).map((l) => l.label)).toEqual(["Classes", "Instructors", "FAQ"]);
+	it("gives a signed-out visitor Classes, Timetable, Instructors and FAQ", () => {
+		expect(navFor(null).map((l) => l.label)).toEqual(["Classes", "Timetable", "Instructors", "FAQ"]);
+		expect(navFor(null)[1]).toEqual({ label: "Timetable", href: "/timetable" });
 	});
 	it("gives an owner the guest links plus My account", () => {
-		expect(navFor("OWNER").map((l) => l.label)).toEqual(["Classes", "Instructors", "FAQ", "My account"]);
+		expect(navFor("OWNER").map((l) => l.label)).toEqual(["Classes", "Timetable", "Instructors", "FAQ", "My account"]);
 		expect(hrefs(navFor("OWNER"))).toContain("/account");
+	});
+	it("never links the timetable in the admin nav", () => {
+		expect(hrefs(navFor("ADMIN"))).not.toContain("/timetable");
+	});
+	it("lists Timetable straight after Classes in the footer Studio column", () => {
+		expect(hrefs(FOOTER_STUDIO_LINKS)).toEqual(["/classes", "/timetable", "/instructors", "/faq"]);
 	});
 	it("gives an admin Studio admin and a link back to the public site", () => {
 		expect(navFor("ADMIN")).toEqual([
@@ -21,7 +28,7 @@ describe("navFor", () => {
 		const text = navFor(role)
 			.map((l) => `${l.label} ${l.href}`.toLowerCase())
 			.join(" ");
-		for (const word of ["timetable", "contact", "dogs", "inbox", "schedule", "gallery"]) expect(text).not.toContain(word);
+		for (const word of ["contact", "dogs", "inbox", "schedule", "gallery"]) expect(text).not.toContain(word);
 	});
 });
 

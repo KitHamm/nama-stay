@@ -26,6 +26,14 @@ describe("SiteFooter", () => {
 		expect(screen.getByRole("link", { name: "Demo notice" })).toHaveAttribute("href", "/demo-notice");
 	});
 
+	it("links the timetable in the Studio column after Classes", async () => {
+		render(await SiteFooter());
+		const classes = screen.getByRole("link", { name: "Classes" });
+		const timetable = screen.getByRole("link", { name: "Timetable" });
+		expect(timetable).toHaveAttribute("href", "/timetable");
+		expect(classes.compareDocumentPosition(timetable) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+	});
+
 	it("shows the compact footer on admin paths", async () => {
 		usePathname.mockReturnValue("/admin");
 		render(await SiteFooter());

@@ -89,7 +89,7 @@ describe("404 page", () => {
 		render(<NotFound />);
 		expect(screen.getByRole("heading", { level: 1, name: "This page is not on the mat." })).toBeInTheDocument();
 		expect(screen.getByRole("link", { name: "Go to the home page" })).toHaveAttribute("href", "/");
-		expect(screen.getByRole("link", { name: "See the classes" })).toHaveAttribute("href", "/classes");
+		expect(screen.getByRole("link", { name: "View timetable" })).toHaveAttribute("href", "/timetable");
 	});
 });
 
