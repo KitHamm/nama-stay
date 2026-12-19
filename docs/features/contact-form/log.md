@@ -13,3 +13,4 @@
 - 2026-12-19 23:14 tests needed: the failures above are the planned test updates; the test writer should update the four unit test files and the unbuilt-page patterns
 - 2026-12-19 23:19 tests: tests needed about the four unit test files that pin the old nav, footer and FAQ lists - done
 - 2026-12-19 23:19 tests: tests needed about the planned failures and the unbuilt-page patterns naming contact - done
+- 2026-12-19 23:28 pr: advisories issue #16
