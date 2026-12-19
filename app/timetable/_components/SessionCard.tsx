@@ -36,11 +36,11 @@ export function SessionCard({ session, dayLabel, spotsLeft, bookHref }: SessionC
 				{session.classType.ownerAttends ? <Badge tone="accent">Owner joins</Badge> : null}
 			</div>
 			{bookHref === undefined ? null : full ? (
-				<Button variant="secondary" size="sm" aria-disabled="true" className="mt-1 justify-self-start xl:px-2 xl:text-xs">
+				<Button variant="secondary" size="sm" aria-disabled="true" className="mt-1 justify-self-start">
 					Full<span className="sr-only">: {context}</span>
 				</Button>
 			) : (
-				<ButtonLink href={bookHref} size="sm" className="mt-1 justify-self-start xl:px-2 xl:text-xs">
+				<ButtonLink href={bookHref} size="sm" className="mt-1 justify-self-start">
 					Book<span className="sr-only"> {context}</span>
 				</ButtonLink>
 			)}

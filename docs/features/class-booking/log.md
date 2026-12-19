@@ -18,3 +18,4 @@
 - 2026-12-19 20:19 build: feedback #9 - Card accepts as="section"; BookingSummary renders Card as a section; the alternatives panel is Card as="div" with mt-5 and no sunken background
 - 2026-12-19 20:19 build: feedback #6 - confirmed the aria-disabled colours meet contrast (muted ink on sunken surface is about 5.2:1); Button now ignores clicks while aria-disabled is set, so a submit button can't submit
 - 2026-12-19 20:19 build: feedback #7 - the cancel error alert names the failed row's class and time (its context), using the row whose Cancel started the action
+- 2026-12-19 20:19 build: feedback #10 - removed the xl:px-2 xl:text-xs override from the Book and Full buttons; the badge-row wrap fallback was not applied, as it needs a check at 1280px in the browser
