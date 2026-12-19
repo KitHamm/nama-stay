@@ -25,6 +25,7 @@ export default async function HomePage() {
 				<div className="grid items-center gap-8 lg:grid-cols-2 lg:gap-14">
 					<div>
 						<h1 id="home-title">
+							<span className="sr-only">Sit. Stay. Stretch. Yoga classes for dogs</span>
 							<Image
 								src="/brand/nama-stay-lockup.svg"
 								alt="Nama-Stay"
