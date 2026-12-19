@@ -23,4 +23,4 @@ shows it and the checks (lint and types, ui tokens, unit and integration tests) 
 ## Checklist
 - [x] 1. Run `npx @kithamm/project-kit@0.47.2 update` and check the diff only touches kit-managed files
 - [x] 2. Run `changelog`, apply the Migrate steps (none for 0.47.2), run the Verify grep
-- [ ] 3. Run `changelog --done`
+- [x] 3. Run `changelog --done`
