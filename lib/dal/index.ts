@@ -51,7 +51,8 @@ export const requireOwnerPage = (path: string) => requireRolePage("OWNER", path)
 export const requireAdminPage = (path: string) => requireRolePage("ADMIN", path);
 
 /** For shared UI such as the header: who is signed in, or null. Never redirects. */
-export async function getSignedInUser() {
+// Cached per request like getSession, so shared UI and each studio read share one lookup.
+export const getSignedInUser = cache(async () => {
 	const session = await getSession();
 	return session?.user ?? null;
-}
+});

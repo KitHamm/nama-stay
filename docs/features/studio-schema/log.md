@@ -5,3 +5,5 @@
 - 2026-12-19 09:48 build: `npm run format:check` also flags __tests__/unit/lib/auth/authorize.test.ts, lib/auth/client-ip.ts, lib/auth/login-throttle.ts and README.md. None is in this feature and none was changed here, so they were left as they are.
 - 2026-12-19 09:54 pr: advisories issue #3
 - 2026-12-19 09:58 kit: requested changes, round 1 (2 requests)
+- 2026-12-19 10:02 build: feedback #2 - getSignedInUser in lib/dal/index.ts is wrapped in React cache, so each request shares one lookup
+- 2026-12-19 10:02 tests needed: feedback #1 asks for `.sort()` on `utcHours` in `__tests__/unit/lib/studio/generate-sessions.test.ts` (line 36) to become `.sort((a, b) => a - b)`. That is a test change, which the builder may not make. The current sort gives the right result for [8, 9], so only the comparator is wrong. Test writer to change it; feedback #1 stays unticked.
