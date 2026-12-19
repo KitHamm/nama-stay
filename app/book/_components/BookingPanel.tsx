@@ -88,7 +88,7 @@ export function BookingPanel({ status, classSlug, className, ownerAttends, spots
 					<p>There are no spots left. Another time may suit you.</p>
 				</AlertBanner>
 				{alternatives.length > 0 ? (
-					<Card as="div" className="mt-5">
+					<Card as="div" flat className="mt-5">
 						<h3 className="text-lg">Other {className} sessions</h3>
 						<ul className="mt-3 grid gap-2">
 							{alternatives.map((alternative) => (
