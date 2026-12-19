@@ -14,3 +14,4 @@
 - 2026-12-19 12:29 tests needed: feedback #4 - __tests__/unit/components/SiteFooter.test.tsx (or the test of the admin route table) needs a one-line test that every admin route prefix in lib/auth/landing gets the compact footer through FooterByPath, so a new admin route outside the table is caught
 - 2026-12-19 12:31 tests: tests needed about feedback #4 admin route prefixes getting the compact footer through FooterByPath - done
 - 2026-12-19 12:29 build: feedback #5 - footer email now reads "hello@nama-stay.example (not a real address)", the mailto link kept
+- 2026-12-19T13:00 kit: requested changes, round 3 (6 requests)
