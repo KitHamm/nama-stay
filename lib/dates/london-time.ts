@@ -51,6 +51,23 @@ export function londonDateOf(instant: Date): CalendarDate {
 	return { year, month, day };
 }
 
+const LONDON_TIME = new Intl.DateTimeFormat("en-GB", {
+	timeZone: STUDIO_TIME_ZONE,
+	hour: "2-digit",
+	minute: "2-digit",
+	hourCycle: "h23",
+});
+
+/** The London wall-clock time at `instant`, "HH:MM" on the 24-hour clock ("09:30"). */
+export function formatLondonTime(instant: Date): string {
+	return LONDON_TIME.format(instant);
+}
+
+/** A stable key for a calendar date, "YYYY-MM-DD", for comparing and grouping dates. */
+export function calendarDateKey(date: CalendarDate): string {
+	return `${date.year}-${String(date.month).padStart(2, "0")}-${String(date.day).padStart(2, "0")}`;
+}
+
 /** `date` moved by `days` calendar days (negative goes back). */
 export function addCalendarDays(date: CalendarDate, days: number): CalendarDate {
 	const moved = new Date(Date.UTC(date.year, date.month - 1, date.day + days));
