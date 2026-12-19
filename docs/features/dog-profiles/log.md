@@ -14,3 +14,4 @@
 - 2026-12-19 16:35 build: feedback #6 - the error boundary gets a "Go to My dogs" link beside "Try again", kept the message (the description accepts it on the new and edit pages)
 - 2026-12-19 16:36 build: feedback #7 - no change: the design's form screen (docs/design/nama-stay, #/dogs/new) uses the narrow container and its own h1, and the request keeps the narrow layout where the design specifies it
 - 2026-12-19 16:36 build: feedback #8 - DogCapNote's banner is capped at max-w-2xl (the lead's width); the 375px check is for the browser pass
+- 2026-12-19 16:36 build: feedback #9 - avatar options get hover:border-border-strong only while unchecked (not-has-checked), so the checked border stays

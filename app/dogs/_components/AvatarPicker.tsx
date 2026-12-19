@@ -17,7 +17,7 @@ export function AvatarPicker({ value, onChange, error, className }: AvatarPicker
 				{Array.from({ length: AVATAR_COUNT }, (_, avatar) => (
 					<label
 						key={avatar}
-						className="relative grid aspect-square min-w-11 cursor-pointer place-items-center rounded-sm border-2 border-transparent has-checked:border-brand has-checked:ring-3 has-checked:ring-brand-soft has-focus-visible:outline-3 has-focus-visible:outline-offset-3 has-focus-visible:outline-focus"
+						className="relative grid aspect-square min-w-11 cursor-pointer place-items-center rounded-sm border-2 border-transparent not-has-checked:hover:border-border-strong has-checked:border-brand has-checked:ring-3 has-checked:ring-brand-soft has-focus-visible:outline-3 has-focus-visible:outline-offset-3 has-focus-visible:outline-focus"
 					>
 						<input
 							type="radio"
