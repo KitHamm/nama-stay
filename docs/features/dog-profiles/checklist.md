@@ -1,5 +1,5 @@
 - [x] 1. Dog model and migration
-- [ ] 2. Dog rules, form schema and flash
+- [x] 2. Dog rules, form schema and flash
 - [ ] 3. Starter dogs in every new demo
 - [ ] 4. Owner-only paths and the dogs DAL
 - [ ] 5. Dog server actions
