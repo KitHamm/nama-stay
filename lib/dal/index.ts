@@ -3,7 +3,7 @@ import { cache } from "react";
 import { redirect } from "next/navigation";
 import { err, type ResponseError } from "@kithamm/action-response";
 import { auth } from "@/auth";
-import { signInPath } from "@/lib/auth/landing";
+import { signInPath, signInReturnPath } from "@/lib/auth/landing";
 import { DEMO_EXPIRED_MESSAGE } from "@/lib/auth/messages";
 import type { Role } from "@/lib/prisma";
 
@@ -32,11 +32,12 @@ export const requireUser = () => requireRole(null);
 export const requireAdmin = () => requireRole("ADMIN");
 export const requireOwner = () => requireRole("OWNER");
 
-/** For pages and layouts: redirects to sign-in instead of returning an error. */
-export async function requireUserPage() {
+/** For pages any role may open: redirects to sign-in, with a way back to `path` when given, instead of returning an error. */
+export async function requireUserPage(path?: string) {
 	const session = await requireUser();
-	if (isDalError(session)) redirect(session.code === "EXPIRED" ? EXPIRED_SIGN_IN : "/sign-in");
-	return session;
+	if (!isDalError(session)) return session;
+	if (session.code === "EXPIRED") redirect(EXPIRED_SIGN_IN);
+	redirect(path ? signInReturnPath(path) : "/sign-in");
 }
 
 /** For a page that needs `role`: signed out or the wrong role goes to sign-in with the notice and a way back to `path`. */

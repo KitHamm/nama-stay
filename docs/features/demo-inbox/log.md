@@ -1,0 +1,26 @@
+- 2026-12-19 20:52 kit: description agreed
+- 2026-12-19 20:59 spec: plan written
+- 2026-12-19 21:05 build: tests needed: __tests__/unit/lib/site/navigation.test.ts and __tests__/unit/components/SiteHeader.test.tsx fail because the plan adds Inbox to the owner and admin navs (owner list includes Inbox before My account; admin list includes Inbox after Studio admin; "never links an unbuilt page" must no longer count inbox as unbuilt)
+- 2026-12-19 21:09 tests: tests needed about the owner and admin nav tests (navigation.test.ts and SiteHeader.test.tsx, Inbox before My account, after Studio admin, no longer unbuilt) - done
+- 2026-12-19 21:30 pr: advisories issue #14
+- 2026-12-19 21:30 kit: requested changes, round 1 (7 requests)
+- 2026-12-19 21:33 build: feedback #1 - the owner email send in lib/email/send-owner-email.ts now races the mailer against a 5 second timeout (the send still lands if the mailer finishes later; the caller only waits up to the timeout)
+- 2026-12-19 21:33 build: feedback #2 - the inbox error boundary title is now "We could not load this page." with a "Back to inbox" link beside "Try again"; it is also the message page's boundary
+- 2026-12-19 21:33 build: feedback #3 - the list's subject span takes min-w-0 and a two-line clamp, and its wrapper min-w-0
+- 2026-12-19 21:33 build: feedback #4 - informational; not checked in a browser from here, so no change made. Kit to check the Router Cache case in the dev app
+- 2026-12-19 21:33 build: feedback #5 - the inbox list sits in one wrapper `mx-auto grid w-full max-w-inbox gap-6 px-5 pb-16`, the same column as the message page
+- 2026-12-19 21:33 build: feedback #6 - added `--container-inbox: 52rem` to the @theme block in app/globals.css and used it on the inbox list, the message page and the error boundary, instead of the 46rem narrow column
+- 2026-12-19 21:33 build: feedback #7 - the inbox page reads the role from requireUserPage's session; the info banner and the empty-state explanation show to owners only, admins see the empty state's title and View timetable link
+- 2026-12-19 21:33 tests needed: __tests__/unit/app/inbox/page.test.tsx fails because requireUserPage is mocked without a session (the page now reads session.user.role for feedback #7), and its error boundary test expects "We could not load the inbox." where feedback #2 now says "We could not load this page." and adds a "Back to inbox" link. Update the mock to return an owner and an admin session, and the boundary's copy and link expectations
+- 2026-12-19 21:34 tests: tests needed about __tests__/unit/app/inbox/page.test.tsx (session mock for requireUserPage, boundary copy and Back to inbox link) - done
+- 2026-12-19 21:40 kit: requested changes, round 2 (2 requests)
+- 2026-12-19 21:44 build: feedback #9 - "Back to inbox" renders only when the pathname is not /inbox (usePathname in app/inbox/error.tsx), so the inbox list's error state offers Try again only; the message page keeps the link
+- 2026-12-19 21:44 tests needed: __tests__/unit/app/inbox/page.test.tsx fails after feedback #9 because app/inbox/error.tsx now calls usePathname and the next/navigation mock has no usePathname; the error boundary test that expects "Back to inbox" must mock usePathname (returning "/inbox/x" for the message page case, "/inbox" for the inbox case) and expect the link only off /inbox
+- 2026-12-19 21:49 tests: tests needed about __tests__/unit/app/inbox/page.test.tsx (usePathname mock, Back to inbox only off /inbox) - done
+- 2026-12-19 21:44 build: feedback #8 waits for Kit: it changes docs/features/demo-inbox/description.md, which the builder may not edit (gate-protected)
+- 2026-12-19 22:01 gate: accessibility failed (fail streak 1)
+- 2026-12-19 22:05 fix: accessibility failed on "Home and /admin as admin" (phone) because the "Studio admin" link was not in the page; the error context showed the owner's footer (My account) on / after the role switch - no code change, rerunning npm run test:a11y gave 46 passed, so the failure reads as intermittent
+- 2026-12-19 22:14 gate: accessibility failed (fail streak 2)
+- 2026-12-19 22:40 fix: the intermittent phone admin a11y failure was real - proxy.ts re-set the session cookie on every response, so a link prefetch sent before the role switch could finish after it and restore the owner cookie (7 of 20 runs failed); prefetches now skip the proxy (30 of 30 pass)
+- 2026-12-19 22:33 kit: requested changes, round 3 (1 requests)
+- 2026-12-19 22:34 kit: feedback #10 - description.md line 48 now says "Back to inbox" shows on a message page only; no code change

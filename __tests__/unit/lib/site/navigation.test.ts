@@ -8,10 +8,23 @@ describe("navFor", () => {
 		expect(navFor(null).map((l) => l.label)).toEqual(["Classes", "Timetable", "Instructors", "FAQ"]);
 		expect(navFor(null)[1]).toEqual({ label: "Timetable", href: "/timetable" });
 	});
-	it("gives an owner the guest links plus My dogs after Timetable, and My account", () => {
-		expect(navFor("OWNER").map((l) => l.label)).toEqual(["Classes", "Timetable", "My dogs", "Instructors", "FAQ", "My account"]);
+	it("gives an owner the guest links plus My dogs after Timetable, Inbox and My account", () => {
+		expect(navFor("OWNER").map((l) => l.label)).toEqual([
+			"Classes",
+			"Timetable",
+			"My dogs",
+			"Instructors",
+			"FAQ",
+			"Inbox",
+			"My account",
+		]);
 		expect(hrefs(navFor("OWNER"))).toContain("/account");
 		expect(navFor("OWNER")[2]).toEqual({ label: "My dogs", href: "/dogs" });
+	});
+	it("puts Inbox just before My account for an owner and never shows it to a signed-out visitor", () => {
+		const owner = navFor("OWNER");
+		expect(owner[owner.length - 2]).toEqual({ label: "Inbox", href: "/inbox" });
+		expect(hrefs(navFor(null))).not.toContain("/inbox");
 	});
 	it("never shows My dogs to a signed-out visitor or the admin", () => {
 		expect(hrefs(navFor(null))).not.toContain("/dogs");
@@ -26,6 +39,7 @@ describe("navFor", () => {
 	it("gives an admin Studio admin and a link back to the public site", () => {
 		expect(navFor("ADMIN")).toEqual([
 			{ label: "Studio admin", href: "/admin" },
+			{ label: "Inbox", href: "/inbox" },
 			{ label: "Public site", href: "/" },
 		]);
 	});
@@ -33,7 +47,7 @@ describe("navFor", () => {
 		const text = navFor(role)
 			.map((l) => `${l.label} ${l.href}`.toLowerCase())
 			.join(" ");
-		for (const word of ["contact", "inbox", "schedule", "gallery"]) expect(text).not.toContain(word);
+		for (const word of ["contact", "schedule", "gallery"]) expect(text).not.toContain(word);
 	});
 });
 

@@ -173,3 +173,12 @@ export function PawIcon({ className }: { className?: string }) {
 		</LineIcon>
 	);
 }
+
+export function MailIcon({ className }: { className?: string }) {
+	return (
+		<LineIcon className={className}>
+			<rect x="3.5" y="5.5" width="17" height="13" rx="2.5" />
+			<path d="M4 7.5l8 6 8-6" />
+		</LineIcon>
+	);
+}

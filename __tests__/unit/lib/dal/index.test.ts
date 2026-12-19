@@ -64,6 +64,16 @@ describe("DAL", () => {
 		await expect(requireUserPage()).rejects.toThrow("REDIRECT:/sign-in");
 	});
 
+	it("sends a signed-out visitor to sign-in with the way back to the page, and no role notice", async () => {
+		auth.mockResolvedValue(null);
+		await expect(requireUserPage("/inbox/x")).rejects.toThrow("REDIRECT:/sign-in?next=%2Finbox%2Fx");
+	});
+
+	it("sends an expired session on a page with a path to the expired sign-in", async () => {
+		auth.mockResolvedValue(expired);
+		await expect(requireUserPage("/inbox/x")).rejects.toThrow("REDIRECT:/sign-in?expired=1");
+	});
+
 	it("redirects pages to the expired sign-in for an expired session", async () => {
 		auth.mockResolvedValue(expired);
 		await expect(requireUserPage()).rejects.toThrow("REDIRECT:/sign-in?expired=1");

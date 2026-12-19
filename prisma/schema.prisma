@@ -49,6 +49,7 @@ model DemoSession {
   dogs          Dog[]
   bookings      Booking[]
   bookingDogs   BookingDog[]
+  demoEmails    DemoEmail[]
 
   // The hourly per-IP creation limit and the live-demo cap.
   @@index([ipHash, createdAt])
@@ -268,4 +269,30 @@ model BookingDog {
   @@index([demoSessionId])
   @@index([bookingId])
   @@index([dogId])
+}
+
+// One message the system "sent", stored rendered as a provider would receive it, so later class or dog edits never
+// rewrite old mail (demo-inbox). One shared inbox per demo session: both its logins see every row. Nothing here is
+// HTML: the inbox renders every field as escaped text. At most 100 per demo session: each send trims the oldest
+// (lib/email/demo-inbox-mailer.ts).
+model DemoEmail {
+  id            String      @id @default(cuid())
+  demoSessionId String
+  demoSession   DemoSession @relation(fields: [demoSessionId], references: [id], onDelete: Cascade)
+  fromName      String
+  fromAddress   String
+  toName        String
+  toAddress     String
+  subject       String
+  // Plain-text body paragraphs, the greeting first. The sign-off is kept apart so the inbox can style it.
+  paragraphs    String[]
+  signOff       String
+  // The send time is the creation time, so there is no separate createdAt.
+  sentAt        DateTime    @default(now())
+  // Null while unread. Shared by the owner and admin logins.
+  readAt        DateTime?
+  updatedAt     DateTime    @updatedAt
+
+  // The inbox list (newest first) and the cap's trim. Its leading column also serves as the demoSessionId index.
+  @@index([demoSessionId, sentAt])
 }

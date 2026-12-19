@@ -24,8 +24,11 @@ import {
 	encodeBookingFlash,
 	type BookingFlash,
 } from "@/lib/bookings/flash";
+import { bookingCancellationEmail, bookingConfirmationEmail } from "@/lib/email/booking-emails";
+import { sendOwnerEmail } from "@/lib/email/send-owner-email";
 import { MAX_DOGS } from "@/lib/dogs/dog-rules";
 import { isPrismaError, prisma } from "@/lib/prisma";
+import { siteUrl } from "@/lib/site/site-url";
 import { spotsLeft, TIMETABLE_PATH } from "@/lib/studio/timetable";
 import { toError } from "@/lib/to-error";
 
@@ -63,7 +66,15 @@ async function flashAndRedirect(flash: BookingFlash): Promise<never> {
 }
 
 type BookOutcome =
-	| { kind: "booked"; dogNames: string[]; className: string; startsAt: Date }
+	| {
+			kind: "booked";
+			dogNames: string[];
+			className: string;
+			ownerAttends: boolean;
+			instructorName: string;
+			startsAt: Date;
+			endsAt: Date;
+	  }
 	| { kind: "missing" }
 	| { kind: "refused"; problem: BookingProblem };
 
@@ -99,7 +110,13 @@ export async function bookSession(
 			await tx.$queryRaw`SELECT 1 FROM "ClassSession" WHERE id = ${sessionId} AND "demoSessionId" = ${demoSessionId} FOR UPDATE`;
 			const classSession = await tx.classSession.findFirst({
 				where: { id: sessionId, demoSessionId },
-				select: { startsAt: true, capacity: true, classType: { select: { name: true } } },
+				select: {
+					startsAt: true,
+					endsAt: true,
+					capacity: true,
+					classType: { select: { name: true, ownerAttends: true } },
+					instructor: { select: { name: true } },
+				},
 			});
 			if (!classSession) return { kind: "missing" };
 			if (classSession.startsAt.getTime() <= now.getTime()) return { kind: "refused", problem: { kind: "started" } };
@@ -132,7 +149,10 @@ export async function bookSession(
 				kind: "booked",
 				dogNames: dogs.map((dog) => dog.name),
 				className: classSession.classType.name,
+				ownerAttends: classSession.classType.ownerAttends,
+				instructorName: classSession.instructor.name,
 				startsAt: classSession.startsAt,
+				endsAt: classSession.endsAt,
 			};
 		});
 	} catch (error) {
@@ -148,6 +168,20 @@ export async function bookSession(
 	}
 	if (outcome.kind === "refused") return refuse(outcome.problem, dogIds);
 	log.info("Booked a session", { userId: ownerUserId, sessionId, dogs: dogIds.length });
+	// After the commit, best effort: a failed send is logged inside and the booking stands.
+	await sendOwnerEmail(
+		{ demoSessionId, ownerUserId },
+		bookingConfirmationEmail({
+			dogNames: outcome.dogNames,
+			className: outcome.className,
+			ownerAttends: outcome.ownerAttends,
+			instructorName: outcome.instructorName,
+			startsAt: outcome.startsAt,
+			endsAt: outcome.endsAt,
+			accountUrl: new URL(ACCOUNT_PATH, siteUrl()).href,
+		}),
+		{ sessionId },
+	);
 	return flashAndRedirect({
 		kind: "booked",
 		dogs: outcome.dogNames,
@@ -166,13 +200,21 @@ export async function cancelBooking(bookingId: string): Promise<ActionResponse> 
 		return flashAndRedirect({ kind: "already-cancelled" });
 	}
 
-	type CancelOutcome = { kind: "cancelled"; className: string; startsAt: Date } | { kind: "already-cancelled" } | { kind: "started" };
+	type CancelOutcome =
+		{ kind: "cancelled"; className: string; startsAt: Date; dogNames: string[] } | { kind: "already-cancelled" } | { kind: "started" };
 	let outcome: CancelOutcome;
 	try {
 		const now = new Date();
 		const booking = await prisma.booking.findFirst({
 			where: { id: bookingId, demoSessionId, ownerUserId },
-			select: { classSession: { select: { startsAt: true, classType: { select: { name: true } } } } },
+			select: {
+				classSession: { select: { startsAt: true, classType: { select: { name: true } } } },
+				// Not filtered by removedAt: the email names every dog on the booking.
+				dogs: {
+					orderBy: [{ dog: { createdAt: "asc" } }, { dog: { id: "asc" } }],
+					select: { dog: { select: { name: true } } },
+				},
+			},
 		});
 		if (!booking) {
 			outcome = { kind: "already-cancelled" };
@@ -187,7 +229,12 @@ export async function cancelBooking(bookingId: string): Promise<ActionResponse> 
 			outcome =
 				count === 0
 					? { kind: "already-cancelled" }
-					: { kind: "cancelled", className: booking.classSession.classType.name, startsAt: booking.classSession.startsAt };
+					: {
+							kind: "cancelled",
+							className: booking.classSession.classType.name,
+							startsAt: booking.classSession.startsAt,
+							dogNames: booking.dogs.map((row) => row.dog.name),
+						};
 		}
 	} catch (error) {
 		log.error("Failed to cancel a booking", { userId: ownerUserId, bookingId }, toError(error));
@@ -203,5 +250,10 @@ export async function cancelBooking(bookingId: string): Promise<ActionResponse> 
 		return flashAndRedirect({ kind: "started" });
 	}
 	log.info("Cancelled a booking", { userId: ownerUserId, bookingId });
+	await sendOwnerEmail(
+		{ demoSessionId, ownerUserId },
+		bookingCancellationEmail({ dogNames: outcome.dogNames, className: outcome.className, startsAt: outcome.startsAt }),
+		{ bookingId },
+	);
 	return flashAndRedirect({ kind: "cancelled", className: outcome.className, startsAt: outcome.startsAt.toISOString() });
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { requiredRole, roleHome, safeNextPath, signInPath } from "@/lib/auth/landing";
+import { needsAnySignIn, requiredRole, roleHome, safeNextPath, signInPath, signInReturnPath } from "@/lib/auth/landing";
 
 describe("roleHome", () => {
 	it("sends an owner to /account and an admin to /admin", () => {
@@ -94,5 +94,22 @@ describe("safeNextPath", () => {
 	it("refuses over 2048 characters and accepts exactly 2048", () => {
 		expect(safeNextPath(`/${"a".repeat(2048)}`, "OWNER")).toBeNull();
 		expect(safeNextPath(`/${"a".repeat(2047)}`, "OWNER")).not.toBeNull();
+	});
+});
+
+describe("needsAnySignIn and signInReturnPath", () => {
+	it.each(["/inbox", "/inbox/abc"])("treats %s as needing a sign-in of any role", (path) => {
+		expect(needsAnySignIn(path)).toBe(true);
+		expect(requiredRole(path)).toBeNull();
+	});
+	it.each(["/", "/inboxes", "/classes/inbox", "/account"])("does not treat %s as the inbox", (path) => {
+		expect(needsAnySignIn(path)).toBe(false);
+	});
+	it("builds a sign-in path with only the way back", () => {
+		expect(signInReturnPath("/inbox/x")).toBe("/sign-in?next=%2Finbox%2Fx");
+	});
+	it("accepts an inbox way back for either role", () => {
+		expect(safeNextPath("/inbox/x", "OWNER")).toBe("/inbox/x");
+		expect(safeNextPath("/inbox", "ADMIN")).toBe("/inbox");
 	});
 });

@@ -107,6 +107,8 @@
 
 	/* The design's narrow reading column (sign-in and other single-column pages). */
 	--container-narrow: 46rem;
+	/* The demo inbox's list and message column (the design's 52rem). */
+	--container-inbox: 52rem;
 }
 
 /* A stacked table cell (below md) names its column from data-label, as the design's tables do (components/ui/DataTable.tsx). */

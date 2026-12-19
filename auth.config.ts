@@ -1,5 +1,5 @@
 import type { NextAuthConfig } from "next-auth";
-import { requiredRole, signInPath } from "@/lib/auth/landing";
+import { needsAnySignIn, requiredRole, signInPath, signInReturnPath } from "@/lib/auth/landing";
 
 // Provider-free half of the auth config, so proxy.ts doesn't bundle bcrypt or Prisma (§6).
 export const authConfig = {
@@ -25,10 +25,11 @@ export const authConfig = {
 		authorized({ auth, request }) {
 			const { pathname, search } = request.nextUrl;
 			const role = requiredRole(pathname);
-			if (!role) return true;
+			if (!role && !needsAnySignIn(pathname)) return true;
 			if (auth?.demoExpired) return Response.redirect(new URL("/sign-in?expired=1", request.url));
 			if (auth?.user) return true;
-			return Response.redirect(new URL(signInPath(role, `${pathname}${search}`), request.url));
+			const next = `${pathname}${search}`;
+			return Response.redirect(new URL(role ? signInPath(role, next) : signInReturnPath(next), request.url));
 		},
 	},
 } satisfies NextAuthConfig;
