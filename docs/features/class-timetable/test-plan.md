@@ -1,4 +1,4 @@
-Tests written up to: 295ec2e73facb3beef919dd2cb56dcee5d34de33
+Tests written up to: f4069acb481e7ad633b81b8cbdf6837705989594
 
 ## Covered
 - `buildWeek`: seven London days, headings, labels, started sessions dropped, day-eight dropped, order kept, empty week, BST late-night session on its London day, both clock changes - `__tests__/unit/lib/studio/timetable.test.ts` (unit)
