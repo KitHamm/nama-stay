@@ -1,5 +1,5 @@
 - [x] 1. DemoEmail model and migration
-- [ ] 2. The mailer and the demo inbox implementation
+- [x] 2. The mailer and the demo inbox implementation
 - [ ] 3. Booking email copy and the best-effort send
 - [ ] 4. Send the booking and cancellation emails
 - [ ] 5. Sign-in for any role, the inbox DAL and copy helpers
