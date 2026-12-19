@@ -9,3 +9,6 @@
 - 2026-12-19 19:52 spec: plan updated for uncontrolled dog checkboxes (new step 12, defaultChecked following the selection), resolving the plan problem that BookingPanel's controlled checkboxes lose their ticks after a refusal
 - 2026-12-19 20:00 pr: advisories issue #12
 - 2026-12-19 20:11 kit: requested changes, round 1 (10 requests)
+- 2026-12-19 20:19 build: feedback #1 - removeDog and flashAndRedirect revalidate BOOKING_FLASH_PATH and TIMETABLE_PATH instead of literal paths
+- 2026-12-19 20:19 build: feedback #2 - removeDog skips the two upcoming-row deletes when the dog has no upcoming rows
+- 2026-12-19 20:19 build: feedback #4 - the ClassSession lock in bookSession and the Dog locks in bookSession and removeDog now filter by demo session (and owner for Dog)

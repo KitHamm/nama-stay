@@ -95,7 +95,7 @@ export async function bookSession(
 	try {
 		outcome = await prisma.$transaction(async (tx): Promise<BookOutcome> => {
 			// Bookings for one session run one at a time from here: the count and the insert can't interleave (standards §5).
-			await tx.$queryRaw`SELECT 1 FROM "ClassSession" WHERE id = ${sessionId} FOR UPDATE`;
+			await tx.$queryRaw`SELECT 1 FROM "ClassSession" WHERE id = ${sessionId} AND "demoSessionId" = ${demoSessionId} FOR UPDATE`;
 			const classSession = await tx.classSession.findFirst({
 				where: { id: sessionId, demoSessionId },
 				select: { startsAt: true, capacity: true, classType: { select: { name: true } } },
@@ -103,7 +103,7 @@ export async function bookSession(
 			if (!classSession) return { kind: "missing" };
 			if (classSession.startsAt.getTime() <= now.getTime()) return { kind: "refused", problem: { kind: "started" } };
 			// Locked too, so a removal in another tab can't soft-delete a dog between this check and the insert.
-			await tx.$queryRaw`SELECT 1 FROM "Dog" WHERE id = ANY(${dogIds}) ORDER BY id FOR UPDATE`;
+			await tx.$queryRaw`SELECT 1 FROM "Dog" WHERE id = ANY(${dogIds}) AND "demoSessionId" = ${demoSessionId} AND "ownerUserId" = ${ownerUserId} ORDER BY id FOR UPDATE`;
 			const dogs = await tx.dog.findMany({
 				where: { id: { in: dogIds }, demoSessionId, ownerUserId, removedAt: null },
 				orderBy: [{ createdAt: "asc" }, { id: "asc" }],
