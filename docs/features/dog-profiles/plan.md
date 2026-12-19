@@ -36,7 +36,8 @@ will show it too), two icons and an `action` slot on `PageHeader`.
     - new route components: `app/dogs/_components/DogCard.tsx`, `DogFlash.tsx`, `DogCapNote.tsx`, `DogFormPage.tsx`,
       `DogForm.tsx`, `AvatarPicker.tsx`
     - new actions: `app/actions/dogs.ts` (`createDog`, `updateDog`, `removeDog`)
-    - new lib: `lib/dal/dogs.ts`, `lib/dogs/dog-rules.ts`, `lib/dogs/dog-form.ts`, `lib/dogs/flash.ts`
+    - new lib: `lib/dal/dogs.ts`, `lib/dogs/dog-rules.ts`, `lib/dogs/dog-form.ts`, `lib/dogs/flash.ts`,
+      `lib/site/unsaved-changes.ts` (round 1: the unsaved-changes guard, steps 11 and 12)
     - new shared components: `components/DogAvatar.tsx`, `components/LiveStatus.tsx`, `components/ui/TextArea.tsx`,
       `components/ui/ConfirmDialog.tsx`
     - changed: `prisma/schema.prisma`, `lib/studio/template.ts`, `lib/studio/clone-template.ts`,
@@ -1324,6 +1325,127 @@ The footer and the guest and admin navs don't change.
 Done when: `npm run checks` passes. Signed in as an owner, the header and the drawer show "My dogs" after "Timetable",
 marked current on `/dogs`, `/dogs/new` and the edit page.
 
+### 11. Unsaved-changes guard
+
+Added for Kit's review request (`feedback.md` #5): Cancel, the breadcrumb, the nav links, a reload or a closed tab
+drop typed values without asking.
+
+Files: `lib/site/unsaved-changes.ts` (new)
+
+`beforeunload` alone doesn't cover the request: Cancel, the breadcrumb and the header and drawer links are `next/link`
+client navigations, which never fire it (the comment in `app/sign-in/_components/DemoCredentials.tsx` says the same).
+So the guard has two halves while the form is dirty:
+
+- a `beforeunload` listener, for a reload, a closed tab and links off the site (the browser's own prompt)
+- one capture-phase `click` listener on `document`, for same-site links. It runs before React dispatches the click (Next
+  hydrates the App Router onto `document`, and React's `onClick` runs from its bubble-phase listener), so when the
+  visitor says no, `event.preventDefault()` makes `next/link`'s `onClick` see `e.defaultPrevented` and skip the
+  navigation (`node_modules/next/dist/client/app-dir/link.js`, the `if (e.defaultPrevented) return;` in `onClick`).
+  This covers every link on the page, including the header, the drawer and the footer, without touching those
+  components.
+
+The question is the browser's `window.confirm`, matching the native `beforeunload` prompt: it is modal, keyboard and
+screen-reader accessible, and it lets the click guard answer synchronously (a `ConfirmDialog` would have to cancel the
+click and replay the navigation with `router.push` afterwards).
+
+Write the file exactly as:
+
+```ts
+import { useEffect } from "react";
+
+/**
+ * Whether a click on the page is a plain left click on a same-site link that leaves this page, the only clicks the
+ * guard asks about. Modified clicks and `target="_blank"` open a new tab, downloads don't navigate, other origins
+ * fire `beforeunload` instead, and a link to this page (the error summary's `#dog-name` links) doesn't leave it.
+ */
+export function isLeavingLinkClick(event: MouseEvent, currentHref: string): boolean {
+	if (event.defaultPrevented || event.button !== 0) return false;
+	if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return false;
+	const anchor = event.target instanceof Element ? event.target.closest("a[href]") : null;
+	if (!(anchor instanceof HTMLAnchorElement)) return false;
+	if ((anchor.target && anchor.target !== "_self") || anchor.hasAttribute("download")) return false;
+	const destination = new URL(anchor.href, currentHref);
+	const current = new URL(currentHref);
+	if (destination.origin !== current.origin) return false;
+	return destination.pathname !== current.pathname || destination.search !== current.search;
+}
+
+/**
+ * While `dirty`, asks before a link, a reload or a closed tab discards what the visitor typed. The browser's back
+ * button inside the app and Server Action buttons (sign out, switch role) aren't covered: the App Router can't cancel
+ * either.
+ */
+export function useUnsavedChangesGuard(dirty: boolean, message: string) {
+	useEffect(() => {
+		if (!dirty) return;
+		// Set once the visitor agrees to leave by a link, so a link that loads a full page doesn't ask a second time.
+		let leaving = false;
+		function warnBeforeUnload(event: BeforeUnloadEvent) {
+			if (leaving) return;
+			event.preventDefault();
+			// Older browsers show the prompt only when returnValue is set as well.
+			event.returnValue = "";
+		}
+		function confirmLeavingLink(event: MouseEvent) {
+			if (!isLeavingLinkClick(event, window.location.href)) return;
+			if (window.confirm(message)) {
+				leaving = true;
+				return;
+			}
+			event.preventDefault();
+		}
+		window.addEventListener("beforeunload", warnBeforeUnload);
+		document.addEventListener("click", confirmLeavingLink, { capture: true });
+		return () => {
+			window.removeEventListener("beforeunload", warnBeforeUnload);
+			document.removeEventListener("click", confirmLeavingLink, { capture: true });
+		};
+	}, [dirty, message]);
+}
+```
+
+Nothing imports it yet.
+
+Done when: `npm run checks` passes.
+
+### 12. Guard the dog form
+
+Files: `app/dogs/_components/DogForm.tsx` (change)
+
+1. Import `useUnsavedChangesGuard` from `@/lib/site/unsaved-changes`.
+2. Above `export function DogForm`, add the message and a field-by-field comparison (no `Object.keys` cast):
+
+    ```ts
+    const UNSAVED_CHANGES_MESSAGE = "Leave this page? Your changes to this dog won't be saved.";
+
+    function differs(values: DogFormValues, initial: DogFormValues): boolean {
+    	return (
+    		values.name !== initial.name ||
+    		values.breed !== initial.breed ||
+    		values.ageYears !== initial.ageYears ||
+    		values.notes !== initial.notes ||
+    		values.avatar !== initial.avatar
+    	);
+    }
+    ```
+
+3. In `DogForm`, after `const [values, setValues] = useState(initial);`, add:
+
+    ```ts
+    // Typed values (up to 500 characters of notes) are lost on any navigation away, so ask first while they differ
+    // from what the page opened with. A successful save or removal leaves by the action's redirect, which isn't a
+    // link click, so it never asks.
+    useUnsavedChangesGuard(differs(values, initial), UNSAVED_CHANGES_MESSAGE);
+    ```
+
+Nothing else in the form changes. The add form's `initial` is the empty form with Avatar 1, so choosing another avatar
+or typing anything makes it dirty; typing a value and deleting it again makes it clean.
+
+Done when: `npm run checks` passes. On `/dogs/new` with nothing typed, Cancel goes straight to My dogs. After typing a
+name, Cancel, the breadcrumb and the header's "Timetable" each ask the question: Cancel stays on the form with the typed
+values, OK leaves. Reloading asks with the browser's prompt. A field-error summary link still moves to its field
+without asking. Saving and removing leave without asking.
+
 ## Behaviour the tests must cover
 
 **Existing tests that must change** (the nav now links My dogs, as the description asks):
@@ -1391,6 +1513,20 @@ Deleting the demo session deletes its dogs.
 - the avatar picker is a fieldset with legend "Avatar" and radios named "Avatar 1" to "Avatar 8"
 - `DogAvatar` is `aria-hidden` without a label and `role="img"` with one
 
+**Unsaved-changes guard** (round 1, `feedback.md` #5; unit, jsdom; mock `window.confirm`):
+
+- `isLeavingLinkClick`: true for a plain left click on a same-origin link to another path, and to the same path with a
+  different query. False for a link to the current page or its `#field` hash (the error summary's links), another
+  origin, `target="_blank"`, `download`, a modified click (meta, ctrl, shift, alt), a non-left button, an
+  already-prevented click, and a click outside any link. A click on an element inside a link (the breadcrumb's icon)
+  counts as the link.
+- `useUnsavedChangesGuard`: while dirty, a leaving link click calls `confirm` with the message; a "no" prevents the
+  click's default and an "OK" doesn't. `beforeunload` is prevented while dirty, and not after an "OK" on a link. When
+  not dirty, nothing is asked and nothing is prevented. The listeners are removed on unmount and when it becomes clean.
+- `DogForm`: untouched, Cancel asks nothing. After typing in any field or picking another avatar, Cancel asks "Leave
+  this page? Your changes to this dog won't be saved."; answering no keeps the typed values on the form. Typing a value
+  and deleting it again asks nothing. The edit form, opened with a dog's values, asks nothing until one changes.
+
 **Accessibility** (`npm run test:a11y`): `/dogs` (with dogs, and empty), `/dogs/new`, an edit page and the open remove
 dialog pass axe for a signed-in owner.
 
@@ -1403,6 +1539,10 @@ dialog pass axe for a signed-in owner.
 - Photo uploads, and a write rate limit
 - A loading skeleton for the dog pages (the description doesn't ask for one; the reads are single indexed queries)
 - Starter dogs for demo sessions created before this ships
+- Guarding the browser's back and forward buttons inside the app, and the header's Server Action buttons (sign out,
+  switch role), against unsaved dog-form changes: the App Router can't cancel a history navigation, and those buttons
+  are deliberate account actions
+- Moving `DemoCredentials`' own `beforeunload` onto the new hook (it works, and the request is about the dog form)
 
 ## Assumptions
 
@@ -1418,3 +1558,7 @@ dialog pass axe for a signed-in owner.
   dog pages).
 - The dialog's text on danger uses `brand-contrast`, the app's light on-colour text, rather than a new token for the
   design's `#fff`.
+- The unsaved-changes guard (`feedback.md` #5) also asks on same-site links, not only `beforeunload` as the request's
+  fix says, because Cancel, the breadcrumb and the nav links it names are client navigations that `beforeunload` never
+  sees. It asks with the browser's `window.confirm`, worded "Leave this page? Your changes to this dog won't be
+  saved.", rather than a styled `ConfirmDialog`.

@@ -5,3 +5,4 @@
 - 2026-12-19 16:21 pr: advisories issue #10
 - 2026-12-19 16:24 kit: requested changes, round 1 (9 requests)
 - 2026-12-19 16:24 plan problem: Kit asked in review for an unsaved-changes guard on the dog form (feedback.md #5)
+- 2026-12-19 16:26 spec: plan updated for the plan problem about the unsaved-changes guard on the dog form (feedback.md #5): steps 11 and 12
