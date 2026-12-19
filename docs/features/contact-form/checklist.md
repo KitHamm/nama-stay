@@ -1,6 +1,6 @@
 - [x] 1. Throttle columns and migration
 - [x] 2. The contact send throttle
-- [ ] 3. Contact form schema, copy and email builders
+- [x] 3. Contact form schema, copy and email builders
 - [ ] 4. The send action
 - [ ] 5. Studio details aside
 - [ ] 6. The contact form
