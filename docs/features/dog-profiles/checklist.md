@@ -8,5 +8,5 @@
 - [x] 8. My dogs list
 - [x] 9. Add and edit pages with the dog form
 - [x] 10. "My dogs" in the owner nav
-- [ ] 11. Unsaved-changes guard
+- [x] 11. Unsaved-changes guard
 - [ ] 12. Guard the dog form
