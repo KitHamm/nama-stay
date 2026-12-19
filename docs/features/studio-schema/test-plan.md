@@ -1,4 +1,4 @@
-Tests written up to: cc89f288847139baf8650dec04bf07557814c72d
+Tests written up to: c875876395bb3109830ad5cb9fbbbe9c5f5fa84e
 
 ## Covered
 - London wall clock to UTC (winter, summer, both 2026 clock-change days and neighbours), London date near midnight, malformed times rejected - `__tests__/unit/lib/dates/london-time.test.ts` (unit)
