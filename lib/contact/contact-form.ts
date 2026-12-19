@@ -28,7 +28,9 @@ export const contactFormSchema = z.object({
 		.string({ error: NAME_REQUIRED })
 		.trim()
 		.min(1, { error: NAME_REQUIRED, abort: true })
-		.max(CONTACT_NAME_MAX, { error: NAME_TOO_LONG }),
+		.max(CONTACT_NAME_MAX, { error: NAME_TOO_LONG })
+		// A line break in the name would break the studio copy's From header, so control characters are refused.
+		.regex(/^[^\p{Cc}]*$/u, { error: NAME_REQUIRED }),
 	email: z
 		.string({ error: EMAIL_INVALID })
 		.trim()

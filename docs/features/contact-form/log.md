@@ -30,3 +30,5 @@
 - 2026-12-19 23:43 build: step 12 done, MobileMenu's local media query renamed to query so it doesn't shadow the wide prop
 - 2026-12-19 23:43 tests needed: the SiteHeader unit tests expecting the bare name ("Olive Owner", "Ada Admin") and the desktop branch of the admin test in __tests__/a11y/signed-in.spec.ts (clicks "Switch to studio admin" without opening the drawer) now fail by design (plan step 12)
 - 2026-12-19 23:43 build: npm run test:silent after step 12: 3 failures, all the planned ones above (two SiteHeader name tests, the ContactForm expired-session href); no code change made
+- 2026-12-19 23:44 build: feedback #1 - name schema refuses control characters with a regex after the length check (lib/contact/contact-form.ts)
+- 2026-12-19 23:44 tests needed: feedback #1 - unit test for the contact form schema: a name with a line break (and a tab) is rejected with "Enter your name.", a name with ordinary spaces is accepted
