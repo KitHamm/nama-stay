@@ -10,3 +10,4 @@
 - 2026-12-19 14:18 build: feedback #4 - seven columns, the two-column layout and the seven-column-only styles (day heading stacking, card padding and title size) moved from lg to xl; the loading skeleton uses the same breakpoints
 - 2026-12-19 14:18 build: feedback #6 - skeleton day heading is two bars (the second, the date, shows from xl) and each day has two session-sized blocks (h-38, xl:h-36), estimated from SessionCard; not measured in a browser
 - 2026-12-19 14:18 build: feedback #7 - page title "Dog yoga timetable" (the canonical path is unchanged)
+- 2026-12-19 14:18 build: feedback #5 - checked, no change: Sign in stays in the header for signed-out visitors (SiteHeader, the desktop row and the drawer footer)
