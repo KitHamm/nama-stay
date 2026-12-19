@@ -3,6 +3,6 @@
 - [x] 3. Contact form schema, copy and email builders
 - [x] 4. The send action
 - [x] 5. Studio details aside
-- [ ] 6. The contact form
+- [x] 6. The contact form
 - [ ] 7. The Contact page
 - [ ] 8. Contact links and the FAQ card
