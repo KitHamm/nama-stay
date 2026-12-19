@@ -12,6 +12,7 @@ import { ErrorSummary } from "@/components/ui/ErrorSummary";
 import { Field } from "@/components/ui/Field";
 import { TextArea } from "@/components/ui/TextArea";
 import type { DogFormResponse } from "@/lib/dogs/dog-form";
+import { useUnsavedChangesGuard } from "@/lib/site/unsaved-changes";
 
 export type DogFormValues = { name: string; breed: string; ageYears: string; notes: string; avatar: number };
 
@@ -26,6 +27,18 @@ type DogFormProps = {
 
 type Intent = { kind: "save"; formData: FormData } | { kind: "remove" };
 
+const UNSAVED_CHANGES_MESSAGE = "Leave this page? Your changes to this dog won't be saved.";
+
+function differs(values: DogFormValues, initial: DogFormValues): boolean {
+	return (
+		values.name !== initial.name ||
+		values.breed !== initial.breed ||
+		values.ageYears !== initial.ageYears ||
+		values.notes !== initial.notes ||
+		values.avatar !== initial.avatar
+	);
+}
+
 export function DogForm({ initial, saveAction, submitLabel, pendingLabel, remove }: DogFormProps) {
 	const [state, dispatch, pending] = useActionState<DogFormResponse | undefined, Intent>(async (previous, intent) => {
 		if (intent.kind === "remove") return remove ? remove.action() : previous;
@@ -35,6 +48,10 @@ export function DogForm({ initial, saveAction, submitLabel, pendingLabel, remove
 	const [lastIntent, setLastIntent] = useState<Intent["kind"]>("save");
 	// Controlled, so typed values survive React resetting the form after the action, whatever the failure.
 	const [values, setValues] = useState(initial);
+	// Typed values (up to 500 characters of notes) are lost on any navigation away, so ask first while they differ
+	// from what the page opened with. A successful save or removal leaves by the action's redirect, which isn't a
+	// link click, so it never asks.
+	useUnsavedChangesGuard(differs(values, initial), UNSAVED_CHANGES_MESSAGE);
 	const alertRef = useRef<HTMLDivElement>(null);
 	const fields = state && !state.ok ? state.fields : undefined;
 	const fieldErrors = [
