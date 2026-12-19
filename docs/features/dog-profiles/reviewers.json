@@ -3,14 +3,14 @@
         "passes": 2,
         "fails": 0,
         "failStreak": 0,
-        "currentlyPassed": true,
+        "currentlyPassed": false,
         "lastReviewedCommit": "e51410cfe33403447395a1d9eea1491df569672c"
     },
     "security": {
         "passes": 2,
         "fails": 0,
         "failStreak": 0,
-        "currentlyPassed": true,
+        "currentlyPassed": false,
         "lastReviewedCommit": "e51410cfe33403447395a1d9eea1491df569672c"
     },
     "ux": {
