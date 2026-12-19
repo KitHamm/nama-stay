@@ -40,7 +40,8 @@ export async function isSwitchThrottled(ipHash: string, emails: string[]): Promi
 	return count >= MAX_ROLE_SWITCHES;
 }
 
-export const recordFailedSignIn = (email: string, ipHash: string, db: Db = prisma) => record("FAILED_SIGN_IN", email, ipHash, db);
+export const recordFailedSignIn = (email: string, ipHash: string, db: Db = prisma) =>
+	record("FAILED_SIGN_IN", email, ipHash, db);
 export const recordSwitch = (email: string, ipHash: string) => record("SWITCH", email, ipHash, prisma);
 
 // Rows older than the window are never read again, so every write prunes them: the table stays small without a job.

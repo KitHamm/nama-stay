@@ -15,3 +15,5 @@
 - 2026-12-19 12:31 tests: tests needed about feedback #4 admin route prefixes getting the compact footer through FooterByPath - done
 - 2026-12-19 12:29 build: feedback #5 - footer email now reads "hello@nama-stay.example (not a real address)", the mailto link kept
 - 2026-12-19T13:00 kit: requested changes, round 3 (6 requests)
+- 2026-12-19 12:39 build: feedback #6 - reverted lib/auth/client-ip.ts and lib/auth/login-throttle.ts to origin/dev (formatting only)
+- 2026-12-19 12:39 tests needed: feedback #6 - __tests__/unit/lib/auth/authorize.test.ts still has formatting-only changes against origin/dev; it should be reverted to its origin/dev state, with no behaviour change
