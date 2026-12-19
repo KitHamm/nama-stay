@@ -47,7 +47,7 @@ Detail in [docs/feature-list.md](docs/feature-list.md).
 | ------------------------- | ----- | ------- | ------------------------------------------------------------ |
 | demo-auth                 | MVP   | merged  | Credentials auth, demo sign-in, roles                        |
 | studio-schema             | MVP   | merged  | Studio data model, template timetable and generated sessions |
-| public-pages              | MVP   | planned | Home, classes, instructors, FAQ, notices                     |
+| public-pages              | MVP   | merged  | Home, classes, instructors, FAQ, notices                     |
 | timetable                 | MVP   | planned | Public weekly timetable                                      |
 | dog-profiles              | MVP   | planned | Owners manage their dogs                                     |
 | class-booking             | MVP   | planned | Booking with capacity and cancel                             |
