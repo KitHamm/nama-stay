@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { type MouseEvent, type ReactNode, useRef } from "react";
+import { type MouseEvent, type ReactNode, useEffect, useRef } from "react";
 import { CloseIcon, MenuIcon } from "@/components/ui/icons";
 import { ICON_BUTTON_CLASSES } from "@/components/ui/button-classes";
 
@@ -15,6 +15,15 @@ type MobileMenuProps = { children: ReactNode };
 export function MobileMenu({ children }: MobileMenuProps) {
 	const dialogRef = useRef<HTMLDialogElement>(null);
 	const buttonRef = useRef<HTMLButtonElement>(null);
+	// Above lg the bar replaces the drawer; an open drawer closes so the page is not left inert behind it.
+	useEffect(() => {
+		const wide = window.matchMedia("(min-width: 64rem)");
+		function closeWhenWide() {
+			if (wide.matches) dialogRef.current?.close();
+		}
+		wide.addEventListener("change", closeWhenWide);
+		return () => wide.removeEventListener("change", closeWhenWide);
+	}, []);
 	// A click on the backdrop lands on the dialog itself; a click on a link inside navigates, and the drawer must not stay
 	// open over the next page (the layout, and this component, persist across navigation).
 	function handleClick(event: MouseEvent<HTMLDialogElement>) {
