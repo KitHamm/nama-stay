@@ -18,4 +18,5 @@
 - 2026-12-19 12:39 build: feedback #6 - reverted lib/auth/client-ip.ts and lib/auth/login-throttle.ts to origin/dev (formatting only)
 - 2026-12-19 12:40 build: feedback #7 - Card takes as="article" and the Classes cards use it; the Classes page drops the duplicate info duration badge (the Duration row stays)
 - 2026-12-19 12:41 build: feedback #8 - sr-only tagline "Sit. Stay. Stretch. Yoga classes for dogs" added inside the Home h1
+- 2026-12-19 12:40 build: feedback #9 - pageMetadata sets openGraph.images to the home hero and twitter card summary_large_image
 - 2026-12-19 12:39 tests needed: feedback #6 - __tests__/unit/lib/auth/authorize.test.ts still has formatting-only changes against origin/dev; it should be reverted to its origin/dev state, with no behaviour change
