@@ -9,4 +9,4 @@
 - [x] 9. Send another message
 - [x] 10. Expired session returns to the contact page
 - [x] 11. LocalBusiness structured data
-- [ ] 12. Signed-in account actions in the drawer
+- [x] 12. Signed-in account actions in the drawer
