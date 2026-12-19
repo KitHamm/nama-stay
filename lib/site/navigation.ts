@@ -11,7 +11,14 @@ const DEMO_NOTICE: NavLink = { label: "Demo notice and privacy", href: "/demo-no
 const ACCESSIBILITY: NavLink = { label: "Accessibility", href: "/accessibility" };
 
 export const GUEST_NAV: readonly NavLink[] = [CLASSES, TIMETABLE, INSTRUCTORS, FAQ];
-export const OWNER_NAV: readonly NavLink[] = [CLASSES, TIMETABLE, INSTRUCTORS, FAQ, { label: "My account", href: "/account" }];
+export const OWNER_NAV: readonly NavLink[] = [
+	CLASSES,
+	TIMETABLE,
+	{ label: "My dogs", href: "/dogs" },
+	INSTRUCTORS,
+	FAQ,
+	{ label: "My account", href: "/account" },
+];
 export const ADMIN_NAV: readonly NavLink[] = [
 	{ label: "Studio admin", href: "/admin" },
 	{ label: "Public site", href: "/" },

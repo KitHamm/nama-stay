@@ -7,4 +7,4 @@
 - [x] 7. Shared live region, confirm dialog and dog avatar
 - [x] 8. My dogs list
 - [x] 9. Add and edit pages with the dog form
-- [ ] 10. "My dogs" in the owner nav
+- [x] 10. "My dogs" in the owner nav
