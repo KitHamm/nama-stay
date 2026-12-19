@@ -36,7 +36,9 @@ export function BookingPanel({ status, classSlug, className, ownerAttends, spots
 	const problem = state && !state.ok && "payload" in state ? state.payload.problem : null;
 	// The action's answer wins when the re-render hasn't caught up with the page's state.
 	const view: BookingStatus = problem?.kind === "started" ? "started" : problem?.kind === "full" && status === "open" ? "full" : status;
-	// The selection survives a refusal, including one with no JavaScript, where the action's response carries it back.
+	// The selection survives a refusal. With JavaScript it is this state, and each box's defaultChecked follows it so the
+		// form reset after the action restores the ticks; without JavaScript the action's response carries it back and the
+		// server render ticks the boxes.
 	const [selected, setSelected] = useState<string[]>(() => (state && !state.ok && "payload" in state ? state.payload.selected : []));
 	// Derived, not stored: a dog booked or removed in another tab drops out of the selection.
 	const bookableIds = new Set(dogs.filter((dog) => !dog.alreadyBooked).map((dog) => dog.id));
@@ -138,7 +140,7 @@ export function BookingPanel({ status, classSlug, className, ownerAttends, spots
 						<DogCheckbox
 							key={dog.id}
 							dog={dog}
-							checked={chosen.includes(dog.id)}
+							defaultChecked={chosen.includes(dog.id)}
 							onChange={(checked) => toggle(dog.id, checked)}
 						/>
 					))}
