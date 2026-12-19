@@ -18,3 +18,4 @@
 - 2026-12-19 21:44 tests needed: __tests__/unit/app/inbox/page.test.tsx fails after feedback #9 because app/inbox/error.tsx now calls usePathname and the next/navigation mock has no usePathname; the error boundary test that expects "Back to inbox" must mock usePathname (returning "/inbox/x" for the message page case, "/inbox" for the inbox case) and expect the link only off /inbox
 - 2026-12-19 21:49 tests: tests needed about __tests__/unit/app/inbox/page.test.tsx (usePathname mock, Back to inbox only off /inbox) - done
 - 2026-12-19 21:44 build: feedback #8 waits for Kit: it changes docs/features/demo-inbox/description.md, which the builder may not edit (gate-protected)
+- 2026-12-19 22:01 gate: accessibility failed (fail streak 1)
