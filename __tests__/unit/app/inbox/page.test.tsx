@@ -2,7 +2,8 @@ import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const { requireUserPage, listInboxEmails, findInboxEmail, notFound, markEmailRead } = vi.hoisted(() => ({
+const { requireUserPage, listInboxEmails, findInboxEmail, notFound, markEmailRead, usePathname } = vi.hoisted(() => ({
+	usePathname: vi.fn(() => "/inbox/x"),
 	requireUserPage: vi.fn(),
 	listInboxEmails: vi.fn(),
 	findInboxEmail: vi.fn(),
@@ -15,7 +16,7 @@ vi.mock("server-only", () => ({}));
 vi.mock("@/lib/dal", () => ({ requireUserPage }));
 vi.mock("@/lib/dal/inbox", () => ({ listInboxEmails, findInboxEmail }));
 vi.mock("@/app/actions/inbox", () => ({ markEmailRead }));
-vi.mock("next/navigation", () => ({ notFound }));
+vi.mock("next/navigation", () => ({ notFound, usePathname }));
 
 const { default: InboxPage } = await import("@/app/inbox/page");
 const { default: InboxMessagePage, generateMetadata } = await import("@/app/inbox/[id]/page");
@@ -121,9 +122,17 @@ describe("inbox error boundary", () => {
 		expect(retry).toHaveBeenCalledTimes(1);
 	});
 
-	it("offers a Back to inbox link", () => {
+	it("offers a Back to inbox link on a message page", () => {
+		usePathname.mockReturnValue("/inbox/x");
 		render(<InboxError error={new Error("x")} retry={vi.fn()} />);
 		expect(screen.getByRole("link", { name: "Back to inbox" })).toHaveAttribute("href", "/inbox");
+	});
+
+	it("offers only Try again on the inbox list itself", () => {
+		usePathname.mockReturnValue("/inbox");
+		render(<InboxError error={new Error("x")} retry={vi.fn()} />);
+		expect(screen.getByRole("button", { name: "Try again" })).toBeInTheDocument();
+		expect(screen.queryByRole("link", { name: "Back to inbox" })).not.toBeInTheDocument();
 	});
 });
 

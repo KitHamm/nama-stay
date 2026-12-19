@@ -11,6 +11,7 @@ Tests written up to: 8e5f081a5169b748e4c57e5933ea2f73515dc125
 - `/inbox`, `/inbox/[id]`, error boundary, MarkRead, escaped markup - `__tests__/unit/app/inbox/page.test.tsx` (unit)
 - `requireUserPage` with a path, `needsAnySignIn`, `signInReturnPath`, proxy `authorized` for /inbox - `__tests__/unit/lib/dal/index.test.ts`, `__tests__/unit/lib/auth/landing.test.ts`, `__tests__/unit/auth.config.test.ts` (unit)
 - Round 1 feedback: admin does not see the owner banner or empty-state explanation (#7), error boundary title "We could not load this page." with Back to inbox link (#2; existing boundary test updated for the new copy), 5 second send timeout without a throw (#1) - `__tests__/unit/app/inbox/page.test.tsx`, `__tests__/unit/lib/email/send-owner-email.test.ts` (unit)
+- Round 2 feedback #9: "Back to inbox" shows on a message page but not on /inbox (usePathname mocked; the old always-link boundary test was updated as the feedback deliberately changes it) - `__tests__/unit/app/inbox/page.test.tsx` (unit)
 
 ## Not covered
 - Feedback #3, #5, #6 (CSS clamp and layout widths) and #4 (Router Cache, informational) - visual, left to the axe/browser check
