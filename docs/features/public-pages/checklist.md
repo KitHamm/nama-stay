@@ -5,7 +5,7 @@
 - [x] 5. Site header, drawer and layout
 - [x] 6. Footer
 - [x] 7. Metadata, robots and noindex
-- [ ] 8. Home
+- [x] 8. Home
 - [ ] 9. Classes and Instructors
 - [ ] 10. FAQ
 - [ ] 11. Demo notice and Accessibility statement
