@@ -10,14 +10,14 @@ one-click demo sign-in, and a studio admin manages the timetable. No real data, 
 
 ## Stack
 
-| Part | Choice |
-| --- | --- |
-| Framework | Next.js 16 (App Router), React 19 |
-| Language | TypeScript |
-| Styling | Tailwind CSS v4 |
-| Database | PostgreSQL with Prisma 7 |
-| Auth | Auth.js (next-auth v5) credentials |
-| Tests | Vitest (unit and integration) |
+| Part      | Choice                             |
+| --------- | ---------------------------------- |
+| Framework | Next.js 16 (App Router), React 19  |
+| Language  | TypeScript                         |
+| Styling   | Tailwind CSS v4                    |
+| Database  | PostgreSQL with Prisma 7           |
+| Auth      | Auth.js (next-auth v5) credentials |
+| Tests     | Vitest (unit and integration)      |
 
 ## Running it locally
 
@@ -31,6 +31,7 @@ Other commands: `npm run checks` (types and lint), `npm test`, `npm run test:int
 ## Plan
 
 <!-- kit:plan -->
+
 - **MVP** (about two weeks from the first ship): demo-auth, studio-schema, public-pages, timetable, dog-profiles, class-booking, demo-inbox, contact-form, admin-timetable, demo-maintenance
 - **v1** (a week after MVP): waitlist, admin-cancel-session, special-sessions, gallery-page, pose-quiz
 - **v2** (not scheduled): stripe-test-mode, real-email-provider, owner-attendance
@@ -41,29 +42,31 @@ Detail in [docs/feature-list.md](docs/feature-list.md).
 ## Project tracker
 
 <!-- kit:tracker -->
-| Item | Phase | Status | Detail |
-| --- | --- | --- | --- |
-| demo-auth | MVP | merged | Credentials auth, demo sign-in, roles |
-| studio-schema | MVP | merged | Studio data model, template timetable and generated sessions |
-| public-pages | MVP | planned | Home, classes, instructors, FAQ, notices |
-| timetable | MVP | planned | Public weekly timetable |
-| dog-profiles | MVP | planned | Owners manage their dogs |
-| class-booking | MVP | planned | Booking with capacity and cancel |
-| demo-inbox | MVP | planned | In-app inbox for emails |
-| contact-form | MVP | planned | Rate-limited form to the inbox |
-| admin-timetable | MVP | planned | Admin schedule and attendance |
-| demo-maintenance | MVP | planned | Scheduled purge and reseed |
-| waitlist | v1 | planned | Waitlist for full sessions |
-| admin-cancel-session | v1 | planned | Admin cancels a session |
-| special-sessions | v1 | planned | One-off dated sessions |
-| gallery-page | v1 | planned | Gallery with lightbox |
-| pose-quiz | v1 | planned | Shareable dog pose quiz |
-| stripe-test-mode | v2 | planned | Stripe test-mode payments |
-| real-email-provider | v2 | planned | Real email behind a flag |
-| owner-attendance | v2 | planned | Owner counts as a spot |
-| project-scaffold | - | merged | Lands the app scaffold on dev |
-| readme-no-usage | - | merged | Keep token usage and cost out of the README |
-| update-project-kit-0-47-2 | - | merged | Update project-kit to 0.47.2 and apply its changelog |
+
+| Item                      | Phase | Status  | Detail                                                       |
+| ------------------------- | ----- | ------- | ------------------------------------------------------------ |
+| demo-auth                 | MVP   | merged  | Credentials auth, demo sign-in, roles                        |
+| studio-schema             | MVP   | merged  | Studio data model, template timetable and generated sessions |
+| public-pages              | MVP   | planned | Home, classes, instructors, FAQ, notices                     |
+| timetable                 | MVP   | planned | Public weekly timetable                                      |
+| dog-profiles              | MVP   | planned | Owners manage their dogs                                     |
+| class-booking             | MVP   | planned | Booking with capacity and cancel                             |
+| demo-inbox                | MVP   | planned | In-app inbox for emails                                      |
+| contact-form              | MVP   | planned | Rate-limited form to the inbox                               |
+| admin-timetable           | MVP   | planned | Admin schedule and attendance                                |
+| demo-maintenance          | MVP   | planned | Scheduled purge and reseed                                   |
+| waitlist                  | v1    | planned | Waitlist for full sessions                                   |
+| admin-cancel-session      | v1    | planned | Admin cancels a session                                      |
+| special-sessions          | v1    | planned | One-off dated sessions                                       |
+| gallery-page              | v1    | planned | Gallery with lightbox                                        |
+| pose-quiz                 | v1    | planned | Shareable dog pose quiz                                      |
+| stripe-test-mode          | v2    | planned | Stripe test-mode payments                                    |
+| real-email-provider       | v2    | planned | Real email behind a flag                                     |
+| owner-attendance          | v2    | planned | Owner counts as a spot                                       |
+| project-scaffold          | -     | merged  | Lands the app scaffold on dev                                |
+| readme-no-usage           | -     | merged  | Keep token usage and cost out of the README                  |
+| update-project-kit-0-47-2 | -     | merged  | Update project-kit to 0.47.2 and apply its changelog         |
+
 <!-- /kit:tracker -->
 
 <!-- kit:usage off -->
