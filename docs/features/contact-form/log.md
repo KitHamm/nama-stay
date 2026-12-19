@@ -19,3 +19,4 @@
 - 2026-12-19 23:45 plan problem: Kit asked in review for expired-session link returning to the contact page (feedback.md #4)
 - 2026-12-19 23:45 plan problem: Kit asked in review for owner nav fit at the lg breakpoint, possibly a SiteHeader change (feedback.md #8)
 - 2026-12-19 23:45 plan problem: Kit asked in review for LocalBusiness JSON-LD on /contact (feedback.md #9)
+- 2026-12-19 23:38 spec: plan updated for the plan problems about "Send another message" (#3), the expired-session link (#4), owner nav fit (#8) and LocalBusiness JSON-LD (#9): steps 9 to 12

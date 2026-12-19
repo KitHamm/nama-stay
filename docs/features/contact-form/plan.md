@@ -28,6 +28,16 @@ Links follow the existing pattern: `CONTACT` joins `GUEST_NAV`, `OWNER_NAV` and 
 `lib/site/navigation.ts` (not `ADMIN_NAV`), and the FAQ page gains the "Another question?" card, with its copy in
 `lib/content/faq.tsx`.
 
+Round 1 of Kit's review (`feedback.md` #3, #4, #8, #9) adds steps 9 to 12. "Send another message" remounts the form
+with a new `key`, the only way to reset a `useActionState`, keeping the name and address just used. The expired-session
+link returns to `/contact` through `signInReturnPath`, because `/sign-in` with no `next` lands on the role's home page.
+The studio details become a schema.org `LocalBusiness` script on `/contact`, built from `STUDIO_DETAILS` so the two
+always match. For the header: the owner's eight links plus the name, role switch and Sign out need about 1,270px. The
+header row is capped at 1,112px (`max-w-6xl` less its padding), so they never fit on one line at any width, and moving the
+actions only below `xl` wouldn't help. So a signed-in visitor's account actions move into the drawer at every width,
+and the menu button stays visible for them. The links alone need about 900px, which fits the 984px row at 1024px. A
+guest's header is unchanged.
+
 ## Changes at a glance
 
 - Data model: `LoginAttemptKind` gains `CONTACT_SEND`; `LoginAttempt.email` becomes optional; `LoginAttempt` gains an
@@ -43,6 +53,9 @@ Links follow the existing pattern: `CONTACT` joins `GUEST_NAV`, `OWNER_NAV` and 
     - changed: `prisma/schema.prisma`, `lib/auth/login-throttle.ts` (`claimContactSend`, `record` generalised),
       `components/ui/Card.tsx` (`as="aside"`), `lib/site/navigation.ts`, `lib/content/faq.tsx`, `app/faq/page.tsx`,
       `docs/data-model.md`
+    - changed in round 1: `app/contact/_components/ContactForm.tsx` (send another, expired link), `app/contact/page.tsx`
+      and `lib/content/contact.ts` (JSON-LD), `components/SiteHeader.tsx` and `components/MobileMenu.tsx` (account
+      actions in the drawer for a signed-in visitor)
 - Exceptions to the gate: none. No code is removed, so no test file is deleted. Existing tests that assert the old nav,
   footer and FAQ (no Contact link, no contact card) are updated by the test writer, not deleted: see "Behaviour the
   tests must cover".
@@ -565,6 +578,222 @@ footer Studio column, and not in the admin nav; the FAQ page ends with the card.
 old lists (navigation, SiteHeader, SiteFooter, pages FAQ) now fail by design: leave them for the test writer and note it
 in `log.md` as `tests needed`.
 
+### 9. Send another message
+
+Files: `app/contact/_components/ContactForm.tsx` (change)
+
+Kit's request `feedback.md` #3. A `useActionState` can't be reset, so the form remounts with a new `key`.
+
+1. Rename the current `ContactForm` function to `ContactFormRound` (not exported) and change its props to:
+
+```ts
+type ContactFormRoundProps = {
+	initial: ContactFormValues;
+	/** True after "Send another message": the message field takes focus, since the name and address are kept. */
+	focusMessage: boolean;
+	onSendAnother: (sent: ContactSentPayload) => void;
+};
+```
+
+   Inside it:
+    - `useState<ContactFormValues>(initial)` in place of `useState<ContactFormValues>({ name: "", email: initialEmail, message: "" })`.
+    - Add `const messageRef = useRef<HTMLTextAreaElement>(null);` and, after the existing focus effect,
+      `useEffect(() => { if (focusMessage) messageRef.current?.focus(); }, [focusMessage]);`
+    - Pass `ref={messageRef}` to the `TextArea` (React 19 passes `ref` as a prop; `TextArea` spreads it onto the
+      `<textarea>`).
+    - In the success branch, add as the last child of the `mt-8 flex flex-wrap gap-3` div, after "Open demo inbox":
+
+```tsx
+<Button type="button" variant="quiet" onClick={() => onSendAnother(state.payload)}>
+	Send another message
+</Button>
+```
+
+2. Add the exported wrapper above it, keeping the existing `ContactFormProps` and doc comment:
+
+```tsx
+export function ContactForm({ initialEmail }: ContactFormProps) {
+	// "Send another message" remounts the round with a new key: a fresh action state, the name and address just sent,
+	// and an empty message.
+	const [round, setRound] = useState({
+		key: 0,
+		initial: { name: "", email: initialEmail, message: "" } satisfies ContactFormValues,
+		focusMessage: false,
+	});
+	return (
+		<ContactFormRound
+			key={round.key}
+			initial={round.initial}
+			focusMessage={round.focusMessage}
+			onSendAnother={(sent) =>
+				setRound((current) => ({
+					key: current.key + 1,
+					initial: { name: sent.name, email: sent.email, message: "" },
+					focusMessage: true,
+				}))
+			}
+		/>
+	);
+}
+```
+
+3. Add `type ContactSentPayload` to the import from `@/lib/contact/contact-form`.
+
+Done when: `npm run checks` passes; in `npm run dev`, after a successful send, "Send another message" brings the form
+back with the name and email kept, the message empty and focused, and no alert; a second send succeeds.
+
+### 10. Expired session returns to the contact page
+
+Files: `app/contact/_components/ContactForm.tsx` (change)
+
+Kit's request `feedback.md` #4. `/sign-in` without `next` lands on the role's home page (`SignInPanel` passes
+`safeNextPath(next, "OWNER")` to the credentials screen's continue link, and `SignInForm` uses the same `next`), so the
+link must carry it. In the `failure.code === "EXPIRED"` branch, change `<Link href="/sign-in">` to
+`<Link href={signInReturnPath(CONTACT_PATH)}>`. The text stays "Create a new demo account". Leave the same link in
+`DogForm`, `BookingPanel` and `UpcomingBookings` alone.
+
+Done when: `npm run checks` passes. The ContactForm unit test that expects `href="/sign-in"` on this link now fails by
+design: note it in `log.md` as `tests needed`.
+
+### 11. LocalBusiness structured data
+
+Files: `lib/content/contact.ts` (change), `app/contact/page.tsx` (change)
+
+Kit's request `feedback.md` #9 (standards §3: JSON-LD where it applies; Next.js guide `app/guides/json-ld.md`).
+
+`lib/content/contact.ts`:
+
+1. Add `import { SITE_NAME } from "@/lib/site/metadata";`.
+2. In `STUDIO_DETAILS`, after `hoursLines`, add:
+
+```ts
+	// hoursLines in schema.org's openingHours form, for the structured data.
+	openingHours: "Tu-Su 09:00-19:00",
+```
+
+3. Add at the end:
+
+```ts
+/**
+ * schema.org LocalBusiness for /contact, built from the details the aside shows so the two never disagree. The address
+ * and phone keep their "(fictional)" and "(not in use)" markings.
+ */
+export function studioStructuredData() {
+	return {
+		"@context": "https://schema.org",
+		"@type": "LocalBusiness",
+		name: SITE_NAME,
+		email: STUDIO_DETAILS.email,
+		telephone: STUDIO_DETAILS.phone,
+		openingHours: STUDIO_DETAILS.openingHours,
+		address: { "@type": "PostalAddress", streetAddress: STUDIO_DETAILS.addressLines.join(" ") },
+	};
+}
+```
+
+(`addressLines.join(" ")` is "The Old Maltings, Harbour Lane (fictional)", the description's text.)
+
+`app/contact/page.tsx`: import `studioStructuredData` from `@/lib/content/contact` and render, as the first child of the
+fragment (before `PageHeader`):
+
+```tsx
+{/* JSON.stringify doesn't escape "<", so a "</script>" in a value could end the tag early (Next.js JSON-LD guide). */}
+<script
+	type="application/ld+json"
+	dangerouslySetInnerHTML={{ __html: JSON.stringify(studioStructuredData()).replace(/</g, "\\u003c") }}
+/>
+```
+
+Done when: `npm run checks` passes and `/contact` (signed in or out) has exactly one `script[type="application/ld+json"]`
+whose JSON equals `studioStructuredData()`.
+
+### 12. Signed-in account actions in the drawer
+
+Files: `components/MobileMenu.tsx` (change), `components/SiteHeader.tsx` (change)
+
+Kit's request `feedback.md` #8 (see Approach for the widths).
+
+`components/MobileMenu.tsx`:
+
+- Props: `type MobileMenuProps = { children: ReactNode; wide?: boolean };` and `export function MobileMenu({ children, wide = false }: MobileMenuProps)`.
+- Add to the doc comment: `` With `wide`, the button and drawer stay available above lg too: a signed-in visitor's account actions live only here. ``
+- In the matchMedia effect, start with `if (wide) return;` and make the dependency list `[wide]`.
+- The menu button's class: `` className={`${ICON_BUTTON_CLASSES} ${wide ? "" : "lg:hidden"}`} ``.
+
+`components/SiteHeader.tsx`: `AccountActions` now renders only in the drawer, so it loses `block`. Replace
+`AccountActionsProps`, `AccountActions` and the `SiteHeader` doc comment and return with:
+
+```tsx
+type AccountActionsProps = { user: Awaited<ReturnType<typeof getSignedInUser>>; name: string | null };
+
+/** The drawer footer: Sign in, or the name, role switch and Sign out. */
+function AccountActions({ user, name }: AccountActionsProps) {
+	if (!user) {
+		return (
+			<ButtonLink href="/sign-in" block>
+				Sign in
+			</ButtonLink>
+		);
+	}
+	return (
+		<>
+			<p className="text-sm text-ink-muted">Signed in as {name}</p>
+			<SwitchRoleButton currentRole={user.role} block />
+			<form action={signOutAction}>
+				<Button type="submit" variant="secondary" block>
+					Sign out
+				</Button>
+			</form>
+		</>
+	);
+}
+
+/**
+ * The designed topbar: the logo, the role's links from lg, and the drawer. A guest's Sign in sits in the bar from lg. A
+ * signed-in visitor's name, role switch and Sign out live in the drawer at every width: the owner's links leave no
+ * room for them in the bar.
+ */
+export async function SiteHeader() {
+	// (the four existing const lines, unchanged)
+	return (
+		<header className={`border-b border-border ${role === "ADMIN" ? "bg-surface-raised" : "bg-surface"}`}>
+			<div className="mx-auto flex min-h-18 w-full max-w-6xl items-center gap-6 px-5">
+				<Link href="/" className="mr-auto">
+					<Image src="/brand/nama-stay-lockup.svg" alt="Nama-Stay, home" width={151} height={32} />
+				</Link>
+				<NavLinks links={links} label="Main" variant="bar" />
+				{user ? null : (
+					<div className="hidden items-center gap-2 lg:flex">
+						<ButtonLink href="/sign-in" size="sm">
+							Sign in
+						</ButtonLink>
+					</div>
+				)}
+				{/* Remounts when the visitor changes (sign out, role switch), so an open drawer never shows the old login. */}
+				<MobileMenu key={user?.id ?? "signed-out"} wide={user !== null}>
+					{/* From lg the bar holds the links, so an open drawer there shows only the account actions. */}
+					<div className="lg:hidden">
+						<NavLinks links={links} label="Menu" variant="drawer" />
+					</div>
+					<div className="mt-auto grid gap-3 border-t border-border px-5 py-4 lg:mt-0">
+						<AccountActions user={user} name={name} />
+					</div>
+				</MobileMenu>
+			</div>
+		</header>
+	);
+}
+```
+
+Nothing else in the header changes: the guest header looks the same at every width.
+
+Done when: `npm run checks` passes. In `npm run dev` as the owner at 1024px and 1280px wide, the bar shows the eight
+links on one line with the menu button after them, and the drawer opened there holds "Signed in as …", the role switch
+and Sign out. As a guest at 1024px, the bar still shows Sign in and no menu button. These tests now fail by design: the
+SiteHeader unit tests that expect the bare name ("Olive Owner", "Ada Admin"), and the desktop branch of the admin test
+in `__tests__/a11y/signed-in.spec.ts`, which clicks "Switch to studio admin" without opening the drawer. Note them in
+`log.md` as `tests needed`.
+
 ## Behaviour the tests must cover
 
 Existing tests to update (not delete), because the description changes what they pin:
@@ -613,6 +842,24 @@ New behaviour:
 - **Page (unit):** signed out shows the sign-in prompt (its button to `/sign-in?next=%2Fcontact`) and no form; signed in
   shows the form; both show the header copy and the studio details (address, hours, mailto link, phone, placeholder).
 
+Round 1 (steps 9 to 12):
+
+- **Send another message (unit):** the success screen has a "Send another message" button; pressing it brings back the
+  form with no alert, the name and email as sent (trimmed), the message empty and focused; a second submit calls the
+  action again and can succeed or fail on its own.
+- **Expired session (unit):** the EXPIRED alert's "Create a new demo account" link goes to `/sign-in?next=%2Fcontact`
+  (update the existing ContactForm test that expects `/sign-in`).
+- **Structured data (unit):** `/contact` renders exactly one `application/ld+json` script, signed in and signed out. Its
+  parsed JSON is a `LocalBusiness` with the name "Nama-Stay", email `hello@nama-stay.example`, telephone "01234 567 890
+  (not in use)", openingHours "Tu-Su 09:00-19:00" and a `PostalAddress` whose streetAddress is "The Old Maltings, Harbour
+  Lane (fictional)". The serialised text contains no raw `<`.
+- **Header (unit and a11y):** signed in (owner and admin), the bar has no name, role switch or Sign out. The menu button
+  has no `lg:hidden`, and the drawer holds "Signed in as <name>", the switch and Sign out. Signed out, the bar still has
+  Sign in and the menu button is `lg:hidden`. `MobileMenu` with `wide` doesn't close an open drawer when the window
+  grows past lg; without it, the existing behaviour holds. Update the SiteHeader tests that expect the bare name. In
+  `__tests__/a11y/signed-in.spec.ts`, the desktop branch of the role switch opens the drawer first, as the phone
+  branch does. Desktop axe runs with the drawer open as a signed-in visitor have no violations.
+
 ## Out of scope
 
 - Real email, replies from a person or the admin, attachments (description, Out).
@@ -634,3 +881,14 @@ New behaviour:
   for the existing throttle table with a new kind, and the table had no way to count per demo session.
 - Neither send has a timeout (unlike `sendOwnerEmail`), because a timed-out studio copy could still commit and the
   failure text would then be untrue.
+- "Send another message" keeps the name and email just sent and empties only the message (Kit asked to "reset the
+  state"; a visitor writing again is usually the same person). It is a `quiet` button after the two links.
+- The expired-session link keeps its text and place in the alert. Only its target changes. The typed message is still
+  lost, because a new demo account starts a new session (keeping it would need client storage, which nothing asked for).
+- The header widths are estimated from the classes (15px Figtree, `px-3` pills, `sm` buttons), not measured: the spec
+  writer can't run the app. If the owner's links still don't fit on one line at 1024px, the next step is a smaller
+  bar padding or a shorter label, which would be a plan change.
+- The header change applies to every signed-in visitor, admin included, so the header follows one rule. The admin's
+  three links would fit with the actions, but sharing the drawer keeps one layout to test.
+- The JSON-LD uses the visible strings as they are, markings included (telephone "01234 567 890 (not in use)"), and
+  only the fields Kit listed: no `url`, `geo` or locality.
