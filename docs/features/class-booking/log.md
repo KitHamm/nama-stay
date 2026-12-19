@@ -12,3 +12,7 @@
 - 2026-12-19 20:19 build: feedback #1 - removeDog and flashAndRedirect revalidate BOOKING_FLASH_PATH and TIMETABLE_PATH instead of literal paths
 - 2026-12-19 20:19 build: feedback #2 - removeDog skips the two upcoming-row deletes when the dog has no upcoming rows
 - 2026-12-19 20:19 build: feedback #4 - the ClassSession lock in bookSession and the Dog locks in bookSession and removeDog now filter by demo session (and owner for Dog)
+- 2026-12-19 20:19 build: feedback #3 - aligned the two misindented comment lines in BookingPanel
+- 2026-12-19 20:19 build: feedback #5 - the booking fieldset is described by the hint and the error alert when one is shown
+- 2026-12-19 20:19 build: feedback #8 - the dog checklist legend uses the text-sm, font-semibold, text-ink classes of the other form legends
+- 2026-12-19 20:19 build: feedback #9 - Card accepts as="section"; BookingSummary renders Card as a section; the alternatives panel is Card as="div" with mt-5 and no sunken background

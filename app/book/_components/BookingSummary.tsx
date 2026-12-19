@@ -1,4 +1,5 @@
 import { Badge } from "@/components/ui/Badge";
+import { Card } from "@/components/ui/Card";
 import { Eyebrow } from "@/components/ui/Eyebrow";
 import { capacitySummary, longWhenLabel } from "@/lib/bookings/booking-copy";
 import type { BookingSession } from "@/lib/dal/bookings";
@@ -8,8 +9,7 @@ import { SPOTS_TONE, spotsStatus } from "@/lib/studio/timetable";
 export function BookingSummary({ session }: { session: BookingSession }) {
 	const spots = spotsStatus(session.spotsLeft);
 	return (
-		// Card's surface classes: Card renders a div, and this must be a section.
-		<section aria-labelledby="booking-summary" className="rounded-lg border border-border bg-surface-raised p-6 shadow-soft">
+		<Card as="section" aria-labelledby="booking-summary">
 			<div className="flex flex-wrap items-start justify-between gap-3">
 				<div>
 					<Eyebrow>Class</Eyebrow>
@@ -36,6 +36,6 @@ export function BookingSummary({ session }: { session: BookingSession }) {
 					<dd className="font-medium">{capacitySummary(session.capacity, session.spotsLeft, session.classType.ownerAttends)}</dd>
 				</div>
 			</dl>
-		</section>
+		</Card>
 	);
 }
