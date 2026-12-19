@@ -22,3 +22,7 @@ const SIZES: Record<ButtonSize, string> = {
 export function buttonClasses({ variant = "primary", size = "md", block = false, className }: ButtonStyle = {}): string {
 	return [BASE, VARIANTS[variant], SIZES[size], block ? "flex w-full" : "", className ?? ""].filter(Boolean).join(" ");
 }
+
+/** The round icon-only button (menu, close). Its accessible name comes from aria-label. */
+export const ICON_BUTTON_CLASSES =
+	"inline-grid size-11 shrink-0 cursor-pointer place-items-center rounded-full border-2 border-border-strong bg-surface-raised text-ink transition-colors duration-360 ease-calm hover:bg-brand-soft";

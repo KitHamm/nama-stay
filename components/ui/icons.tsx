@@ -1,3 +1,5 @@
+import type { ReactNode } from "react";
+
 // 24px line icons for the alert tones. Stroke-based so they take the tone colour through currentColor.
 
 export function InfoIcon({ className }: { className?: string }) {
@@ -73,5 +75,56 @@ export function ErrorIcon({ className }: { className?: string }) {
 			<circle cx="12" cy="12" r="9" />
 			<path d="M12 7v6M12 16h.01" />
 		</svg>
+	);
+}
+
+// The site's navigation and footer icons, from the design's icon set. Same stroke settings as the alert icons above.
+function LineIcon({ className, children }: { className?: string; children: ReactNode }) {
+	return (
+		<svg
+			className={className}
+			viewBox="0 0 24 24"
+			fill="none"
+			stroke="currentColor"
+			strokeWidth={1.8}
+			strokeLinecap="round"
+			strokeLinejoin="round"
+			aria-hidden="true"
+			focusable="false"
+		>
+			{children}
+		</svg>
+	);
+}
+
+export function MenuIcon({ className }: { className?: string }) {
+	return (
+		<LineIcon className={className}>
+			<path d="M4 7h16M4 12h16M4 17h16" />
+		</LineIcon>
+	);
+}
+
+export function CloseIcon({ className }: { className?: string }) {
+	return (
+		<LineIcon className={className}>
+			<path d="M6 6l12 12M18 6L6 18" />
+		</LineIcon>
+	);
+}
+
+export function ArrowIcon({ className }: { className?: string }) {
+	return (
+		<LineIcon className={className}>
+			<path d="M5 12h14M13 6l6 6-6 6" />
+		</LineIcon>
+	);
+}
+
+export function PlusIcon({ className }: { className?: string }) {
+	return (
+		<LineIcon className={className}>
+			<path d="M12 5v14M5 12h14" />
+		</LineIcon>
 	);
 }
