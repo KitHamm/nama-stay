@@ -48,7 +48,7 @@ Detail in [docs/feature-list.md](docs/feature-list.md).
 | demo-auth                 | MVP   | merged    | Credentials auth, demo sign-in, roles                        |
 | studio-schema             | MVP   | merged    | Studio data model, template timetable and generated sessions |
 | public-pages              | MVP   | merged    | Home, classes, instructors, FAQ, notices                     |
-| timetable                 | MVP   | in review | Public weekly timetable (class-timetable)                    |
+| timetable                 | MVP   | merged    | Public weekly timetable (class-timetable)                    |
 | dog-profiles              | MVP   | planned   | Owners manage their dogs                                     |
 | class-booking             | MVP   | planned   | Booking with capacity and cancel                             |
 | demo-inbox                | MVP   | planned   | In-app inbox for emails                                      |
