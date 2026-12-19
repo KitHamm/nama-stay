@@ -16,3 +16,4 @@
 - 2026-12-19 16:36 build: feedback #8 - DogCapNote's banner is capped at max-w-2xl (the lead's width); the 375px check is for the browser pass
 - 2026-12-19 16:36 build: feedback #9 - avatar options get hover:border-border-strong only while unchecked (not-has-checked), so the checked border stays
 - 2026-12-19 16:50 kit: requested changes, round 2 (1 requests)
+- 2026-12-19 16:52 build: tests needed: feedback #10 - revert the formatting-only hunks in __tests__/unit/lib/auth/authorize.test.ts (the hoisted block) and __tests__/unit/components/SiteFooter.test.tsx (one assertion) to match origin/dev; no behaviour or assertion change
