@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -17,6 +17,24 @@ beforeEach(() => {
 	});
 });
 afterEach(() => vi.restoreAllMocks());
+
+// A controllable (min-width: 64rem) media query: `widen` flips it and notifies listeners.
+function stubWideQuery() {
+	const listeners = new Set<() => void>();
+	const query = {
+		matches: false,
+		addEventListener: vi.fn((_: string, fn: () => void) => listeners.add(fn)),
+		removeEventListener: vi.fn((_: string, fn: () => void) => listeners.delete(fn)),
+	};
+	window.matchMedia = vi.fn(() => query) as unknown as typeof window.matchMedia;
+	return {
+		query,
+		widen(matches: boolean) {
+			query.matches = matches;
+			listeners.forEach((fn) => fn());
+		},
+	};
+}
 
 function setup() {
 	render(
@@ -65,5 +83,34 @@ describe("MobileMenu", () => {
 		await userEvent.click(button);
 		fireEvent.click(screen.getByRole("button", { name: "Close menu", hidden: true }).parentElement as HTMLElement);
 		expect(dialog).toHaveAttribute("open");
+	});
+
+	it("closes an open drawer when the window grows past lg", async () => {
+		const media = stubWideQuery();
+		const { dialog, button } = setup();
+		await userEvent.click(button);
+		act(() => media.widen(true));
+		expect(dialog).not.toHaveAttribute("open");
+	});
+
+	it("stays open when the query changes but is not wide", async () => {
+		const media = stubWideQuery();
+		const { dialog, button } = setup();
+		await userEvent.click(button);
+		act(() => media.widen(false));
+		expect(dialog).toHaveAttribute("open");
+	});
+
+	it("does not throw when widening with the drawer already closed", () => {
+		const media = stubWideQuery();
+		setup();
+		expect(() => act(() => media.widen(true))).not.toThrow();
+	});
+
+	it("stops listening on unmount", () => {
+		const media = stubWideQuery();
+		const view = render(<MobileMenu>x</MobileMenu>);
+		view.unmount();
+		expect(media.query.removeEventListener).toHaveBeenCalledWith("change", expect.any(Function));
 	});
 });

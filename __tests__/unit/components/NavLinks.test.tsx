@@ -39,4 +39,11 @@ describe("NavLinks", () => {
 		render(<NavLinks links={LINKS} label="Menu" variant="drawer" />);
 		expect(screen.getByRole("navigation", { name: "Menu" })).toBeInTheDocument();
 	});
+
+	it("gives current and other bar links the same rounding", () => {
+		usePathname.mockReturnValue("/faq");
+		render(<NavLinks links={LINKS} label="Main" variant="bar" />);
+		expect(screen.getByRole("link", { name: "FAQ" })).toHaveClass("rounded-full");
+		expect(screen.getByRole("link", { name: "Classes" })).toHaveClass("rounded-full");
+	});
 });
