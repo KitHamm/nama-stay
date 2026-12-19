@@ -13,3 +13,4 @@
 - 2026-12-19 21:33 build: feedback #7 - the inbox page reads the role from requireUserPage's session; the info banner and the empty-state explanation show to owners only, admins see the empty state's title and View timetable link
 - 2026-12-19 21:33 tests needed: __tests__/unit/app/inbox/page.test.tsx fails because requireUserPage is mocked without a session (the page now reads session.user.role for feedback #7), and its error boundary test expects "We could not load the inbox." where feedback #2 now says "We could not load this page." and adds a "Back to inbox" link. Update the mock to return an owner and an admin session, and the boundary's copy and link expectations
 - 2026-12-19 21:34 tests: tests needed about __tests__/unit/app/inbox/page.test.tsx (session mock for requireUserPage, boundary copy and Back to inbox link) - done
+- 2026-12-19 21:40 kit: requested changes, round 2 (2 requests)
