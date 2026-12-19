@@ -40,11 +40,11 @@ export default async function HomePage() {
 							Downward Dog, but for actual dogs. Small classes, soft mats and a very low bar for success.
 						</p>
 						<div className="mt-8 flex flex-wrap gap-3">
-							<ButtonLink href="/classes" size="lg">
-								See the classes <ArrowIcon className="size-4.5" />
+							<ButtonLink href="/timetable" size="lg">
+								View timetable <ArrowIcon className="size-4.5" />
 							</ButtonLink>
-							<ButtonLink href="/sign-in" variant="secondary" size="lg">
-								Try the demo
+							<ButtonLink href="/classes" variant="secondary" size="lg">
+								See the classes
 							</ButtonLink>
 						</div>
 					</div>
@@ -145,8 +145,8 @@ export default async function HomePage() {
 						<p className="max-w-lg">
 							Look at the week, pick a session, and bring a calm dog. Or bring a dog that is not calm. We have mats for both.
 						</p>
-						<ButtonLink href="/sign-in" size="lg">
-							Try the demo
+						<ButtonLink href="/timetable" size="lg">
+							View timetable
 						</ButtonLink>
 					</div>
 				</div>

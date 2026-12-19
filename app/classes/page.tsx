@@ -1,11 +1,13 @@
 import Image from "next/image";
 import { Badge } from "@/components/ui/Badge";
+import { ButtonLink } from "@/components/ui/ButtonLink";
 import { Card } from "@/components/ui/Card";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { CLASS_IMAGE_SIZE } from "@/lib/content/image-sizes";
 import { listClassTypes } from "@/lib/dal/studio";
 import { pageMetadata } from "@/lib/site/metadata";
 import { capacityLabel, ownerLabel } from "@/lib/studio/class-facts";
+import { timetableHref } from "@/lib/studio/timetable";
 
 export const metadata = pageMetadata({
 	title: "Classes",
@@ -56,6 +58,9 @@ export default async function ClassesPage() {
 								</div>
 							</dl>
 							<div className="flex flex-wrap gap-1.5">{c.ownerAttends ? <Badge tone="accent">Owner joins</Badge> : null}</div>
+							<ButtonLink href={timetableHref(c.slug)} variant="secondary" className="justify-self-start">
+								See sessions<span className="sr-only"> for {c.name}</span>
+							</ButtonLink>
 						</div>
 						<Image
 							src={c.imagePath}

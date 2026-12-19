@@ -15,7 +15,7 @@ vi.mock("next/image", () => ({
 
 const { SiteHeader } = await import("@/components/SiteHeader");
 
-const UNBUILT = /timetable|contact|my dogs|inbox|schedule|gallery/i;
+const UNBUILT = /contact|my dogs|inbox|schedule|gallery/i;
 
 describe("SiteHeader", () => {
 	beforeEach(() => {
@@ -31,7 +31,7 @@ describe("SiteHeader", () => {
 			within(nav)
 				.getAllByRole("link")
 				.map((l) => l.textContent),
-		).toEqual(["Classes", "Instructors", "FAQ"]);
+		).toEqual(["Classes", "Timetable", "Instructors", "FAQ"]);
 		expect(screen.queryByRole("button", { name: "Sign out" })).not.toBeInTheDocument();
 		expect(screen.queryByRole("button", { name: /Switch to/ })).not.toBeInTheDocument();
 		expect(container.querySelector("header")).toHaveClass("bg-surface");
@@ -45,7 +45,7 @@ describe("SiteHeader", () => {
 			within(nav)
 				.getAllByRole("link")
 				.map((l) => l.textContent),
-		).toEqual(["Classes", "Instructors", "FAQ", "My account"]);
+		).toEqual(["Classes", "Timetable", "Instructors", "FAQ", "My account"]);
 		expect(screen.getByText("Olive Owner")).toBeInTheDocument();
 		expect(screen.getAllByRole("button", { name: "Switch to studio admin" }).length).toBeGreaterThan(0);
 		expect(screen.getAllByRole("button", { name: "Sign out" }).length).toBeGreaterThan(0);

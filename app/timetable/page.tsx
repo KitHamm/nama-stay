@@ -1,0 +1,82 @@
+import { connection } from "next/server";
+import { SessionCard } from "@/app/timetable/_components/SessionCard";
+import { TimetableSummary } from "@/app/timetable/_components/TimetableStatus";
+import { ButtonLink } from "@/components/ui/ButtonLink";
+import { EmptyState } from "@/components/ui/EmptyState";
+import { CalendarIcon } from "@/components/ui/icons";
+import { listClassTypes, listUpcomingSessions } from "@/lib/dal/studio";
+import { pageMetadata } from "@/lib/site/metadata";
+import { buildWeek, resolveClassFilter, spotsLeft, TIMETABLE_PATH } from "@/lib/studio/timetable";
+
+export const metadata = pageMetadata({
+	title: "Dog yoga timetable",
+	description: "The next seven days of dog yoga sessions at Nama-Stay, with the spots left in each class.",
+	path: "/timetable",
+});
+
+export default async function TimetablePage({ searchParams }: PageProps<"/timetable">) {
+	// The week depends on the current time, so the page renders per request and is never prerendered with a stale clock.
+	await connection();
+	const now = new Date();
+	const [params, classTypes, sessions] = await Promise.all([searchParams, listClassTypes(), listUpcomingSessions(now)]);
+	const classSlug = resolveClassFilter(
+		params.class,
+		classTypes.map((c) => c.slug),
+	);
+	const week = buildWeek(classSlug ? sessions.filter((s) => s.classType.slug === classSlug) : sessions, now);
+	const total = week.reduce((count, day) => count + day.sessions.length, 0);
+	// Screen reader users hear the result when the filter changes. The summary goes to the layout's live region, which
+	// stays mounted while this page's loading boundary swaps the week.
+	const className = classTypes.find((c) => c.slug === classSlug)?.name;
+	const summary = `Showing ${total} ${total === 1 ? "session" : "sessions"}${className ? ` for ${className}` : ""}`;
+
+	return (
+		<div className="mx-auto w-full max-w-6xl px-5 pb-16">
+			<TimetableSummary text={summary} />
+			{total === 0 && classSlug ? (
+				<EmptyState
+					icon={<CalendarIcon className="size-14 text-brand" />}
+					title="No sessions to show"
+					action={
+						<ButtonLink href={TIMETABLE_PATH} variant="secondary">
+							Show all classes
+						</ButtonLink>
+					}
+				>
+					Nothing matches this filter in the next seven days. Try another class.
+				</EmptyState>
+			) : total === 0 ? (
+				<EmptyState icon={<CalendarIcon className="size-14 text-brand" />} title="Nothing on in the next seven days" />
+			) : (
+				<div className="grid gap-6 xl:grid-cols-7 xl:items-start xl:gap-3.5">
+					{week.map((day) => (
+						<section key={day.key} aria-labelledby={`day-${day.key}`} className="min-w-0">
+							<h2
+								id={`day-${day.key}`}
+								className="mb-3.5 flex items-baseline justify-between gap-2 border-b border-border pb-2 text-xl xl:flex-col xl:items-start xl:gap-0 xl:text-lg"
+							>
+								<span>{day.heading}</span>{" "}
+								<small className="font-sans text-sm font-medium text-ink-muted">{day.dateLabel}</small>
+							</h2>
+							{day.sessions.length > 0 ? (
+								<div className="grid gap-3 md:max-xl:grid-cols-2">
+									{day.sessions.map((session) => (
+										<SessionCard
+											key={session.id}
+											session={session}
+											dayLabel={day.shortLabel}
+											// No Booking model exists yet, so no dogs are booked; class-booking passes each session's booked dogs here.
+											spotsLeft={spotsLeft(session.capacity, 0)}
+										/>
+									))}
+								</div>
+							) : (
+								<p className="text-sm text-ink-muted">No sessions.</p>
+							)}
+						</section>
+					))}
+				</div>
+			)}
+		</div>
+	);
+}

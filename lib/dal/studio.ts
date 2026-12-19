@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 import { getSignedInUser } from "@/lib/dal";
 import { prisma } from "@/lib/prisma";
 import { generateOccurrences } from "@/lib/studio/generate-sessions";
@@ -17,7 +18,8 @@ export type UpcomingSession = {
 	instructor: Pick<StudioInstructor, "slug" | "name">;
 };
 
-export async function listClassTypes(): Promise<StudioClassType[]> {
+// Cached per request, so a layout and the page beneath it that both need the class types read them once.
+export const listClassTypes = cache(async (): Promise<StudioClassType[]> => {
 	const user = await getSignedInUser();
 	if (!user) return STUDIO_TEMPLATE.classTypes.map((classType) => ({ ...classType }));
 	return prisma.classType.findMany({
@@ -36,7 +38,7 @@ export async function listClassTypes(): Promise<StudioClassType[]> {
 			imageAlt: true,
 		},
 	});
-}
+});
 
 export async function listInstructors(): Promise<StudioInstructor[]> {
 	const user = await getSignedInUser();

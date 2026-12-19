@@ -1,0 +1,18 @@
+- 2026-12-19 13:51 kit: description agreed
+- 2026-12-19 13:57 spec: plan written
+- 2026-12-19 14:01 build: tests needed: test:silent fails in 9 existing tests that the plan changes on purpose: __tests__/unit/lib/site/navigation.test.ts (guest and owner label lists, "timetable" in the never-linked list), __tests__/unit/components/SiteHeader.test.tsx (UNBUILT pattern and expected link lists), __tests__/unit/app/pages.test.tsx (404 secondary button is now "View timetable"). Test writer to update them.
+- 2026-12-19 14:05 tests: tests needed about the nine existing tests the plan changes (navigation, SiteHeader, pages 404) - done, updated those expectations and added footer and admin-nav cases
+- 2026-12-19 14:10 pr: advisories issue #8
+- 2026-12-19 15:00 kit: requested changes, round 1 (7 requests)
+- 2026-12-19 14:18 build: feedback #1 - listClassTypes wrapped in React cache() in lib/dal/studio.ts, so the layout and page share one read per request
+- 2026-12-19 14:18 build: feedback #2 - SPOTS_TONE moved from SessionCard.tsx to lib/studio/timetable.ts beside SpotsStatus (type-only import of BadgeTone); the layout imports it from there
+- 2026-12-19 14:18 build: feedback #3 - visually hidden aria-live="polite" summary ("Showing 6 sessions for Doga", singular for one) at the top of the page; it sits in the page, as the request allowed
+- 2026-12-19 14:18 build: feedback #4 - seven columns, the two-column layout and the seven-column-only styles (day heading stacking, card padding and title size) moved from lg to xl; the loading skeleton uses the same breakpoints
+- 2026-12-19 14:18 build: feedback #6 - skeleton day heading is two bars (the second, the date, shows from xl) and each day has two session-sized blocks (h-38, xl:h-36), estimated from SessionCard; not measured in a browser
+- 2026-12-19 14:18 build: feedback #7 - page title "Dog yoga timetable" (the canonical path is unchanged)
+- 2026-12-19 14:18 build: feedback #5 - checked, no change: Sign in stays in the header for signed-out visitors (SiteHeader, the desktop row and the drawer footer)
+- 2026-12-19 14:19 build: fix - test:silent failed on SessionCard "uses the sunken style only when full": my feedback #4 edit dropped the space before the full-state class, so the classes ran together; restored the space
+- 2026-12-19 14:26 kit: requested changes, round 2 (1 requests)
+- 2026-12-19 14:31 build: feedback #8 - the summary now goes to an always-mounted aria-live region in the layout (TimetableStatusRegion, a client context provider) that the page fills through TimetableSummary, so the region is not replaced by the loading boundary; the page's own live region is removed
+- 2026-12-19 14:32 build: tests needed: feedback #8 moved the results announcement out of the page into the layout's live region, so three tests in __tests__/unit/app/timetable/page.test.tsx fail because they read the summary from the page alone: "announces the result politely: all sessions, one session for a class, none", "announces zero sessions for the chosen class", and "does not name a class in the announcement for an unknown slug". They should check the summary through the layout's TimetableStatusRegion with TimetableSummary (or render the layout with the page), not a live region inside the page
+- 2026-12-19 14:32 tests: tests needed about the results announcement moving to the layout's live region (three page.test.tsx announcement tests) - done, the page now renders inside TimetableStatusRegion and a new test checks the region stays mounted while its text changes
