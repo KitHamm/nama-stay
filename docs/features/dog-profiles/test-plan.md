@@ -1,4 +1,6 @@
-Tests written up to: 4da274173ef6d39d10872f15aa84ad56fe212f29
+Tests written up to: 9d331c7abb9816c9d5b4f3f585b84fb4d84790c7
+
+Follow-up (feedback #10): the formatting-only hunks in `authorize.test.ts` and `SiteFooter.test.tsx` were reverted to origin/dev. No assertion changed.
 
 ## Covered
 - Owner nav lists My dogs after Timetable (owner only, not guest or admin) - `__tests__/unit/lib/site/navigation.test.ts`, `__tests__/unit/components/SiteHeader.test.tsx` (unit; existing tests updated as the plan says)
