@@ -11,3 +11,4 @@
 - 2026-12-19 16:34 build: feedback #2 - DogAvatar adds the className only when given (no trailing space); DogCard picks the notes colour in a variable, no cn helper
 - 2026-12-19 16:34 build: feedback #3 - left migration_lock.toml as Prisma 7 writes it (its header comments come from the migrate command, which rewrites them every time)
 - 2026-12-19 16:35 build: feedback #5 done by plan step 12 (the unsaved-changes guard on the dog form, with steps 11 and 12 ticked)
+- 2026-12-19 16:35 build: feedback #6 - the error boundary gets a "Go to My dogs" link beside "Try again", kept the message (the description accepts it on the new and edit pages)
