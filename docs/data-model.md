@@ -64,6 +64,18 @@ removes all of them.
 - Removing a dog deletes its upcoming rows (and any booking left empty), then soft-deletes it if past rows still
   reference it, otherwise deletes it.
 
+### Demo inbox
+
+- **`DemoEmail`**: one message the system would have sent, stored rendered: from and to (name and address), subject,
+  plain-text body paragraphs, sign-off, `sentAt` and `readAt` (null while unread). It belongs to a demo session, and
+  both of its logins see the same inbox and the same read state.
+- Mail is sent through the `Mailer` interface (`lib/email/mailer.ts`); the demo implementation saves the row. Each send
+  inserts the message and deletes that demo's messages beyond the newest 100, in one transaction.
+- Booking and cancelling send their email after their own write has committed, best effort: a failed send is logged
+  and the booking or cancellation stands.
+- Reads and the mark-read write go through `lib/dal/inbox.ts` and `app/actions/inbox.ts`, filtered by `demoSessionId`.
+  Existing demos start with an empty inbox; nothing is backfilled.
+
 Expiry: a demo session is dead at `expiresAt`. Its logins can't sign in and an existing session ends (the JWT carries
 the expiry). The rows are deleted later by the demo-maintenance purge, which cascades to everything it owns.
 
