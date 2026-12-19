@@ -6,7 +6,7 @@ const { listClassTypes, listUpcomingSessions } = vi.hoisted(() => ({ listClassTy
 vi.mock("next/server", () => ({ connection: async () => undefined }));
 vi.mock("@/lib/dal/studio", () => ({ listClassTypes, listUpcomingSessions }));
 
-const { default: TimetablePage } = await import("@/app/timetable/page");
+const { default: TimetablePage, metadata } = await import("@/app/timetable/page");
 
 const NOW = new Date("2026-12-19T12:00:00Z"); // Saturday 19 Dec, GMT
 
@@ -38,7 +38,10 @@ describe("TimetablePage", () => {
 		vi.clearAllMocks();
 		vi.useFakeTimers({ toFake: ["Date"] });
 		vi.setSystemTime(NOW);
-		listClassTypes.mockResolvedValue([{ slug: "puppy-flow" }, { slug: "doga" }]);
+		listClassTypes.mockResolvedValue([
+			{ slug: "puppy-flow", name: "Puppy Flow" },
+			{ slug: "doga", name: "Doga" },
+		]);
 		listUpcomingSessions.mockResolvedValue(SESSIONS);
 	});
 	afterEach(() => vi.useRealTimers());
@@ -126,5 +129,29 @@ describe("TimetablePage", () => {
 		await renderPage();
 		expect(screen.queryByRole("heading", { level: 1 })).not.toBeInTheDocument();
 		expect(screen.queryByRole("button")).not.toBeInTheDocument();
+	});
+
+	it("announces the result politely: all sessions, one session for a class, none", async () => {
+		const { unmount } = await renderPage();
+		expect(screen.getByText("Showing 3 sessions")).toHaveAttribute("aria-live", "polite");
+		unmount();
+		await renderPage({ class: "doga" });
+		expect(screen.getByText("Showing 1 session for Doga")).toBeInTheDocument();
+	});
+
+	it("announces zero sessions for the chosen class", async () => {
+		listUpcomingSessions.mockResolvedValue([make("puppy-flow", "Puppy Flow", "2026-12-20T09:30:00Z")]);
+		await renderPage({ class: "doga" });
+		expect(screen.getByText("Showing 0 sessions for Doga")).toBeInTheDocument();
+	});
+
+	it("does not name a class in the announcement for an unknown slug", async () => {
+		await renderPage({ class: "nope" });
+		expect(screen.getByText("Showing 3 sessions")).toBeInTheDocument();
+	});
+
+	it("is titled Dog yoga timetable with the canonical path unchanged", () => {
+		expect(metadata.title).toBe("Dog yoga timetable");
+		expect(metadata.alternates?.canonical).toMatch(/\/timetable$/);
 	});
 });

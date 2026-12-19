@@ -4,6 +4,7 @@ import {
 	dayMonthLabel,
 	resolveClassFilter,
 	shortDateLabel,
+	SPOTS_TONE,
 	spotsLeft,
 	spotsStatus,
 	timetableHref,
@@ -153,4 +154,10 @@ describe("timetableHref", () => {
 	});
 	it("adds the class param for a slug", () => expect(timetableHref("puppy-flow")).toBe("/timetable?class=puppy-flow"));
 	it("encodes the slug", () => expect(timetableHref("a b&c")).toBe("/timetable?class=a%20b%26c"));
+});
+
+describe("SPOTS_TONE", () => {
+	it("maps open to brand, almost to warning and full to muted", () => {
+		expect(SPOTS_TONE).toEqual({ open: "brand", almost: "warning", full: "muted" });
+	});
 });

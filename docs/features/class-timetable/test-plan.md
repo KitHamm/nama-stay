@@ -10,10 +10,13 @@ Tests written up to: 295ec2e73facb3beef919dd2cb56dcee5d34de33
 - Home hero and CTA, Classes "See sessions" links - `__tests__/unit/app/timetable-links.test.tsx` (unit)
 - Navigation: Timetable after Classes for guest and owner, not in admin nav, footer Studio column, header, 404 button - updated `__tests__/unit/lib/site/navigation.test.ts`, `__tests__/unit/components/SiteHeader.test.tsx`, `__tests__/unit/components/SiteFooter.test.tsx`, `__tests__/unit/app/pages.test.tsx` (unit; the first, second and fourth were changed on purpose because the plan adds the Timetable link and changes the 404 button)
 - Demo-session scoping with the real database: own sessions only, capacity change shows for that demo only (not another demo or the signed-out template), Full at 0, signed out reads no database, filter against own class types, empty week - `__tests__/integration/app/timetable/page.test.ts` (integration)
+- Round 1 changes: live result summary (all, one class, singular, zero, unknown slug), page title "Dog yoga timetable" with canonical kept, `SPOTS_TONE` in `lib/studio/timetable.ts` - `__tests__/unit/app/timetable/page.test.tsx`, `__tests__/unit/lib/studio/timetable.test.ts` (unit)
 
 ## Not covered
 - Focus kept on the select and no page jump when JS changes the filter - needs a browser (the unit test checks only `router.push` with `scroll: false`).
 - Loading skeleton and error page - not unit-tested; `npm run test:a11y` is the plan's check for the new page.
+- `listClassTypes` once per request via React `cache()` - needs a render pass; existing DAL tests cover results only.
+- xl breakpoint and skeleton sizes - class names and layout, checked in a browser.
 - `npm run test:a11y` additions for `/timetable` - not written here (Playwright e2e is outside this stage).
 
 ## Failing on purpose
