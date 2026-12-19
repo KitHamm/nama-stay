@@ -1,6 +1,7 @@
-Tests written up to: c13c1aef7e7b86c6d9e35d7e1b49c10c7e1e88e4
+Tests written up to: 0a743c5922535ee5f74675e80d38e9be09a952ed
 
 ## Covered
+- Card `flat` drops the shadow (feedback 12), default keeps it - `__tests__/unit/components/ui/Card.test.tsx` (unit). Feedback 11 (ACCOUNT_PATH) is a behaviour-neutral rename, covered by the existing action and flash tests.
 - fillCount, regularsForSlot (counts, wrapping, floor of 0, throws), and the template's fill plan fits its regulars - `__tests__/unit/lib/studio/fill-plan.test.ts` (unit)
 - New demo creates 12 regulars' dogs (ownerName, no login), each session's booked dogs = capacity - targetSpotsLeft (Tue Senior and Wed Calm full, Thu Puppy 1, Fri Doga 2), regular bookings have no owner login, rollback on failure, cascade on demo delete, unique (session, dog), signed-out spots equal a fresh demo's without a database read - `__tests__/integration/lib/studio/fill-plan.test.ts` (integration)
 - Pure helpers: capacityHint, problemCopy, joinNames, plural, date labels, capacitySummary, cancelDialogBody, bookingStatus, pastStatus, isRecordId, parseSlotLink, bookHref, bookSlotPath, bookingFlashMessage (including tampered cookies) - `__tests__/unit/lib/bookings/*.test.ts` (unit)
