@@ -51,7 +51,7 @@ export function DogAvatar({ avatar, size, label, className }: DogAvatarProps) {
 			viewBox="0 0 64 64"
 			focusable="false"
 			{...(label ? { role: "img", "aria-label": label } : { "aria-hidden": true })}
-			className={`block shrink-0 overflow-hidden rounded-sm ${SIZES[size]} ${className ?? ""}`}
+			className={`block shrink-0 overflow-hidden rounded-sm ${SIZES[size]}${className ? ` ${className}` : ""}`}
 		>
 			<rect width="64" height="64" className={style.fill} />
 			<g fill="none" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" className={style.line}>
