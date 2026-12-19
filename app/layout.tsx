@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import { fontVariables } from "@/app/fonts";
+import { DemoBanner } from "@/components/DemoBanner";
 import { SiteHeader } from "@/components/SiteHeader";
 
 export const metadata: Metadata = {
@@ -11,10 +12,19 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
 	return (
 		<html lang="en-GB" className={`${fontVariables} h-full`}>
-			{/* Reading the session here makes every page render per request; accepted until public-pages revisits the header. */}
 			<body className="flex min-h-full flex-col">
+				<a
+					href="#main"
+					className="sr-only rounded-sm bg-ink px-4 py-3 font-semibold text-surface hover:text-surface focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-50"
+				>
+					Skip to main content
+				</a>
+				<DemoBanner />
+				{/* The header reads the session, so every page renders per request. Signed out, nothing reads the database. */}
 				<SiteHeader />
-				{children}
+				<main id="main" tabIndex={-1} className="flex-1">
+					{children}
+				</main>
 			</body>
 		</html>
 	);

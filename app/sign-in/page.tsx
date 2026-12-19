@@ -12,7 +12,7 @@ export default async function SignInPage({ searchParams }: PageProps<"/sign-in">
 	const notice = signInNotice(params);
 	const next = typeof params.next === "string" ? params.next : undefined;
 	return (
-		<main className="flex-1">
+		<>
 			<PageHeader
 				eyebrow="Sign in"
 				title="Try the demo"
@@ -21,6 +21,6 @@ export default async function SignInPage({ searchParams }: PageProps<"/sign-in">
 			<div className="mx-auto w-full max-w-narrow px-5 pb-16">
 				<SignInPanel next={next} notice={notice} />
 			</div>
-		</main>
+		</>
 	);
 }
