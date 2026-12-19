@@ -7,4 +7,4 @@
 - [x] 7. Mail icon
 - [x] 8. Inbox page
 - [x] 9. Message page
-- [ ] 10. Inbox links in the owner and admin navs
+- [x] 10. Inbox links in the owner and admin navs
