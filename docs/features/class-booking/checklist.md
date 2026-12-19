@@ -4,7 +4,7 @@
 - [x] 4. Spots on the timetable and the bookings DAL
 - [x] 5. Book and cancel actions
 - [x] 6. Removing a booked dog
-- [ ] 7. UI kit additions
+- [x] 7. UI kit additions
 - [ ] 8. Book and Full on timetable cards
 - [ ] 9. Book a session page
 - [ ] 10. My bookings
