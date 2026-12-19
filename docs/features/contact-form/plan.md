@@ -866,6 +866,9 @@ Round 1 (steps 9 to 12):
 - Contact in the admin nav; a character counter; CAPTCHA or third-party spam services; signed-out submissions.
 - An unsaved-changes guard on the form (the dog form has one; the description doesn't ask for it here).
 - A real photograph in the aside.
+- Changing who receives the auto-reply or what it quotes (feedback.md #2). Kit decided no change: Nama-Stay is a demo
+  and will never send real email, so the spam-relay concern doesn't apply. The auto-reply still goes to the typed
+  address with the message quoted (step 4), and the `real-email-provider` row in `docs/feature-list.md` stays as it is.
 
 ## Assumptions
 
