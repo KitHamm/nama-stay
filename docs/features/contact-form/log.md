@@ -1,1 +1,2 @@
 - 2026-12-19 23:00 kit: description agreed
+- 2026-12-19 23:07 spec: plan written
