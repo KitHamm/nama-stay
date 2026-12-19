@@ -7,7 +7,10 @@ import { shortDateLabel } from "@/lib/studio/timetable";
 // The booking actions' confirmation rides in a cookie to My bookings, the dog flash's pattern. The cookie is writable
 // from the client, so the payload is checked with Zod before anything is shown.
 export const BOOKING_FLASH_COOKIE = "booking-flash";
-export const BOOKING_FLASH_PATH = "/account";
+/** My bookings and the account pages' path. */
+export const ACCOUNT_PATH = "/account";
+/** The flash cookie is scoped to the account page, where My bookings shows it. */
+export const BOOKING_FLASH_PATH = ACCOUNT_PATH;
 export const BOOKING_FLASH_MAX_AGE_SECONDS = 60;
 const CLASS_NAME_MAX = 100;
 

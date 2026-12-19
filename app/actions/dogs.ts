@@ -9,7 +9,7 @@ import { isDalError, requireOwner } from "@/lib/dal";
 import { dogFormSchema, readDogFormData, type DogFormResponse } from "@/lib/dogs/dog-form";
 import { DOG_CAP_MESSAGE, DOG_FORM_INVALID_MESSAGE, DOG_GONE_MESSAGE, DOG_SAVE_FAILED_MESSAGE, MAX_DOGS } from "@/lib/dogs/dog-rules";
 import { DOG_FLASH_COOKIE, DOG_FLASH_MAX_AGE_SECONDS, DOG_FLASH_PATH, encodeDogFlash, type DogFlashKind } from "@/lib/dogs/flash";
-import { BOOKING_FLASH_PATH } from "@/lib/bookings/flash";
+import { ACCOUNT_PATH } from "@/lib/bookings/flash";
 import { isPrismaError, prisma } from "@/lib/prisma";
 import { toError } from "@/lib/to-error";
 import { TIMETABLE_PATH } from "@/lib/studio/timetable";
@@ -39,7 +39,7 @@ async function flashAndRedirect(kind: DogFlashKind, name: string): Promise<never
 	});
 	revalidatePath(DOGS_PATH);
 	// Removing a dog changes bookings and spots, so My bookings and the timetable re-render too.
-	revalidatePath(BOOKING_FLASH_PATH);
+	revalidatePath(ACCOUNT_PATH);
 	revalidatePath(TIMETABLE_PATH);
 	redirect(DOGS_PATH);
 }

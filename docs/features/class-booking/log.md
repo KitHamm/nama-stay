@@ -21,3 +21,4 @@
 - 2026-12-19 20:19 build: feedback #10 - removed the xl:px-2 xl:text-xs override from the Book and Full buttons; the badge-row wrap fallback was not applied, as it needs a check at 1280px in the browser
 - 2026-12-19 20:29 kit: requested changes, round 2 (2 requests)
 - 2026-12-19 20:39 build: feedback #12 - Card takes a flat prop that drops shadow-soft; the Other sessions panel in BookingPanel is Card as="div" flat
+- 2026-12-19 20:39 build: feedback #11 - ACCOUNT_PATH is the shared account path in lib/bookings/flash.ts; the flash cookie path is BOOKING_FLASH_PATH, now set to ACCOUNT_PATH, and removeDog, bookSession and cancelBooking revalidate and redirect to ACCOUNT_PATH

@@ -17,6 +17,7 @@ import {
 } from "@/lib/bookings/booking-rules";
 import { bookSessionPath } from "@/lib/bookings/links";
 import {
+	ACCOUNT_PATH,
 	BOOKING_FLASH_COOKIE,
 	BOOKING_FLASH_MAX_AGE_SECONDS,
 	BOOKING_FLASH_PATH,
@@ -56,9 +57,9 @@ async function flashAndRedirect(flash: BookingFlash): Promise<never> {
 		// Not httpOnly on purpose: the flash is deleted in the browser once shown, so a refresh doesn't repeat it.
 		httpOnly: false,
 	});
-	revalidatePath(BOOKING_FLASH_PATH);
+	revalidatePath(ACCOUNT_PATH);
 	revalidatePath(TIMETABLE_PATH);
-	redirect(BOOKING_FLASH_PATH);
+	redirect(ACCOUNT_PATH);
 }
 
 type BookOutcome =
