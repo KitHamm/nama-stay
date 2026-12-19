@@ -2,7 +2,7 @@
 - [x] 2. Regulars and the fill plan in every new demo
 - [x] 3. Booking rules, copy, links and flash
 - [x] 4. Spots on the timetable and the bookings DAL
-- [ ] 5. Book and cancel actions
+- [x] 5. Book and cancel actions
 - [ ] 6. Removing a booked dog
 - [ ] 7. UI kit additions
 - [ ] 8. Book and Full on timetable cards
