@@ -7,7 +7,7 @@
 - [x] 7. Metadata, robots and noindex
 - [x] 8. Home
 - [x] 9. Classes and Instructors
-- [ ] 10. FAQ
+- [x] 10. FAQ
 - [ ] 11. Demo notice and Accessibility statement
 - [ ] 12. 404, error pages and server-side error logging
 - [ ] 13. Accessibility check tooling
