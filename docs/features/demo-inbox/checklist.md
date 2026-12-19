@@ -4,7 +4,7 @@
 - [x] 4. Send the booking and cancellation emails
 - [x] 5. Sign-in for any role, the inbox DAL and copy helpers
 - [x] 6. The mark-read action
-- [ ] 7. Mail icon
+- [x] 7. Mail icon
 - [ ] 8. Inbox page
 - [ ] 9. Message page
 - [ ] 10. Inbox links in the owner and admin navs
