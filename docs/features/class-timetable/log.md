@@ -6,3 +6,7 @@
 - 2026-12-19 15:00 kit: requested changes, round 1 (7 requests)
 - 2026-12-19 14:18 build: feedback #1 - listClassTypes wrapped in React cache() in lib/dal/studio.ts, so the layout and page share one read per request
 - 2026-12-19 14:18 build: feedback #2 - SPOTS_TONE moved from SessionCard.tsx to lib/studio/timetable.ts beside SpotsStatus (type-only import of BadgeTone); the layout imports it from there
+- 2026-12-19 14:18 build: feedback #3 - visually hidden aria-live="polite" summary ("Showing 6 sessions for Doga", singular for one) at the top of the page; it sits in the page, as the request allowed
+- 2026-12-19 14:18 build: feedback #4 - seven columns, the two-column layout and the seven-column-only styles (day heading stacking, card padding and title size) moved from lg to xl; the loading skeleton uses the same breakpoints
+- 2026-12-19 14:18 build: feedback #6 - skeleton day heading is two bars (the second, the date, shows from xl) and each day has two session-sized blocks (h-38, xl:h-36), estimated from SessionCard; not measured in a browser
+- 2026-12-19 14:18 build: feedback #7 - page title "Dog yoga timetable" (the canonical path is unchanged)

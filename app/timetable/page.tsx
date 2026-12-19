@@ -8,7 +8,7 @@ import { pageMetadata } from "@/lib/site/metadata";
 import { buildWeek, resolveClassFilter, spotsLeft, TIMETABLE_PATH } from "@/lib/studio/timetable";
 
 export const metadata = pageMetadata({
-	title: "Timetable",
+	title: "Dog yoga timetable",
 	description: "The next seven days of dog yoga sessions at Nama-Stay, with the spots left in each class.",
 	path: "/timetable",
 });
@@ -24,9 +24,15 @@ export default async function TimetablePage({ searchParams }: PageProps<"/timeta
 	);
 	const week = buildWeek(classSlug ? sessions.filter((s) => s.classType.slug === classSlug) : sessions, now);
 	const total = week.reduce((count, day) => count + day.sessions.length, 0);
+	// Screen reader users hear the result when the filter changes, since the skeleton replaces the week before it.
+	const className = classTypes.find((c) => c.slug === classSlug)?.name;
+	const summary = `Showing ${total} ${total === 1 ? "session" : "sessions"}${className ? ` for ${className}` : ""}`;
 
 	return (
 		<div className="mx-auto w-full max-w-6xl px-5 pb-16">
+			<p aria-live="polite" className="sr-only">
+				{summary}
+			</p>
 			{total === 0 && classSlug ? (
 				<EmptyState
 					icon={<CalendarIcon className="size-14 text-brand" />}
@@ -42,18 +48,18 @@ export default async function TimetablePage({ searchParams }: PageProps<"/timeta
 			) : total === 0 ? (
 				<EmptyState icon={<CalendarIcon className="size-14 text-brand" />} title="Nothing on in the next seven days" />
 			) : (
-				<div className="grid gap-6 lg:grid-cols-7 lg:items-start lg:gap-3.5">
+				<div className="grid gap-6 xl:grid-cols-7 xl:items-start xl:gap-3.5">
 					{week.map((day) => (
 						<section key={day.key} aria-labelledby={`day-${day.key}`} className="min-w-0">
 							<h2
 								id={`day-${day.key}`}
-								className="mb-3.5 flex items-baseline justify-between gap-2 border-b border-border pb-2 text-xl lg:flex-col lg:items-start lg:gap-0 lg:text-lg"
+								className="mb-3.5 flex items-baseline justify-between gap-2 border-b border-border pb-2 text-xl xl:flex-col xl:items-start xl:gap-0 xl:text-lg"
 							>
 								<span>{day.heading}</span>{" "}
 								<small className="font-sans text-sm font-medium text-ink-muted">{day.dateLabel}</small>
 							</h2>
 							{day.sessions.length > 0 ? (
-								<div className="grid gap-3 md:max-lg:grid-cols-2">
+								<div className="grid gap-3 md:max-xl:grid-cols-2">
 									{day.sessions.map((session) => (
 										<SessionCard
 											key={session.id}
