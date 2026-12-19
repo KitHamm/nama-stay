@@ -5,4 +5,4 @@
 - [x] 5. Studio details aside
 - [x] 6. The contact form
 - [x] 7. The Contact page
-- [ ] 8. Contact links and the FAQ card
+- [x] 8. Contact links and the FAQ card

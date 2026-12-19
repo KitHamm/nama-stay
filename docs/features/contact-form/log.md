@@ -7,3 +7,5 @@
 - 2026-12-19 23:12 build: step 5 done, Card accepts as="aside", studio details built from tokens
 - 2026-12-19 23:13 build: step 6 done, contact form built on the existing field, alert and error summary components
 - 2026-12-19 23:13 build: step 7 done, Contact page built with the sign-in prompt or the form, and the studio details
+- 2026-12-19 23:14 build: step 8 done, Contact added to guest and owner navs and the footer Studio column, FAQ card added
+- 2026-12-19 23:14 tests needed: the plan says the existing unit tests that pin the old lists now fail by design: __tests__/unit/lib/site/navigation.test.ts, __tests__/unit/components/SiteHeader.test.tsx, __tests__/unit/components/SiteFooter.test.tsx and __tests__/unit/app/pages.test.tsx (FAQ "no contact card" test) need updating to include Contact and the card
