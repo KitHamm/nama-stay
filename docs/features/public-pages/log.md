@@ -2,3 +2,4 @@
 - 2026-12-19 10:49 spec: plan written
 - 2026-12-19 11:36 build: step 1 images all present and committed at the stated sizes (14 files, the plan says 13; the list is the same)
 - 2026-12-19 11:40 build: step 8 imports listClassTypes from @/lib/dal/studio, the DAL index does not re-export it
+- 2026-12-19 11:43 build: step 13 `npx playwright test --list` exits 1 with "No tests found" until the test writer adds specs, as the plan expects

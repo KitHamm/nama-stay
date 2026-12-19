@@ -10,5 +10,5 @@
 - [x] 10. FAQ
 - [x] 11. Demo notice and Accessibility statement
 - [x] 12. 404, error pages and server-side error logging
-- [ ] 13. Accessibility check tooling
+- [x] 13. Accessibility check tooling
 - [ ] 14. Docs
