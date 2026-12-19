@@ -1,5 +1,6 @@
 import Image from "next/image";
 import { Badge } from "@/components/ui/Badge";
+import { Card } from "@/components/ui/Card";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { CLASS_IMAGE_SIZE } from "@/lib/content/image-sizes";
 import { listClassTypes } from "@/lib/dal/studio";
@@ -24,11 +25,12 @@ export default async function ClassesPage() {
 			/>
 			<div className="mx-auto grid w-full max-w-6xl gap-6 px-5 pb-16">
 				{classTypes.map((c) => (
-					<article
+					<Card
+						as="article"
 						key={c.slug}
 						id={c.slug}
 						aria-labelledby={`${c.slug}-title`}
-						className="grid gap-5 rounded-lg border border-border bg-surface-raised p-6 shadow-soft md:grid-cols-2 md:items-start"
+						className="grid gap-5 md:grid-cols-2 md:items-start"
 					>
 						<div className="grid content-start gap-4">
 							<h2 id={`${c.slug}-title`} className="text-2xl">
@@ -53,10 +55,7 @@ export default async function ClassesPage() {
 									<dd className="font-medium">{ownerLabel(c)}</dd>
 								</div>
 							</dl>
-							<div className="flex flex-wrap gap-1.5">
-								{c.ownerAttends ? <Badge tone="accent">Owner joins</Badge> : null}
-								<Badge tone="info">{c.durationMinutes} min</Badge>
-							</div>
+							<div className="flex flex-wrap gap-1.5">{c.ownerAttends ? <Badge tone="accent">Owner joins</Badge> : null}</div>
 						</div>
 						<Image
 							src={c.imagePath}
@@ -64,7 +63,7 @@ export default async function ClassesPage() {
 							{...CLASS_IMAGE_SIZE}
 							className="aspect-16/10 h-auto w-full rounded-sm border border-border object-cover"
 						/>
-					</article>
+					</Card>
 				))}
 			</div>
 		</>
