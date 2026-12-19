@@ -1,6 +1,11 @@
 Tests written up to: 06c808564ce749e7af2b1f057e2de748469b243f
 
 ## Covered
+- Round 3: current bar link keeps pill, underline via after:, no border-accent - `__tests__/unit/components/NavLinks.test.tsx` (unit)
+- Round 3: onRequestError drops the query string - `__tests__/unit/instrumentation.test.ts` (unit)
+- Round 3: preview image and summary_large_image card - `__tests__/unit/lib/site/site-url-and-metadata.test.ts` (unit)
+- Round 3: Card `as="article"` - `__tests__/unit/components/ui/Card.test.tsx` (unit)
+- Round 3: authorize.test.ts reverted to origin/dev (feedback #6, no behaviour change)
 - Round 1: drawer closes when the viewport grows past lg, ignores non-wide changes, removes its listener - `__tests__/unit/components/MobileMenu.test.tsx` (unit)
 - Round 1: bar links share `rounded-full` in current and other states - `__tests__/unit/components/NavLinks.test.tsx` (unit)
 - Round 2: compact footer on /admin and nested admin paths, full footer on look-alike /administrator - `__tests__/unit/components/SiteFooter.test.tsx` (unit)

@@ -37,4 +37,11 @@ describe("onRequestError", () => {
 		expect(data.digest).toBeUndefined();
 		expect(logged).toBeInstanceOf(Error);
 	});
+
+	it("drops the query string from the logged path", async () => {
+		await onRequestError(new Error("boom"), { ...request, path: "/reset?token=hunter2&x=1" }, context);
+		const [, data] = error.mock.calls[0];
+		expect(data.path).toBe("/reset");
+		expect(JSON.stringify(error.mock.calls)).not.toContain("hunter2");
+	});
 });

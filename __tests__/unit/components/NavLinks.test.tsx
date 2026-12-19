@@ -46,4 +46,13 @@ describe("NavLinks", () => {
 		expect(screen.getByRole("link", { name: "FAQ" })).toHaveClass("rounded-full");
 		expect(screen.getByRole("link", { name: "Classes" })).toHaveClass("rounded-full");
 	});
+
+	it("keeps the pill on the current bar link and draws its underline inside it, not as a border colour", () => {
+		usePathname.mockReturnValue("/faq");
+		render(<NavLinks links={LINKS} label="Main" variant="bar" />);
+		const current = screen.getByRole("link", { name: "FAQ" });
+		expect(current).toHaveClass("rounded-full", "border-transparent", "after:bg-accent");
+		expect(current).not.toHaveClass("border-accent");
+		expect(screen.getByRole("link", { name: "Classes" })).not.toHaveClass("after:bg-accent");
+	});
 });

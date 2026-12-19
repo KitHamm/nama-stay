@@ -37,4 +37,9 @@ describe("pageMetadata", () => {
 		expect(meta.title).toEqual({ absolute: "Nama-Stay · Sit. Stay. Stretch." });
 		expect(meta.openGraph).toMatchObject({ title: "Nama-Stay · Sit. Stay. Stretch." });
 	});
+	it("adds the home hero as the preview image and a large Twitter card", () => {
+		const meta = pageMetadata({ title: "FAQ", description: "Desc", path: "/faq" });
+		expect(meta.openGraph).toMatchObject({ images: ["/images/home/hero.webp"] });
+		expect(meta.twitter).toMatchObject({ card: "summary_large_image" });
+	});
 });

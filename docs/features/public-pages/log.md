@@ -22,3 +22,4 @@
 - 2026-12-19 12:41 build: feedback #10 - onRequestError logs request.path without the query string
 - 2026-12-19 12:41 build: feedback #11 - current bar link keeps the pill, its underline is an after: bar inside the pill (no border-accent)
 - 2026-12-19 12:39 tests needed: feedback #6 - __tests__/unit/lib/auth/authorize.test.ts still has formatting-only changes against origin/dev; it should be reverted to its origin/dev state, with no behaviour change
+- 2026-12-19 12:43 tests: tests needed about feedback #6 authorize.test.ts formatting-only changes - done, reverted to origin/dev
