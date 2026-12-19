@@ -8,7 +8,7 @@
 - [x] 8. Home
 - [x] 9. Classes and Instructors
 - [x] 10. FAQ
-- [ ] 11. Demo notice and Accessibility statement
+- [x] 11. Demo notice and Accessibility statement
 - [ ] 12. 404, error pages and server-side error logging
 - [ ] 13. Accessibility check tooling
 - [ ] 14. Docs
