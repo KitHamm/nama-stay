@@ -1,5 +1,7 @@
+import { randomUUID } from "node:crypto";
 import type { prisma } from "@/lib/prisma";
 import { generateOccurrences } from "@/lib/studio/generate-sessions";
+import { fillCount, regularsForSlot } from "@/lib/studio/fill-plan";
 import { resolveTemplateSlots, STUDIO_TEMPLATE } from "@/lib/studio/template";
 
 // The transaction client from createDemoSession fits this, as does the prisma singleton.
@@ -73,4 +75,49 @@ export async function createStarterDogs(db: DogDb, demoSessionId: string, ownerU
 			createdAt: new Date(now.getTime() + index),
 		})),
 	});
+}
+
+type RegularsDb = Pick<typeof prisma, "dog" | "classSession" | "booking" | "bookingDog">;
+
+/**
+ * Creates the template's studio regulars' dogs (no logins: ownerName instead) and books them into every session of
+ * the demo to the fill plan. Runs in createDemoSession's transaction, after the studio clone, so the sessions exist.
+ * Booking ids are made here because createManyAndReturn doesn't promise insert order, and each booking needs its dog row.
+ */
+export async function createRegularsAndBookings(db: RegularsDb, demoSessionId: string, now: Date): Promise<void> {
+	const dogs = await db.dog.createManyAndReturn({
+		data: STUDIO_TEMPLATE.regulars.map((regular, index) => ({
+			...regular.dog,
+			ownerName: regular.ownerName,
+			demoSessionId,
+			createdAt: new Date(now.getTime() + index),
+		})),
+		select: { id: true, ownerName: true },
+	});
+	// Matched back by owner name (unique among the regulars), not position, for the same reason as idsBySlug.
+	const dogIdByOwner = new Map(dogs.map((dog) => [dog.ownerName, dog.id]));
+	const regularDogIds = STUDIO_TEMPLATE.regulars.map((regular) => {
+		const id = dogIdByOwner.get(regular.ownerName);
+		if (!id) throw new Error(`Regulars clone has no dog for ${regular.ownerName}`);
+		return id;
+	});
+	const slotIndexBySlug = new Map(STUDIO_TEMPLATE.weeklySlots.map((slot, index) => [slot.slug, index]));
+	const sessions = await db.classSession.findMany({
+		where: { demoSessionId },
+		select: { id: true, capacity: true, weeklySlot: { select: { slug: true } } },
+	});
+	const bookings: { id: string; demoSessionId: string; classSessionId: string; createdAt: Date }[] = [];
+	const bookingDogs: { demoSessionId: string; bookingId: string; classSessionId: string; dogId: string }[] = [];
+	for (const session of sessions) {
+		const slotIndex = slotIndexBySlug.get(session.weeklySlot.slug);
+		if (slotIndex === undefined) throw new Error(`Regulars clone has no template slot ${session.weeklySlot.slug}`);
+		const count = fillCount(session.capacity, STUDIO_TEMPLATE.weeklySlots[slotIndex].targetSpotsLeft);
+		for (const regular of regularsForSlot(slotIndex, count, regularDogIds.length)) {
+			const bookingId = randomUUID();
+			bookings.push({ id: bookingId, demoSessionId, classSessionId: session.id, createdAt: now });
+			bookingDogs.push({ demoSessionId, bookingId, classSessionId: session.id, dogId: regularDogIds[regular] });
+		}
+	}
+	await db.booking.createMany({ data: bookings });
+	await db.bookingDog.createMany({ data: bookingDogs });
 }

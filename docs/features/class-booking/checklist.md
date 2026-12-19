@@ -1,5 +1,5 @@
 - [x] 1. Booking models and migration
-- [ ] 2. Regulars and the fill plan in every new demo
+- [x] 2. Regulars and the fill plan in every new demo
 - [ ] 3. Booking rules, copy, links and flash
 - [ ] 4. Spots on the timetable and the bookings DAL
 - [ ] 5. Book and cancel actions
