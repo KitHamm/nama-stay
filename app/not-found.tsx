@@ -13,8 +13,8 @@ export default function NotFound() {
 			lead="The address may be wrong, or the page may have moved. Nothing is broken on your side."
 		>
 			<ButtonLink href="/">Go to the home page</ButtonLink>
-			<ButtonLink href="/classes" variant="secondary">
-				See the classes
+			<ButtonLink href="/timetable" variant="secondary">
+				View timetable
 			</ButtonLink>
 		</StatusScreen>
 	);
