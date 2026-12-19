@@ -22,3 +22,13 @@ Tooling gotchas and decisions, added as they are found.
   can tell a throttled attempt from a wrong password.
 - **Studio times:** slots are Europe/London wall-clock times and sessions are stored in UTC. Convert only with
   `lib/dates/london-time.ts` (built on `Intl`, no date library), never with local-time getters.
+- **Accessibility check:** `scripts/a11y-server.mjs` recreates `nama_stay_a11y_test` on `postgres_test`, builds and
+  serves the app on port 3100. `playwright.config.ts` runs the desktop and 375px projects in Chromium with reduced
+  motion. Run `npx playwright install chromium` once per machine.
+- **noindex is set in two places:** the root layout's `robots` metadata (HTML pages) and the `X-Robots-Tag` header in
+  `next.config.ts` (every response). `app/robots.ts` allows crawling and lists no sitemap, so crawlers can read the
+  noindex.
+- **Server errors:** `instrumentation.ts` (`onRequestError`) logs every server error with `@kithamm/logger`, with the
+  path, route and digest but never headers. The error pages never show the error's message, digest or stack.
+- **`SOURCE_CODE_URL`:** read per request by `lib/site/source-code.ts`. The source links (footer, demo notice,
+  accessibility statement) render only while it is set to an https URL.

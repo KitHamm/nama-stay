@@ -10,6 +10,8 @@ Postgres on the same box.
 - Production values come from the PM2 ecosystem file's `env_production` block (never in the repo): `DATABASE_URL`,
   `AUTH_SECRET`, `AUTH_URL`, `NEXT_PUBLIC_SITE_URL`, `PORT`, `HOSTNAME=127.0.0.1`.
 - `NEXT_PUBLIC_SITE_URL` is baked in at build and is listed in `REQUIRED_BUILD_ENV` in `scripts/.deploy.env`.
+- `SOURCE_CODE_URL` (optional, `env_production`) is the public source repository (https). It is read per request, so
+  setting it needs no rebuild. Set it once the repository is public; while it is unset, the source links stay hidden.
 - Release order with a migration: `npm run db:deploy:server`, then `npm run build:deploy:server`.
 
 ## One-time server set-up (done by Kit, not by tooling)

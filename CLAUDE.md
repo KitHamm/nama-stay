@@ -27,15 +27,16 @@ workflow and project-kit. See [docs/project-description.md](docs/project-descrip
 
 ## Commands
 
-| Command                                                   | What it does                                                   |
-| --------------------------------------------------------- | -------------------------------------------------------------- |
-| `docker compose --env-file .env.local up -d`              | Start dev and test Postgres                                    |
-| `npm run dev`                                             | Dev server on port 3000                                        |
-| `npm run migrate` / `npm run db:seed`                     | Create and apply a migration / run the seed (creates no users) |
-| `npm run checks`                                          | `next typegen`, ESLint and `tsc`                               |
-| `npm run test:silent` / `npm run test:integration:silent` | Unit tests / integration tests (need `postgres_test`)          |
-| `npm run format` / `npm run format:check`                 | Prettier                                                       |
-| `npm run build:local`                                     | Standalone build in `dist/nama-stay`                           |
+| Command                                                   | What it does                                                                                                                                     |
+| --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `docker compose --env-file .env.local up -d`              | Start dev and test Postgres                                                                                                                      |
+| `npm run dev`                                             | Dev server on port 3000                                                                                                                          |
+| `npm run migrate` / `npm run db:seed`                     | Create and apply a migration / run the seed (creates no users)                                                                                   |
+| `npm run checks`                                          | `next typegen`, ESLint and `tsc`                                                                                                                 |
+| `npm run test:silent` / `npm run test:integration:silent` | Unit tests / integration tests (need `postgres_test`)                                                                                            |
+| `npm run test:a11y`                                       | Accessibility check: Playwright and axe against a production build on port 3100 (needs `postgres_test`; once: `npx playwright install chromium`) |
+| `npm run format` / `npm run format:check`                 | Prettier                                                                                                                                         |
+| `npm run build:local`                                     | Standalone build in `dist/nama-stay`                                                                                                             |
 
 ## Conventions specific to this project
 
@@ -45,3 +46,5 @@ workflow and project-kit. See [docs/project-description.md](docs/project-descrip
   `docs/design/source/` and the token and cost files (`usage.md`).
 - Every model holding visitor or studio data carries a required `demoSessionId`, and DAL queries filter by it (see
   `docs/data-model.md`).
+- The public site's links come from `lib/site/navigation.ts` (one list per role): add a page's link there only once the
+  page exists.
