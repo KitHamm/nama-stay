@@ -9,3 +9,4 @@
 - [x] 9. Book a session page
 - [x] 10. My bookings
 - [x] 11. Back to the booking after creating a demo
+- [ ] 12. Keep the ticked dogs after a refusal

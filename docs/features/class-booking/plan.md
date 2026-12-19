@@ -24,8 +24,10 @@ booking page gates with `requireOwnerPage` itself (the DAL is the boundary; the 
 creating a demo, the credentials view's continue button follows a safe owner `next` instead of always `/account`.
 
 The booking form is one client component, `BookingPanel`, with `useActionState` and the server action passed straight
-to `<form action>`, so it works without JavaScript. Its checkboxes are controlled, so the selection survives every
-failure, and the action returns the selected ids so a no-JS re-render keeps them too. Failures that change the page
+to `<form action>`, so it works without JavaScript. The panel keeps the selection in state, and its checkboxes are
+uncontrolled with `defaultChecked` following that state: React resets a form after its action, and a reset restores
+each box to its default, so the current selection survives every failure (a controlled box whose `checked` prop did not
+change is left unticked by the reset). The action returns the selected ids, so a no-JS re-render ticks them too. Failures that change the page
 (full, started, a dog booked in another tab) call `revalidatePath` on the booking page, so the action's response
 re-renders it with the current state and the panel shows the matching alert and focuses it. Success sets a flash cookie
 and redirects to My bookings, the dog flash pattern. My bookings replaces `/account`'s content: an upcoming table whose
@@ -692,7 +694,8 @@ plus `<Badge tone="accent">Owner joins</Badge>` when `ownerAttends`. Then `<dl c
 with three `<div className="flex gap-4">` rows, `<dt className="w-20 shrink-0 text-ink-muted">` and
 `<dd className="font-medium">`: When (`longWhenLabel`), With (instructor), Capacity (`capacitySummary`).
 
-`DogCheckbox` (client-safe, no state; props `{ dog: BookingDogOption; checked: boolean; onChange: (checked: boolean) => void }`):
+`DogCheckbox` (client-safe, no state; props `{ dog: BookingDogOption; checked: boolean; onChange: (checked: boolean) => void }`).
+Step 12 changes this to an uncontrolled input (`defaultChecked`), so a refusal keeps the ticks:
 
 ```tsx
 <label className="group relative flex min-h-18 cursor-pointer items-center gap-3.5 rounded-lg border-2 border-border-strong bg-surface-raised p-3 transition-colors duration-360 ease-calm hover:border-brand has-checked:border-brand has-checked:bg-brand-soft has-focus-visible:outline-3 has-focus-visible:outline-offset-3 has-focus-visible:outline-focus has-disabled:cursor-not-allowed has-disabled:border-border has-disabled:bg-surface-sunken">
@@ -753,7 +756,8 @@ type BookingPanelProps = {
         - `<div id="booking-hint" aria-live="polite">` holding `capacityHint(spotsLeft, chosen.length)`: a hint is
           `<p className="text-sm text-ink-muted">`; a warning is `AlertBanner tone="warning" live={false}` with the
           body and `ButtonLink href={timetableHref(classSlug)} variant="secondary" size="sm"` "See other sessions".
-          Without JavaScript `chosen` is empty, so the static "N spots left. Choose the dogs who are coming." shows.
+          Without JavaScript the hint is the server's render and does not follow the ticks: on first load `chosen` is
+          empty, so the static "N spots left. Choose the dogs who are coming." shows (step 12 revises this note).
         - the failure alert, when `state` is a failure and the view is `open`: with a problem, `problemCopy` (tone,
           title, body); without (EXPIRED, SERVER, NOT_FOUND), the message as the title, plus
           `<Link href="/sign-in">Create a new demo account</Link>` for EXPIRED, as `DogForm`. `id="booking-error"`.
@@ -918,6 +922,42 @@ Done when: `npm run checks` passes; signed out, Book on a timetable card → sig
 "Continue where you left off" lands on the same session's booking page in the new demo; signing in with an admin
 login from that sign-in page lands on the owner-page notice.
 
+### 12. Keep the ticked dogs after a refusal
+
+Files: `app/book/_components/DogCheckbox.tsx` (change), `app/book/_components/BookingPanel.tsx` (change)
+
+Why: React resets a form after the action passed to `<form action>` finishes. The reset sets each checkbox back to its
+default (`defaultChecked`), and with the step 9 controlled inputs React does not re-sync a box whose `checked` prop did
+not change, so a refusal leaves the boxes unticked while `selected` still holds the dogs. With uncontrolled inputs whose
+`defaultChecked` follows `chosen`, React keeps each box's default in step with the selection on every render, so the
+reset restores exactly the current selection. Do not wrap `formAction` in `startTransition` (tried in the build, it does
+not stop the reset).
+
+`DogCheckbox`:
+
+- Props become `{ dog: BookingDogOption; defaultChecked: boolean; onChange: (checked: boolean) => void }`.
+- On the `<input>`, replace `checked={checked}` with `defaultChecked={defaultChecked}`. Keep `onChange` as it is
+  (`onChange={(event) => onChange(event.target.checked)}`), and change nothing else in the markup.
+- Doc comment: add a sentence, "The input is uncontrolled: its default follows the panel's selection, so the reset React
+  runs after a form action restores the ticks."
+
+`BookingPanel`:
+
+- In the `dogs.map`, pass `defaultChecked={chosen.includes(dog.id)}` instead of `checked={chosen.includes(dog.id)}`.
+  `selected`, `toggle`, `chosen` and the hint stay as they are.
+- Replace the comment above `selected` with: "The selection survives a refusal. With JavaScript it is this state, and
+  each box's defaultChecked follows it so the form reset after the action restores the ticks; without JavaScript the
+  action's response carries it back and the server render ticks the boxes."
+
+Plan text this revises: step 9's "controlled" `DogCheckbox` props and its no-JS note. The no-JS note now reads: without
+JavaScript the hint and the ticks are the server's render: on first load nothing is ticked and the static "N spots left.
+Choose the dogs who are coming." shows; after a refusal the page renders with the submitted dogs ticked (still bookable
+ones only) and the hint for that many dogs. Ticking boxes without JavaScript does not update the hint.
+
+Done when: `npm run checks` passes and `__tests__/unit/app/book/_components/BookingPanel.test.tsx` "shows the refusal's
+alert, focuses it and keeps the selection" passes; in the browser, ticking more dogs than spots and confirming shows the
+refusal with the same boxes still ticked and the warning hint unchanged.
+
 ## Behaviour the tests must cover
 
 Fill plan and demo creation
@@ -954,7 +994,9 @@ Booking page and slot link
 - States: open (hint updates as dogs are ticked, warning and "See other sessions" when too many), Doga's "You join
   in." alert, already-booked dogs disabled with "Already booked in this session", full with up to 3 same-class
   sessions with spots in the next 7 days (none shown when there are none), started, no live dogs.
-- Errors focus the alert; the selection is kept after a refusal; without JavaScript the static hint shows.
+- Errors focus the alert; after a refusal the ticked boxes stay ticked (the form reset restores them) and the hint
+  matches them; a dog booked in another tab drops out of the kept selection; without JavaScript the first load shows the
+  static hint and a refusal re-renders with the submitted, still bookable dogs ticked.
 - `/book?slot&at`: a valid pair resolves to the visitor's own session (redirect to `/book/<id>`); unknown slug,
   malformed or non-canonical instant, missing or repeated params → 404; a past pair with no session shows the started
   state.
