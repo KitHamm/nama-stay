@@ -8,6 +8,9 @@ import { toError } from "@/lib/to-error";
 // Ids only: never subjects, bodies, addresses or dog names.
 const log = createLogger("ownerEmail");
 
+// The action waits for the send before it redirects, so a slow provider must not hold up the flash for long.
+const SEND_TIMEOUT_MS = 5_000;
+
 /**
  * Sends `content` from the studio to the demo session's owner login, as its name and address stand. Best effort: call
  * it only after the action's own write has committed (a provider can't join a database transaction). It never throws:
@@ -27,10 +30,20 @@ export async function sendOwnerEmail(
 			log.warn("Skipped an email, owner login not found", { userId: scope.ownerUserId, ...context });
 			return;
 		}
-		await mailer.send(
-			{ from: STUDIO_ADDRESS, to: { name: owner.name, address: owner.email }, ...content },
-			{ demoSessionId: scope.demoSessionId },
-		);
+		let timer: ReturnType<typeof setTimeout> | undefined;
+		try {
+			await Promise.race([
+				mailer.send(
+					{ from: STUDIO_ADDRESS, to: { name: owner.name, address: owner.email }, ...content },
+					{ demoSessionId: scope.demoSessionId },
+				),
+				new Promise<never>((_, reject) => {
+					timer = setTimeout(() => reject(new Error("Email send timed out")), SEND_TIMEOUT_MS);
+				}),
+			]);
+		} finally {
+			clearTimeout(timer);
+		}
 		log.info("Sent an email", { userId: scope.ownerUserId, ...context });
 	} catch (error) {
 		log.error("Failed to send an email", { userId: scope.ownerUserId, ...context }, toError(error));

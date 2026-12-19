@@ -24,7 +24,7 @@ export default async function InboxMessagePage({ params }: PageProps<"/inbox/[id
 	const email = await findInboxEmail(id);
 	if (!email) notFound();
 	return (
-		<div className="mx-auto w-full max-w-narrow px-5 pt-10 pb-16">
+		<div className="mx-auto w-full max-w-inbox px-5 pt-10 pb-16">
 			<nav aria-label="Breadcrumb" className="mb-4 text-sm">
 				<Link href={INBOX_PATH} className="inline-flex min-h-11 items-center gap-1.5">
 					<BackIcon className="size-4" />
