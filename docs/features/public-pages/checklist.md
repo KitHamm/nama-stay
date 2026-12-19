@@ -1,7 +1,7 @@
 - [x] 1. Check the images
 - [x] 2. Tokens, fonts and base styles
 - [x] 3. UI kit additions
-- [ ] 4. Site helpers and content
+- [x] 4. Site helpers and content
 - [ ] 5. Site header, drawer and layout
 - [ ] 6. Footer
 - [ ] 7. Metadata, robots and noindex
