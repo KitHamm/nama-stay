@@ -8,4 +8,4 @@
 - [x] 8. Book and Full on timetable cards
 - [x] 9. Book a session page
 - [x] 10. My bookings
-- [ ] 11. Back to the booking after creating a demo
+- [x] 11. Back to the booking after creating a demo
