@@ -11,7 +11,7 @@ export function roleHome(role: Role): "/admin" | "/account" {
 /** The role a protected path needs, or null for a public path. */
 export function requiredRole(pathname: string): Role | null {
 	if (/^\/admin(\/|$)/.test(pathname)) return "ADMIN";
-	if (/^\/account(\/|$)/.test(pathname)) return "OWNER";
+	if (/^\/(account|dogs)(\/|$)/.test(pathname)) return "OWNER";
 	return null;
 }
 
