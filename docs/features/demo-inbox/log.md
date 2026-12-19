@@ -14,3 +14,5 @@
 - 2026-12-19 21:33 tests needed: __tests__/unit/app/inbox/page.test.tsx fails because requireUserPage is mocked without a session (the page now reads session.user.role for feedback #7), and its error boundary test expects "We could not load the inbox." where feedback #2 now says "We could not load this page." and adds a "Back to inbox" link. Update the mock to return an owner and an admin session, and the boundary's copy and link expectations
 - 2026-12-19 21:34 tests: tests needed about __tests__/unit/app/inbox/page.test.tsx (session mock for requireUserPage, boundary copy and Back to inbox link) - done
 - 2026-12-19 21:40 kit: requested changes, round 2 (2 requests)
+- 2026-12-19 21:44 build: feedback #9 - "Back to inbox" renders only when the pathname is not /inbox (usePathname in app/inbox/error.tsx), so the inbox list's error state offers Try again only; the message page keeps the link
+- 2026-12-19 21:44 build: feedback #8 waits for Kit: it changes docs/features/demo-inbox/description.md, which the builder may not edit (gate-protected)
