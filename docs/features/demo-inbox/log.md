@@ -1,2 +1,3 @@
 - 2026-12-19 20:52 kit: description agreed
 - 2026-12-19 20:59 spec: plan written
+- 2026-12-19 21:05 build: tests needed: __tests__/unit/lib/site/navigation.test.ts and __tests__/unit/components/SiteHeader.test.tsx fail because the plan adds Inbox to the owner and admin navs (owner list includes Inbox before My account; admin list includes Inbox after Studio admin; "never links an unbuilt page" must no longer count inbox as unbuilt)
