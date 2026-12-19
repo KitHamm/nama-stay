@@ -45,7 +45,7 @@ Admin: opens Inbox from the admin nav and sees the same list and messages.
 When something goes wrong:
 - No messages: empty state "No messages yet" / "Booking confirmations, cancellations and contact form messages will
   appear here." with "View timetable".
-- Inbox can't load: error alert "We could not load the inbox." with "Try again".
+- Inbox can't load: error alert "We could not load this page." with "Try again" and "Back to inbox".
 - Unknown message id, or another demo's: 404.
 - Marking read fails: nothing shown; the message stays "New" and is marked next time it's opened.
 - Sending fails after a booking or cancellation: see Rules; the visitor sees the normal flash and no email.
@@ -115,6 +115,8 @@ Differs from the design:
   starts empty.
 - Owner nav keeps "My account" (no separate "My bookings" link); Inbox sits before it.
 - Contact form messages are not sent by this feature.
+- The info alert and the empty-state explanation show to owners only; admins see the list and the empty-state title and
+  link (the design shows both to every role).
 
 ## Done when
 - Kit books Biscuit into a session, opens Inbox, sees "Booking confirmed: …" marked New with the right class, time,
