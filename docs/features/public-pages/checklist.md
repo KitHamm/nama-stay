@@ -1,4 +1,4 @@
-- [ ] 1. Check the images
+- [x] 1. Check the images
 - [ ] 2. Tokens, fonts and base styles
 - [ ] 3. UI kit additions
 - [ ] 4. Site helpers and content

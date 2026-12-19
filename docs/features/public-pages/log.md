@@ -1,2 +1,3 @@
 - 2026-12-19 10:34 kit: description agreed
 - 2026-12-19 10:49 spec: plan written
+- 2026-12-19 11:36 build: step 1 images all present and committed at the stated sizes (14 files, the plan says 13; the list is the same)
