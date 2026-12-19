@@ -3,3 +3,4 @@
 - 2026-12-19 14:01 build: tests needed: test:silent fails in 9 existing tests that the plan changes on purpose: __tests__/unit/lib/site/navigation.test.ts (guest and owner label lists, "timetable" in the never-linked list), __tests__/unit/components/SiteHeader.test.tsx (UNBUILT pattern and expected link lists), __tests__/unit/app/pages.test.tsx (404 secondary button is now "View timetable"). Test writer to update them.
 - 2026-12-19 14:05 tests: tests needed about the nine existing tests the plan changes (navigation, SiteHeader, pages 404) - done, updated those expectations and added footer and admin-nav cases
 - 2026-12-19 14:10 pr: advisories issue #8
+- 2026-12-19 15:00 kit: requested changes, round 1 (7 requests)
