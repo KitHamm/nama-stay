@@ -1,4 +1,4 @@
-Tests written up to: PENDING
+Tests written up to: 04298e12cae6ce1a1ef67abd037fec70d8b011df
 
 ## Covered
 - Nav lists with Inbox (owner before My account, admin after Studio admin, none for guests), inbox no longer "unbuilt" (existing tests updated as the plan says) - `__tests__/unit/lib/site/navigation.test.ts`, `__tests__/unit/components/SiteHeader.test.tsx` (unit)
