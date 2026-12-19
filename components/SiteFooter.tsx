@@ -66,7 +66,8 @@ function FullFooter({ role, source }: { role: Role | null; source: string | null
 							<br />
 							<a href="mailto:hello@nama-stay.example" className={LINK}>
 								hello@nama-stay.example
-							</a>
+							</a>{" "}
+							(not a real address)
 						</p>
 					</div>
 				</div>
