@@ -6,6 +6,6 @@
 - [x] 6. Removing a booked dog
 - [x] 7. UI kit additions
 - [x] 8. Book and Full on timetable cards
-- [ ] 9. Book a session page
+- [x] 9. Book a session page
 - [ ] 10. My bookings
 - [ ] 11. Back to the booking after creating a demo
