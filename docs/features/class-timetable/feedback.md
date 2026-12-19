@@ -6,3 +6,6 @@
 - [x] 5. The "Try the demo" entry is gone from the home page body (`app/page.tsx:43`): both buttons became timetable or classes links. Check that `/sign-in` stays prominent in the header or footer; if it doesn't, make it discoverable (e.g. restore a demo sign-in call to action). (advisory finding 5)
 - [x] 6. Empty-state and skeleton sizes are hand-tuned (`app/timetable/loading.tsx:13`: `h-6.5`, `h-24`, `h-18`). Check the skeleton card heights against `SessionCard` and align them so the page doesn't shift as the week loads. (advisory finding 6)
 - [x] 7. Timetable title and description are generic (`app/timetable/page.tsx:9`): "Timetable" renders as "Timetable · Nama-Stay". Change the title to "Dog yoga timetable". Leave the canonical as it is. (advisory finding 7)
+
+## Round 2 (2026-12-19)
+- [ ] 8. Timetable > change the class filter: the new live region may not be announced (`app/timetable/page.tsx:34`): the `<p aria-live="polite">` is rendered with its text already inside the page that replaces the loading skeleton, so some screen reader and browser pairs may stay silent. Use a more reliable pattern: an empty, always-mounted live region in `layout.tsx` that gets the summary, or put the count in a heading linked to the results. (advisory finding 8)

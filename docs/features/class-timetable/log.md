@@ -12,3 +12,4 @@
 - 2026-12-19 14:18 build: feedback #7 - page title "Dog yoga timetable" (the canonical path is unchanged)
 - 2026-12-19 14:18 build: feedback #5 - checked, no change: Sign in stays in the header for signed-out visitors (SiteHeader, the desktop row and the drawer footer)
 - 2026-12-19 14:19 build: fix - test:silent failed on SessionCard "uses the sunken style only when full": my feedback #4 edit dropped the space before the full-state class, so the classes ran together; restored the space
+- 2026-12-19 14:26 kit: requested changes, round 2 (1 requests)
