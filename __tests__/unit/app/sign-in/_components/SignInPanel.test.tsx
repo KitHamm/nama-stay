@@ -46,6 +46,33 @@ describe("SignInPanel", () => {
 		expect(screen.getByText(/only this once/)).toBeInTheDocument();
 	});
 
+	describe("after creating a demo from a booking link", () => {
+		async function create(next: string) {
+			createDemoAccount.mockResolvedValue({ ok: true, message: "Demo account created", payload: credentials });
+			render(<SignInPanel notice={null} next={next} />);
+			await userEvent.click(screen.getByRole("button", { name: "Create a 24-hour demo account" }));
+			await screen.findByText(credentials.ownerEmail);
+		}
+
+		it("continues where you left off, to the booking path", async () => {
+			await create("/book?slot=tue-senior&at=2026-12-22T09:30:00.000Z");
+			expect(screen.getByRole("link", { name: "Continue where you left off" })).toHaveAttribute(
+				"href",
+				"/book?slot=tue-senior&at=2026-12-22T09:30:00.000Z",
+			);
+			expect(screen.queryByRole("link", { name: /Continue to my account/ })).not.toBeInTheDocument();
+		});
+
+		it.each([
+			["an absolute URL", "https://evil.example/x"],
+			["a protocol-relative URL", "//evil.example"],
+			["an admin-only path", "/admin/x"],
+		])("falls back to Continue to my account for %s", async (_label, next) => {
+			await create(next);
+			expect(screen.getByRole("link", { name: "Continue to my account" })).toHaveAttribute("href", "/account");
+		});
+	});
+
 	it("shows the limit message and stays usable", async () => {
 		const message =
 			"You've created several demo accounts recently. Try again in about 12 minutes, or sign in with one you already have.";

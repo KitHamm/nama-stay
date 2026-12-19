@@ -54,9 +54,28 @@ describe("SessionCard", () => {
 		expect(screen.getByRole("article")).not.toHaveClass("bg-surface-sunken");
 	});
 
-	it("has no Book or Full button", () => {
+	it("has no Book or Full button without a bookHref", () => {
 		render(<SessionCard session={session()} dayLabel="d" spotsLeft={0} />);
 		expect(screen.queryByRole("button")).not.toBeInTheDocument();
+		expect(screen.queryByRole("link")).not.toBeInTheDocument();
+	});
+
+	it("shows a Book link to bookHref with the session as screen-reader context", () => {
+		render(<SessionCard session={session()} dayLabel="Sat 18 Jul" spotsLeft={3} bookHref="/book/s1" />);
+		const link = screen.getByRole("link", { name: /^Book\s?Puppy Flow, Sat 18 Jul at 09:30$/ });
+		expect(link).toHaveAttribute("href", "/book/s1");
+		expect(screen.queryByRole("button")).not.toBeInTheDocument();
+	});
+
+	it("shows Book, not Full, for the last spot", () => {
+		render(<SessionCard session={session()} dayLabel="d" spotsLeft={1} bookHref="/book/s1" />);
+		expect(screen.getByRole("link", { name: /^Book/ })).toBeInTheDocument();
+	});
+
+	it("shows a disabled Full button, not a link, when full", () => {
+		render(<SessionCard session={session()} dayLabel="Sat 18 Jul" spotsLeft={0} bookHref="/book/s1" />);
+		const button = screen.getByRole("button", { name: "Full: Puppy Flow, Sat 18 Jul at 09:30" });
+		expect(button).toHaveAttribute("aria-disabled", "true");
 		expect(screen.queryByRole("link")).not.toBeInTheDocument();
 	});
 });

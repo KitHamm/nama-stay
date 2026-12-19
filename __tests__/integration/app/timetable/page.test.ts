@@ -37,14 +37,14 @@ describe("timetable page against the database", () => {
 	});
 	afterEach(() => vi.useRealTimers());
 
-	it("shows the signed-out template at full capacity without reading the database", async () => {
+	it("shows the signed-out template with the fill plan's spots without reading the database", async () => {
 		getSignedInUser.mockResolvedValue(null);
 		const sessions = vi.spyOn(prisma.classSession, "findMany");
 		const types = vi.spyOn(prisma.classType, "findMany");
 		const html = await pageHtml();
 		expect(cardLabels(html).length).toBeGreaterThan(0);
-		expect(html).not.toMatch(/Only \d left/);
-		expect(html).not.toContain(">Full<");
+		expect(html).toMatch(/Only \d left/);
+		expect(html).toContain(">Full<");
 		expect(sessions).not.toHaveBeenCalled();
 		expect(types).not.toHaveBeenCalled();
 	});
@@ -63,6 +63,7 @@ describe("timetable page against the database", () => {
 	it("changes the spots shown for that demo only when a capacity changes", async () => {
 		const a = await create("ip-1");
 		const b = await create("ip-2");
+		await prisma.booking.deleteMany({ where: { demoSessionId: a } });
 		await prisma.classSession.updateMany({ where: { demoSessionId: a }, data: { capacity: 1 } });
 
 		asOwner(a);
@@ -70,22 +71,56 @@ describe("timetable page against the database", () => {
 		expect(cardLabels(forA).length).toBeGreaterThan(0);
 		expect(forA.match(/Only 1 left/g)).toHaveLength(cardLabels(forA).length);
 
+		// The fill plan itself leaves some sessions on 1 spot (Thu Puppy Flow), so other demos show fewer than every card.
 		asOwner(b);
-		expect(await pageHtml()).not.toContain("Only 1 left");
+		const forB = await pageHtml();
+		expect(forB.match(/Only 1 left/g)?.length ?? 0).toBeLessThan(cardLabels(forB).length);
 
 		getSignedInUser.mockResolvedValue(null);
-		expect(await pageHtml()).not.toContain("Only 1 left");
+		const signedOut = await pageHtml();
+		expect(signedOut.match(/Only 1 left/g)?.length ?? 0).toBeLessThan(cardLabels(signedOut).length);
 	});
 
 	it("shows Full with the sunken style when a demo's capacity is 0", async () => {
 		const a = await create("ip-1");
+		await prisma.booking.deleteMany({ where: { demoSessionId: a } });
 		await prisma.classSession.updateMany({ where: { demoSessionId: a }, data: { capacity: 0 } });
 		asOwner(a);
 		const html = await pageHtml();
 		const count = cardLabels(html).length;
 		expect(count).toBeGreaterThan(0);
-		expect(html.match(/>Full</g)).toHaveLength(count);
+		// Each full card has the Full badge and the disabled Full button.
+		expect(html.match(/>Full</g)).toHaveLength(count * 2);
 		expect(html.match(/<article [^>]*bg-surface-sunken/g)).toHaveLength(count);
+	});
+
+	it("links Book to the session's own id for a signed-in owner and to sign-in with the slot for a visitor", async () => {
+		const a = await create("ip-1");
+		asOwner(a);
+		const own = await prisma.classSession.findMany({ where: { demoSessionId: a }, select: { id: true } });
+		const hrefs = [...(await pageHtml()).matchAll(/<a [^>]*href="(\/book\/[^"]*)"/g)].map((m) => m[1]);
+		expect(hrefs.length).toBeGreaterThan(0);
+		for (const href of hrefs) expect(own.map((s) => s.id)).toContain(href.replace("/book/", ""));
+
+		getSignedInUser.mockResolvedValue(null);
+		const out = await pageHtml();
+		expect(out).not.toMatch(/href="\/book\/[^"]/);
+		expect(out).toMatch(/href="\/sign-in\?need=owner&amp;next=%2Fbook%3Fslot%3D[a-z-]+%26at%3D[^"]+"/);
+	});
+
+	it("shows more spots on the timetable once a booking is removed", async () => {
+		const a = await create("ip-1");
+		asOwner(a);
+		const session = await prisma.classSession.findFirstOrThrow({
+			where: { demoSessionId: a, weeklySlot: { slug: "thu-puppy" }, startsAt: { gt: NOW } },
+			orderBy: { startsAt: "asc" },
+		});
+		const before = await pageHtml();
+		expect(before).toContain("Only 1 left");
+		const regular = await prisma.bookingDog.findFirstOrThrow({ where: { classSessionId: session.id } });
+		await prisma.booking.delete({ where: { id: regular.bookingId } });
+		const after = await pageHtml();
+		expect(after.match(/Only 2 left/g)?.length ?? 0).toBeGreaterThan(before.match(/Only 2 left/g)?.length ?? 0);
 	});
 
 	it("filters on the visitor's own class types and ignores an unknown slug", async () => {
@@ -101,6 +136,7 @@ describe("timetable page against the database", () => {
 
 	it("shows the empty week state when the demo has no sessions", async () => {
 		const a = await create("ip-1");
+		await prisma.booking.deleteMany({ where: { demoSessionId: a } });
 		await prisma.classSession.deleteMany({ where: { demoSessionId: a } });
 		asOwner(a);
 		expect(await pageHtml()).toContain("Nothing on in the next seven days");

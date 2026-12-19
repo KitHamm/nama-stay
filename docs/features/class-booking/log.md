@@ -2,3 +2,5 @@
 - 2026-12-19 17:50 spec: plan written
 - 2026-12-19 19:25 build: book/page.tsx calls connection() and new Date() where the plan used Date.now(), because the react-hooks purity rule rejects Date.now during render
 - 2026-12-19 19:25 tests needed: __tests__/unit/app/timetable/page.test.tsx fails (server-only imported from a client module) because the timetable page now calls getSignedInUser from @/lib/dal (step 8); the test should mock @/lib/dal's getSignedInUser and read bookedDogs and slotSlug, as the plan's existing-tests list says
+- 2026-12-19 19:37 tests: tests needed about __tests__/unit/app/timetable/page.test.tsx failing on server-only via getSignedInUser - done, it now mocks @/lib/dal's getSignedInUser and gives each session bookedDogs and slotSlug
+- 2026-12-19 19:37 tests: __tests__/unit/app/book/_components/BookingPanel.test.tsx "shows the refusal's alert, focuses it and keeps the selection" fails - the panel's controlled checkboxes are unticked after a refusal (the form action resets the form and the checked DOM state is not restored), description.md says the selection is kept; DogForm dispatches inside startTransition to avoid this reset

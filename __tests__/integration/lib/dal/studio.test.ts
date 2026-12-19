@@ -39,6 +39,7 @@ describe("studio DAL against the database", () => {
 		const a = await create("ip-1");
 		const b = await create("ip-2");
 		await prisma.classType.updateMany({ where: { demoSessionId: b, slug: "puppy-flow" }, data: { name: "Other studio" } });
+		await prisma.booking.deleteMany({ where: { demoSessionId: b } });
 		await prisma.classSession.deleteMany({ where: { demoSessionId: b } });
 		signInAs("OWNER", a);
 		expect((await listClassTypes()).map((c) => c.name)).not.toContain("Other studio");

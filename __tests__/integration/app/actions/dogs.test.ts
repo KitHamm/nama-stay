@@ -78,7 +78,8 @@ describe("dog actions against the database", () => {
 		logCalls.length = 0;
 		await resetDatabase();
 		studio = await makeStudio("ip-1");
-		// Start every test with no starter dogs, so counts are the test's own.
+		// Start every test with no starter dogs or regulars, so counts are the test's own. Bookings go first: they hold dogs.
+		await prisma.booking.deleteMany();
 		await prisma.dog.deleteMany();
 		signInAs(studio.ownerId, "OWNER", studio.demoSessionId);
 	});
@@ -392,9 +393,95 @@ describe("dog actions against the database", () => {
 			for (const id of ["nope", "", "y".repeat(65)]) expect(await removeDog(id)).toMatchObject({ ok: false, message: GONE });
 		});
 
+		describe("with bookings", () => {
+			const HOUR = 3_600_000;
+
+			async function sessionAt(hoursFromNow: number, skip = 0) {
+				const sessions = await prisma.classSession.findMany({
+					where: { demoSessionId: studio.demoSessionId },
+					orderBy: { id: "asc" },
+					skip,
+					take: 1,
+				});
+				const startsAt = new Date(Date.now() + hoursFromNow * HOUR + (skip + 1) * 13 * 60_000);
+				return prisma.classSession.update({
+					where: { id: sessions[0].id },
+					data: { startsAt, endsAt: new Date(startsAt.getTime() + HOUR), capacity: 6 },
+				});
+			}
+
+			async function bookDogs(sessionId: string, dogIds: string[]) {
+				return prisma.booking.create({
+					data: {
+						demoSessionId: studio.demoSessionId,
+						classSessionId: sessionId,
+						ownerUserId: studio.ownerId,
+						dogs: {
+							create: dogIds.map((dogId) => ({ dogId, demoSessionId: studio.demoSessionId, classSessionId: sessionId })),
+						},
+					},
+				});
+			}
+
+			it("deletes a dog with only upcoming bookings, drops its rows and deletes a booking left empty", async () => {
+				const dog = await ownDog();
+				const session = await sessionAt(48);
+				const booking = await bookDogs(session.id, [dog.id]);
+				await expect(removeDog(dog.id)).rejects.toThrow("REDIRECT:/dogs");
+				expect(await prisma.dog.findUnique({ where: { id: dog.id } })).toBeNull();
+				expect(await prisma.bookingDog.count({ where: { classSessionId: session.id } })).toBe(0);
+				expect(await prisma.booking.findUnique({ where: { id: booking.id } })).toBeNull();
+			});
+
+			it("keeps a shared booking for the other dog", async () => {
+				const dog = await ownDog();
+				const keep = await ownDog("Juniper");
+				const session = await sessionAt(48);
+				const booking = await bookDogs(session.id, [dog.id, keep.id]);
+				await expect(removeDog(dog.id)).rejects.toThrow("REDIRECT:/dogs");
+				const rows = await prisma.bookingDog.findMany({ where: { bookingId: booking.id } });
+				expect(rows.map((r) => r.dogId)).toEqual([keep.id]);
+				expect(await prisma.booking.findUnique({ where: { id: booking.id } })).not.toBeNull();
+			});
+
+			it("leaves other dogs' and the regulars' bookings alone", async () => {
+				const dog = await ownDog();
+				const session = await sessionAt(48);
+				await bookDogs(session.id, [dog.id]);
+				const before = await prisma.bookingDog.count({ where: { dog: { ownerUserId: null } } });
+				await expect(removeDog(dog.id)).rejects.toThrow("REDIRECT:/dogs");
+				expect(await prisma.bookingDog.count({ where: { dog: { ownerUserId: null } } })).toBe(before);
+			});
+
+			it("soft-deletes a dog with a past booking, keeping its past row and dropping its upcoming ones", async () => {
+				const dog = await ownDog();
+				const past = await sessionAt(-24, 0);
+				const upcoming = await sessionAt(48, 1);
+				await bookDogs(past.id, [dog.id]);
+				const upcomingBooking = await bookDogs(upcoming.id, [dog.id]);
+				await expect(removeDog(dog.id)).rejects.toThrow("REDIRECT:/dogs");
+				const stored = await prisma.dog.findUniqueOrThrow({ where: { id: dog.id } });
+				expect(stored.removedAt).not.toBeNull();
+				expect(stored.name).toBe("Biscuit");
+				expect(await prisma.bookingDog.count({ where: { dogId: dog.id, classSessionId: past.id } })).toBe(1);
+				expect(await prisma.bookingDog.count({ where: { dogId: dog.id, classSessionId: upcoming.id } })).toBe(0);
+				expect(await prisma.booking.findUnique({ where: { id: upcomingBooking.id } })).toBeNull();
+			});
+
+			it("does not count a soft-deleted dog toward the cap, and answers a second removal as gone", async () => {
+				const dog = await ownDog();
+				const past = await sessionAt(-24);
+				await bookDogs(past.id, [dog.id]);
+				await expect(removeDog(dog.id)).rejects.toThrow("REDIRECT:/dogs");
+				expect(await removeDog(dog.id)).toMatchObject({ ok: false, code: "NOT_FOUND", message: GONE });
+				expect(await liveCount(studio)).toBe(0);
+			});
+		});
+
 		it("returns the save-failed message on a database failure and keeps the dog", async () => {
 			const dog = await ownDog();
-			const spy = vi.spyOn(prisma.dog, "delete").mockRejectedValueOnce(new Error("db down"));
+			// The removal runs in a transaction, so a failure anywhere in it is a rejected transaction.
+			const spy = vi.spyOn(prisma, "$transaction").mockRejectedValueOnce(new Error("db down"));
 			try {
 				expect(await removeDog(dog.id)).toMatchObject({
 					ok: false,
