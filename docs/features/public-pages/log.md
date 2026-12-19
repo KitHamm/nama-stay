@@ -9,3 +9,4 @@
 - 2026-12-19T12:17 kit: requested changes, round 1 (3 requests)
 - 2026-12-19 12:18 build: feedback #1 - AccountActions component in SiteHeader.tsx renders the desktop and drawer account actions, with a block flag
 - 2026-12-19 12:19 build: feedback #2 - MobileMenu closes the dialog when the viewport reaches 64rem (matchMedia change)
+- 2026-12-19 12:19 build: feedback #3 - nav bar links are rounded-full in both current and non-current states
