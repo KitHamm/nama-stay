@@ -40,6 +40,7 @@ STEPS_CHECKS=(
 	"ui tokens|node scripts/check-ui-tokens.mjs --base ${DEV_BRANCH:-dev}"
 	"unit tests|npm run test:silent --if-present"
 	"integration tests|npm run test:integration:silent --if-present"
+        "accessibility|npm run test:a11y"
 )
 # The feature workflow's gate runs these same STEPS_CHECKS: a feature's checks.json names them by label.
 

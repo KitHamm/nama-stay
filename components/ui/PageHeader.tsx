@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { Eyebrow } from "@/components/ui/Eyebrow";
 
 type PageHeaderProps = { eyebrow?: string; title: string; lead?: ReactNode };
 
@@ -6,7 +7,7 @@ type PageHeaderProps = { eyebrow?: string; title: string; lead?: ReactNode };
 export function PageHeader({ eyebrow, title, lead }: PageHeaderProps) {
 	return (
 		<header className="mx-auto w-full max-w-6xl px-5 pt-12 pb-8">
-			{eyebrow ? <p className="text-xs font-semibold tracking-eyebrow text-accent uppercase">{eyebrow}</p> : null}
+			{eyebrow ? <Eyebrow>{eyebrow}</Eyebrow> : null}
 			<h1 className="mt-2 text-3xl sm:text-4xl">{title}</h1>
 			{lead ? <p className="mt-4 max-w-2xl text-lg">{lead}</p> : null}
 		</header>

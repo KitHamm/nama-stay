@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const { getSignedInUser, switchDemoRole, signOutAction } = vi.hoisted(() => ({
@@ -8,36 +8,66 @@ const { getSignedInUser, switchDemoRole, signOutAction } = vi.hoisted(() => ({
 }));
 vi.mock("@/lib/dal", () => ({ getSignedInUser }));
 vi.mock("@/app/actions/auth", () => ({ switchDemoRole, signOutAction }));
+vi.mock("next/navigation", () => ({ usePathname: () => "/" }));
 vi.mock("next/image", () => ({
 	default: ({ alt }: { alt: string }) => <span role="img" aria-label={alt} />,
 }));
 
 const { SiteHeader } = await import("@/components/SiteHeader");
 
+const UNBUILT = /timetable|contact|my dogs|inbox|schedule|gallery/i;
+
 describe("SiteHeader", () => {
 	beforeEach(() => {
 		vi.clearAllMocks();
 	});
 
-	it("offers Sign in when signed out", async () => {
+	it("offers Sign in and the guest links when signed out", async () => {
 		getSignedInUser.mockResolvedValue(null);
-		render(await SiteHeader());
-		expect(screen.getByRole("link", { name: "Sign in" })).toHaveAttribute("href", "/sign-in");
+		const { container } = render(await SiteHeader());
+		expect(screen.getAllByRole("link", { name: "Sign in" })[0]).toHaveAttribute("href", "/sign-in");
+		const nav = screen.getByRole("navigation", { name: "Main" });
+		expect(
+			within(nav)
+				.getAllByRole("link")
+				.map((l) => l.textContent),
+		).toEqual(["Classes", "Instructors", "FAQ"]);
 		expect(screen.queryByRole("button", { name: "Sign out" })).not.toBeInTheDocument();
 		expect(screen.queryByRole("button", { name: /Switch to/ })).not.toBeInTheDocument();
+		expect(container.querySelector("header")).toHaveClass("bg-surface");
 	});
 
-	it("offers the switch to studio admin and sign out to an owner", async () => {
-		getSignedInUser.mockResolvedValue({ id: "o1", role: "OWNER", demoSessionId: "d1" });
+	it("shows an owner their links, name, role switch and Sign out", async () => {
+		getSignedInUser.mockResolvedValue({ id: "o1", role: "OWNER", name: "Olive Owner", demoSessionId: "d1" });
 		render(await SiteHeader());
-		expect(screen.getByRole("button", { name: "Switch to studio admin" })).toBeInTheDocument();
-		expect(screen.getByRole("button", { name: "Sign out" })).toBeInTheDocument();
+		const nav = screen.getByRole("navigation", { name: "Main" });
+		expect(
+			within(nav)
+				.getAllByRole("link")
+				.map((l) => l.textContent),
+		).toEqual(["Classes", "Instructors", "FAQ", "My account"]);
+		expect(screen.getByText("Olive Owner")).toBeInTheDocument();
+		expect(screen.getAllByRole("button", { name: "Switch to studio admin" }).length).toBeGreaterThan(0);
+		expect(screen.getAllByRole("button", { name: "Sign out" }).length).toBeGreaterThan(0);
 		expect(screen.queryByRole("link", { name: "Sign in" })).not.toBeInTheDocument();
 	});
 
-	it("offers the switch to dog owner to an admin", async () => {
-		getSignedInUser.mockResolvedValue({ id: "a1", role: "ADMIN", demoSessionId: "d1" });
+	it("shows an admin Studio admin, Public site, the raised style, role switch and Sign out", async () => {
+		getSignedInUser.mockResolvedValue({ id: "a1", role: "ADMIN", name: "Ada Admin", demoSessionId: "d1" });
+		const { container } = render(await SiteHeader());
+		const nav = screen.getByRole("navigation", { name: "Main" });
+		expect(within(nav).getByRole("link", { name: "Studio admin" })).toHaveAttribute("href", "/admin");
+		expect(within(nav).getByRole("link", { name: "Public site" })).toHaveAttribute("href", "/");
+		expect(within(nav).queryByRole("link", { name: "Classes" })).not.toBeInTheDocument();
+		expect(screen.getByText("Ada Admin")).toBeInTheDocument();
+		expect(screen.getAllByRole("button", { name: "Switch to dog owner" }).length).toBeGreaterThan(0);
+		expect(screen.getAllByRole("button", { name: "Sign out" }).length).toBeGreaterThan(0);
+		expect(container.querySelector("header")).toHaveClass("bg-surface-raised");
+	});
+
+	it.each([null, "OWNER", "ADMIN"] as const)("never links to an unbuilt page for %s", async (role) => {
+		getSignedInUser.mockResolvedValue(role ? { id: "u", role, name: "N", demoSessionId: "d" } : null);
 		render(await SiteHeader());
-		expect(screen.getByRole("button", { name: "Switch to dog owner" })).toBeInTheDocument();
+		for (const link of screen.getAllByRole("link")) expect(link.textContent ?? "").not.toMatch(UNBUILT);
 	});
 });

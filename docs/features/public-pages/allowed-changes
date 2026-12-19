@@ -1,0 +1,5 @@
+# Exceptions the gate allows for this feature, approved with the plan. One "<rule> <target>" per line.
+# Reasons are in plan.md, "Changes at a glance".
+config playwright.config.ts
+config scripts/pr-gate.config.sh
+scripts package.json

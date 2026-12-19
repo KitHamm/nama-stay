@@ -1,11 +1,15 @@
 import type { ComponentProps } from "react";
 
-type CardProps = ComponentProps<"div"> & { emphasis?: boolean };
+type CardProps = ComponentProps<"div"> & { emphasis?: boolean; as?: "div" | "article" };
 
-/** A surface for grouped content. `emphasis` gives the brand-coloured outline for the one card a page is about. */
-export function Card({ emphasis, className, ...rest }: CardProps) {
+/**
+ * A surface for grouped content. `emphasis` gives the brand-coloured outline for the one card a page is about.
+ * `as="article"` renders the same surface as an article, for a card that is a self-contained piece of content.
+ */
+export function Card({ emphasis, as = "div", className, ...rest }: CardProps) {
+	const Tag = as;
 	return (
-		<div
+		<Tag
 			className={`rounded-lg bg-surface-raised p-6 shadow-soft ${emphasis ? "border-2 border-brand" : "border border-border"} ${className ?? ""}`}
 			{...rest}
 		/>
