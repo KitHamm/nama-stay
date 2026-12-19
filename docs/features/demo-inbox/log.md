@@ -22,3 +22,4 @@
 - 2026-12-19 22:05 fix: accessibility failed on "Home and /admin as admin" (phone) because the "Studio admin" link was not in the page; the error context showed the owner's footer (My account) on / after the role switch - no code change, rerunning npm run test:a11y gave 46 passed, so the failure reads as intermittent
 - 2026-12-19 22:14 gate: accessibility failed (fail streak 2)
 - 2026-12-19 22:40 fix: the intermittent phone admin a11y failure was real - proxy.ts re-set the session cookie on every response, so a link prefetch sent before the role switch could finish after it and restore the owner cookie (7 of 20 runs failed); prefetches now skip the proxy (30 of 30 pass)
+- 2026-12-19 22:33 kit: requested changes, round 3 (1 requests)
