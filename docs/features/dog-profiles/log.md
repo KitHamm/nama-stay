@@ -8,3 +8,5 @@
 - 2026-12-19 16:26 spec: plan updated for the plan problem about the unsaved-changes guard on the dog form (feedback.md #5): steps 11 and 12
 - 2026-12-19 16:34 build: feedback #1 - LiveStatus clears the live region on unmount, so a repeated flash is announced again
 - 2026-12-19 16:34 build: feedback #4 - same change as #1 (LiveStatus clears on unmount, so an identical flash is a real change)
+- 2026-12-19 16:34 build: feedback #2 - DogAvatar adds the className only when given (no trailing space); DogCard picks the notes colour in a variable, no cn helper
+- 2026-12-19 16:34 build: feedback #3 - left migration_lock.toml as Prisma 7 writes it (its header comments come from the migrate command, which rewrites them every time)
