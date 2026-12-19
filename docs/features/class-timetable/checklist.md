@@ -1,0 +1,5 @@
+- [ ] 1. Timetable logic and London time helpers
+- [ ] 2. UI kit: badge tones, select, empty state, icons
+- [ ] 3. Session card and class filter
+- [ ] 4. The timetable route
+- [ ] 5. Timetable links
