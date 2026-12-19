@@ -7,3 +7,4 @@
 - 2026-12-19 12:06 fix: ui blocking, focus ring almost invisible on the dark footer - footer links and the logo link now use focus-visible:outline-surface
 - 2026-12-19T12:11 pr: advisories issue #6
 - 2026-12-19T12:17 kit: requested changes, round 1 (3 requests)
+- 2026-12-19 12:18 build: feedback #1 - AccountActions component in SiteHeader.tsx renders the desktop and drawer account actions, with a block flag
