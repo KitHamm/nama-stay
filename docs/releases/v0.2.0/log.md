@@ -1,0 +1,2 @@
+- 2026-12-20 17:10 run 1: version set to 0.2.0
+- 2026-12-20 17:10 run 1: checks failed, no review; not ready, 1 blocking (R1)
