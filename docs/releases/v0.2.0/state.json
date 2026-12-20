@@ -1,0 +1,19 @@
+{
+    "versions": [
+        "0.2.0"
+    ],
+    "run": 1,
+    "findings": [
+        {
+            "id": "R1",
+            "title": "Release check failed: release checks",
+            "found": 1,
+            "fix": "",
+            "source": "release checks"
+        }
+    ],
+    "reviewed": null,
+    "version": "0.2.0",
+    "checked": "95d181fba3710c9864428757bd920daa94555303",
+    "ready": false
+}
