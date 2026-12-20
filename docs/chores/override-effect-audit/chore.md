@@ -31,5 +31,5 @@ using the generated client and migrations, the build) exercise this; the builder
 
 ## Checklist
 - [x] 1. Add the `overrides` block to `package.json`
-- [ ] 2. Run `npm install` and commit the updated `package-lock.json`
+- [x] 2. Run `npm install` and commit the updated `package-lock.json`
 - [ ] 3. Verify `npm ls effect`, `npm audit --omit=dev --audit-level=high`, `npx prisma validate` and `npx prisma generate`
