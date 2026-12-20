@@ -3,7 +3,7 @@
 - [x] 3. Past-week seed at demo creation
 - [x] 4. Public reads list live class types only
 - [x] 5. Admin reads (DAL)
-- [ ] 6. Form schemas
+- [x] 6. Form schemas
 - [ ] 7. Studio locks and class type actions
 - [ ] 8. Slot actions
 - [ ] 9. Attendance action
