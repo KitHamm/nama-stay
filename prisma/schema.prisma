@@ -96,6 +96,12 @@ enum Weekday {
   SUNDAY
 }
 
+// A booked dog's attendance at a session that has started (admin-timetable). Null on BookingDog means unmarked.
+enum Attendance {
+  PRESENT
+  ABSENT
+}
+
 // A kind of class (Puppy Flow, Doga). Copied from STUDIO_TEMPLATE (lib/studio/template.ts) into every demo session, so
 // a visitor's admin edits only reach their own studio. The slug is the stable name across the template and every clone.
 model ClassType {
@@ -117,6 +123,9 @@ model ClassType {
   imageAlt        String
   // Display order (the template's order).
   position        Int
+  // Set instead of deleting when sessions still reference the row (admin-timetable), so kept sessions keep their class
+  // (or slot). Archived rows are hidden from every list and choice and don't count toward the caps; live means null.
+  archivedAt      DateTime?
   createdAt       DateTime       @default(now())
   updatedAt       DateTime       @updatedAt
   weeklySlots     WeeklySlot[]
@@ -164,6 +173,9 @@ model WeeklySlot {
   weekday       Weekday
   // Europe/London wall-clock start, "HH:MM" (24-hour). Converted to UTC only through lib/dates/london-time.ts.
   startTime     String
+  // Set instead of deleting when sessions still reference the row (admin-timetable), so kept sessions keep their slot.
+  // Archived rows are hidden from every list and choice and don't count toward the caps; live means null.
+  archivedAt    DateTime?
   createdAt     DateTime       @default(now())
   updatedAt     DateTime       @updatedAt
   sessions      ClassSession[]
@@ -177,7 +189,7 @@ model WeeklySlot {
 
 // One dated occurrence of a weekly slot. Generated once, when the demo session is created, for the next 28 days. It
 // snapshots its times, capacity and instructor, so editing the slot or class type later never silently moves or
-// shrinks a session someone has booked (admin-timetable decides how edits reach unbooked sessions).
+// shrinks a session someone has booked (admin-timetable regenerates only upcoming unbooked sessions).
 model ClassSession {
   id            String       @id @default(cuid())
   demoSessionId String
@@ -243,8 +255,8 @@ model Booking {
   id             String       @id @default(cuid())
   demoSessionId  String
   demoSession    DemoSession  @relation(fields: [demoSessionId], references: [id], onDelete: Cascade)
-  // NoAction, like WeeklySlot's relations: deleting a booked session fails (admin-timetable decides what happens to it),
-  // while deleting the demo session, which cascades to both in one statement, succeeds.
+  // NoAction, like WeeklySlot's relations: deleting a booked session fails (admin edits only ever delete unbooked
+  // sessions), while deleting the demo session, which cascades to both in one statement, succeeds.
   classSessionId String
   classSession   ClassSession @relation(fields: [classSessionId], references: [id], onDelete: NoAction)
   // The owner login that booked. Null for a studio regular's booking.
@@ -273,6 +285,10 @@ model BookingDog {
   // if past rows remain (app/actions/dogs.ts).
   dogId          String
   dog            Dog          @relation(fields: [dogId], references: [id], onDelete: NoAction)
+  // Marked by the studio admin once the session has started. Null until marked, and again if the mark is cleared.
+  attendance         Attendance?
+  // When the current mark was made. Null whenever attendance is null.
+  attendanceMarkedAt DateTime?
 
   @@unique([classSessionId, dogId])
   @@index([demoSessionId])
