@@ -1,0 +1,26 @@
+{
+    "lint and types": {
+        "passes": 0,
+        "fails": 0,
+        "failStreak": 0,
+        "currentlyPassed": false
+    },
+    "ui tokens": {
+        "passes": 0,
+        "fails": 0,
+        "failStreak": 0,
+        "currentlyPassed": false
+    },
+    "unit tests": {
+        "passes": 0,
+        "fails": 0,
+        "failStreak": 0,
+        "currentlyPassed": false
+    },
+    "integration tests": {
+        "passes": 0,
+        "fails": 0,
+        "failStreak": 0,
+        "currentlyPassed": false
+    }
+}
