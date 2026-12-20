@@ -1,2 +1,3 @@
 - 2026-12-20 09:22 kit: description agreed
 - 2026-12-20 09:37 spec: plan written
+- 2026-12-20 09:44 build: slot-saved flash uses singular "1 upcoming session updated." when one session is updated (plan gave only the plural form)
