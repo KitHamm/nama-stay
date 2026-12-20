@@ -218,7 +218,10 @@ describe("bookings DAL against the database", () => {
 		});
 
 		it("skips full sessions, other classes, sessions that started and sessions past the seven days", async () => {
-			const all = await prisma.classSession.findMany({ where: { demoSessionId: mine.demoSessionId }, orderBy: { startsAt: "asc" } });
+			const all = await prisma.classSession.findMany({
+				where: { demoSessionId: mine.demoSessionId, startsAt: { gt: NOW } },
+				orderBy: { startsAt: "asc" },
+			});
 			const base = all[0];
 			const same = all.filter((s) => s.classTypeId === base.classTypeId && s.id !== base.id).slice(0, 4);
 			const place = async (id: string, startsAt: Date, capacity: number) => {

@@ -39,7 +39,7 @@ test.describe("signed in", () => {
 		await page.getByRole("dialog", { name: "Menu" }).getByRole("button", { name: "Switch to studio admin" }).click();
 		await expect(page).toHaveURL(/\/admin$/);
 		await page.goto("/");
-		await expect(page.getByRole("link", { name: "Studio admin" }).first()).toBeAttached();
+		await expect(page.getByRole("link", { name: "Timetable" }).first()).toBeAttached();
 		await expectNoViolations(page);
 		if (isPhone(testInfo)) {
 			await openDrawer(page);

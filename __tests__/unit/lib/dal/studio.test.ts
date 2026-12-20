@@ -64,7 +64,7 @@ describe("studio DAL, signed in", () => {
 		await listClassTypes();
 		await listInstructors();
 		expect(prismaMock.classType.findMany).toHaveBeenCalledWith(
-			expect.objectContaining({ where: { demoSessionId: "demo-1" }, orderBy: { position: "asc" } }),
+			expect.objectContaining({ where: { demoSessionId: "demo-1", archivedAt: null }, orderBy: { position: "asc" } }),
 		);
 		expect(prismaMock.instructor.findMany).toHaveBeenCalledWith(
 			expect.objectContaining({ where: { demoSessionId: "demo-1" }, orderBy: { position: "asc" } }),

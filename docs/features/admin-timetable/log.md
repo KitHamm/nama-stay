@@ -4,3 +4,5 @@
 - 2026-12-20 09:50 build: duration SQL casts the parameter with ::int for make_interval(mins => int), since a JS number binds as bigint
 - 2026-12-20 09:54 tests needed: __tests__/unit/components/SiteHeader.test.tsx (two ADMIN tests) and __tests__/unit/lib/site/navigation.test.ts (two navFor ADMIN tests) still expect "Studio admin" and no schedule link; the plan changes the admin nav to Timetable, Classes and schedule, Inbox, Public site
 - 2026-12-20 09:54 tests needed: __tests__/unit/lib/dal/studio.test.ts "filters class types and instructors by the session's demoSessionId" expects listClassTypes' where to be { demoSessionId } only; step 4 adds archivedAt: null (live class types only), so the expectation needs that filter
+- 2026-12-20 10:24 tests: tests needed about the SiteHeader and navigation tests still expecting "Studio admin" and no schedule link - done, updated to Timetable, Classes and schedule, Inbox, Public site (plus currentNavHref tests and the a11y spec's link name)
+- 2026-12-20 10:24 tests: tests needed about the studio DAL test expecting listClassTypes' where to be { demoSessionId } only - done, it now expects archivedAt: null as well
