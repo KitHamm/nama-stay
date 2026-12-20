@@ -134,6 +134,8 @@ npm workspaces. Used when apps share a database/package (`kmt_eco`, `shirleys_ho
   helper (`lib/to-error.ts`; in a monorepo, a shared package) that returns the value if it is an `Error` and
   `new Error(String(error))` otherwise — never `error as Error`.
 - `strict: true`. No `@ts-ignore`, `@ts-nocheck`. `@ts-expect-error` only with a reason and only in tests.
+  **In a workflow item, the gate stops on any suppression** (`eslint-disable`, `@ts-ignore`, `@ts-expect-error`) unless the
+  approved plan's `allowed-changes` lists it (§14), so none is added without that approval.
 - `eslint-disable` is a last resort, one line at a time, with a reason (`-- why`). Don't disable
   `react-hooks/*` rules — fix the code (§9).
 - **Formatting is Prettier, with the project-kit config** (`templates/config/.prettierrc.json`,

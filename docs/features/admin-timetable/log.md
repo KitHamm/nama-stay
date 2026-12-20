@@ -1,0 +1,39 @@
+- 2026-12-20 09:22 kit: description agreed
+- 2026-12-20 09:37 spec: plan written
+- 2026-12-20 09:44 build: slot-saved flash uses singular "1 upcoming session updated." when one session is updated (plan gave only the plural form)
+- 2026-12-20 09:50 build: duration SQL casts the parameter with ::int for make_interval(mins => int), since a JS number binds as bigint
+- 2026-12-20 09:54 tests needed: __tests__/unit/components/SiteHeader.test.tsx (two ADMIN tests) and __tests__/unit/lib/site/navigation.test.ts (two navFor ADMIN tests) still expect "Studio admin" and no schedule link; the plan changes the admin nav to Timetable, Classes and schedule, Inbox, Public site
+- 2026-12-20 09:54 tests needed: __tests__/unit/lib/dal/studio.test.ts "filters class types and instructors by the session's demoSessionId" expects listClassTypes' where to be { demoSessionId } only; step 4 adds archivedAt: null (live class types only), so the expectation needs that filter
+- 2026-12-20 10:24 tests: tests needed about the SiteHeader and navigation tests still expecting "Studio admin" and no schedule link - done, updated to Timetable, Classes and schedule, Inbox, Public site (plus currentNavHref tests and the a11y spec's link name)
+- 2026-12-20 10:24 tests: tests needed about the studio DAL test expecting listClassTypes' where to be { demoSessionId } only - done, it now expects archivedAt: null as well
+- 2026-12-20 10:38 kit: requested changes, round 1 (11 requests)
+- 2026-12-20 10:38 plan problem: Kit asked in review for a total-row ceiling counting archived rows (feedback.md #1)
+- 2026-12-20 10:38 plan problem: Kit asked in review for slot Remove inside the slot dialog, not the table row (feedback.md #3)
+- 2026-12-20 10:41 spec: plan updated for the plan problem about a total-row ceiling counting archived rows (feedback.md #1, step 17)
+- 2026-12-20 10:41 spec: plan updated for the plan problem about slot Remove inside the slot dialog (feedback.md #3, step 18)
+- 2026-12-20 10:56 build: feedback #1 done by plan step 17
+- 2026-12-20 10:56 build: feedback #3 done by plan step 18
+- 2026-12-20 10:57 build: feedback #2 - added components/ui/Checkbox.tsx (the design's .check) and used it for owner-attends in ClassTypeForm
+- 2026-12-20 10:57 build: feedback #4 - AttendanceToggle wraps markAttendance in try/catch and shows the inline "wasn't saved" message on a throw
+- 2026-12-20 10:57 build: feedback #5 - SlotForm shows "Add a class type first." and disables submit when no class type is live (message in studio-rules)
+- 2026-12-20 10:57 build: feedback #6 - AdminSessionLink shows a "Full" badge on a full session
+- 2026-12-20 10:57 build: feedback #7 - removal flash now reads "Session removed from the schedule." (studio-rules slotRemovedMessage)
+- 2026-12-20 10:57 tests needed: __tests__/integration/app/actions/studio/slots.test.ts line 467 expects "Removed from the schedule." for removeSlot; feedback #7 changed the copy to "Session removed from the schedule."
+- 2026-12-20 10:57 build: feedback #8 - ClassTypeForm and SlotForm each use one submit button with a computed label
+- 2026-12-20 10:57 build: feedback #10 - Present and Absent get a hover state while not pressed (not-aria-pressed:hover:bg-brand-soft)
+- 2026-12-20 10:57 build: feedback #11 - admin error boundary heading follows the route (Timetable, Classes and schedule, else Studio admin)
+- 2026-12-20 10:59 build: feedback #9 - Done, Refused and a generic fieldRefusal moved to lib/admin/studio-outcome.ts, used by slots.ts and class-types.ts
+- 2026-12-20 11:01 tests: tests needed about the slots.test.ts removeSlot expectation of "Removed from the schedule." - done, now expects "Session removed from the schedule." (feedback 7); studio-rules test checks the exact copy
+- 2026-12-20 11:08 gate: ui tokens failed (fail streak 1)
+- 2026-12-20 11:09 fix: ui tokens failed on components/ui/Checkbox.tsx arbitrary value after:content-[''] - dropped the class, the after: variant already gives empty content
+- 2026-12-20 11:17 review: ui failed with 1 blocking (reviews/ui-2.md)
+- 2026-12-20 11:18 fix: ui review failed on disabled Present/Absent hover - added enabled: to the hover variant in AttendanceToggle so a disabled button keeps the sunken fill
+- 2026-12-20 11:25 pr: advisories issue #18
+- 2026-12-20 11:28 kit: requested changes, round 2 (4 requests)
+- 2026-12-20 11:31 build: feedback #12 - the admin timetable week read is cut to the demo's first and last session (weekWithinRange in lib/admin/week.ts) and skipped when the demo has none
+- 2026-12-20 11:31 build: feedback #13 - the admin error boundary's fallback heading is the studio name (SITE_NAME) instead of "Studio admin"
+- 2026-12-20 11:30 build: feedback #14 - the "Add a class type first." line in SlotForm drops font-medium, so it reads as a hint
+- 2026-12-20 11:32 build: feedback #15 - headingFor in app/admin/error.tsx already keeps "Timetable" for /admin and every /admin/sessions/ path (pathname === ADMIN_PATH || startsWith the sessions prefix), so no code change was needed
+- 2026-12-20 12:05 kit: requested changes, round 3 (1 requests)
+- 2026-12-20 11:51 tests needed: feedback #16 - __tests__/unit/lib/admin/week.test.ts needs unit tests for weekWithinRange (lib/admin/week.ts:70): a null range gives null; a week wholly before or after the range gives null; a partly overlapping week is clipped to the range edges; a session exactly at range.last stays included (to is last + 1ms)
+- 2026-12-20 11:53 tests: tests needed about feedback #16 weekWithinRange unit tests - done, six cases added to __tests__/unit/lib/admin/week.test.ts

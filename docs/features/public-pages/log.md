@@ -1,0 +1,25 @@
+- 2026-12-19 10:34 kit: description agreed
+- 2026-12-19 10:49 spec: plan written
+- 2026-12-19 11:36 build: step 1 images all present and committed at the stated sizes (14 files, the plan says 13; the list is the same)
+- 2026-12-19 11:40 build: step 8 imports listClassTypes from @/lib/dal/studio, the DAL index does not re-export it
+- 2026-12-19 11:43 build: step 13 `npx playwright test --list` exits 1 with "No tests found" until the test writer adds specs, as the plan expects
+- 2026-12-19 12:05 review: ui failed with 1 blocking (reviews/ui-1.md)
+- 2026-12-19 12:06 fix: ui blocking, focus ring almost invisible on the dark footer - footer links and the logo link now use focus-visible:outline-surface
+- 2026-12-19T12:11 pr: advisories issue #6
+- 2026-12-19T12:17 kit: requested changes, round 1 (3 requests)
+- 2026-12-19 12:18 build: feedback #1 - AccountActions component in SiteHeader.tsx renders the desktop and drawer account actions, with a block flag
+- 2026-12-19 12:19 build: feedback #2 - MobileMenu closes the dialog when the viewport reaches 64rem (matchMedia change)
+- 2026-12-19 12:19 build: feedback #3 - nav bar links are rounded-full in both current and non-current states
+- 2026-12-19T12:28 kit: requested changes, round 2 (2 requests)
+- 2026-12-19 12:29 tests needed: feedback #4 - __tests__/unit/components/SiteFooter.test.tsx (or the test of the admin route table) needs a one-line test that every admin route prefix in lib/auth/landing gets the compact footer through FooterByPath, so a new admin route outside the table is caught
+- 2026-12-19 12:31 tests: tests needed about feedback #4 admin route prefixes getting the compact footer through FooterByPath - done
+- 2026-12-19 12:29 build: feedback #5 - footer email now reads "hello@nama-stay.example (not a real address)", the mailto link kept
+- 2026-12-19T13:00 kit: requested changes, round 3 (6 requests)
+- 2026-12-19 12:39 build: feedback #6 - reverted lib/auth/client-ip.ts and lib/auth/login-throttle.ts to origin/dev (formatting only)
+- 2026-12-19 12:40 build: feedback #7 - Card takes as="article" and the Classes cards use it; the Classes page drops the duplicate info duration badge (the Duration row stays)
+- 2026-12-19 12:41 build: feedback #8 - sr-only tagline "Sit. Stay. Stretch. Yoga classes for dogs" added inside the Home h1
+- 2026-12-19 12:40 build: feedback #9 - pageMetadata sets openGraph.images to the home hero and twitter card summary_large_image
+- 2026-12-19 12:41 build: feedback #10 - onRequestError logs request.path without the query string
+- 2026-12-19 12:41 build: feedback #11 - current bar link keeps the pill, its underline is an after: bar inside the pill (no border-accent)
+- 2026-12-19 12:39 tests needed: feedback #6 - __tests__/unit/lib/auth/authorize.test.ts still has formatting-only changes against origin/dev; it should be reverted to its origin/dev state, with no behaviour change
+- 2026-12-19 12:43 tests: tests needed about feedback #6 authorize.test.ts formatting-only changes - done, reverted to origin/dev

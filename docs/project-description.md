@@ -46,8 +46,7 @@ It is a public portfolio demo for prospective employers and clients. The joke li
 - noindex (it must not compete with Kit's real site). Basic SEO hygiene still implemented to show it.
 
 ## Demo accounts
-- The admin demo account is shared and reseeded on a schedule.
-- Owner demo: each one-click owner login creates a fresh throwaway sandbox owner (own dogs and bookings, isolated from other visitors), purged after 24 hours by a scheduled cleanup job, with a cap on how many sandboxes can exist at once. Chosen over a shared owner account for a cleaner demo; costs more build effort (isolation, cleanup, abuse cap).
+- Each visitor creates a private 24-hour demo session from the sign-in page, holding its own owner and admin logins (no shared admin). Its dogs, bookings and timetable edits are sectioned off from other visitors, and a cap limits how many sessions exist at once.
 
 ## Booking model
 - Admin defines class types and a repeating weekly schedule; each dated occurrence is a session with its own capacity and bookings. One-off special sessions are v1.
@@ -63,7 +62,7 @@ It is a public portfolio demo for prospective employers and clients. The joke li
 - Stack: next (standard kit Next.js stack)
 - Name: nama-stay
 - Public hostname: nama-stay.kitmakesthings.com (subdomain of Kit's personal site)
-- Auth: real credentials auth (hashed passwords, sessions, role checks); one-click seeded demo logins for owner and admin; no registration flow
+- Auth: real credentials auth (hashed passwords, sessions, role checks, throttling); 24-hour demo accounts created from the sign-in page; no registration flow
 - Database: yes, Postgres (users, owners, dogs, class types, weekly schedule, sessions, bookings, demo emails)
 - Installable web app: no
 - Local domain and dev port: nama-stay.local; port allocated by the scaffold per the standards
@@ -72,8 +71,8 @@ It is a public portfolio demo for prospective employers and clients. The joke li
 
 ## Hosting and care
 - Hosted by Kit on one of his droplets at nama-stay.kitmakesthings.com and linked from his personal site.
-- Scheduled jobs (host cron): reseed the shared admin account's data, and purge sandboxes older than 24 hours.
-- Limits: class sessions have a capacity of 8 dogs (6 for Doga), sessions are generated 4 weeks ahead; at most 200 live sandboxes, and 5 sandbox creations per hour per IP.
+- Scheduled jobs (host cron): purge demo sessions older than 24 hours.
+- Limits: each class type has its own capacity (Puppy Flow 8, Senior Dog Gentle Stretch 6, Anxious Dog Calm Class 5, Doga 6), sessions are generated 4 weeks ahead; at most 200 live sandboxes, and 5 sandbox creations per hour per IP.
 - No ongoing client care: it is a demo; Kit keeps dependencies and CI green.
 
 ## Open questions

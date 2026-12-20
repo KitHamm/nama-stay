@@ -1,0 +1,28 @@
+{
+    "versions": [
+        "0.2.0"
+    ],
+    "run": 3,
+    "findings": [
+        {
+            "id": "R1",
+            "title": "Release check failed: release checks",
+            "found": 1,
+            "fix": "",
+            "source": "release checks",
+            "cleared": 2
+        },
+        {
+            "id": "R2",
+            "title": "Per-IP limits key on the Cloudflare edge address, not the visitor",
+            "found": 2,
+            "fix": "`/fix \"Per-IP limits see Cloudflare's edge IP: document nginx real_ip (set_real_ip_from Cloudflare ranges, real_ip_header CF-Connecting-IP) in docs/deployment.md\"`",
+            "source": "release review",
+            "cleared": 3
+        }
+    ],
+    "reviewed": "6643715df4e97814d8747316c0dad7c971dade33",
+    "version": "0.2.0",
+    "checked": "6643715df4e97814d8747316c0dad7c971dade33",
+    "ready": true
+}

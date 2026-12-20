@@ -1,9 +1,9 @@
 {
-  "version": "0.47.1",
-  "migrated": "0.47.1",
+  "version": "0.47.2",
+  "migrated": "0.47.2",
   "files": {
     "docs/project-standards.md": {
-      "hash": "14807afd59d47201ab6d801f9852cb4f3312071f6daac7723d51eb2d7c0742ca",
+      "hash": "b10510f3cc9002de475c9df5bb7178283256ab106784cc6519bb56cb6c761f99",
       "entry": "docs"
     },
     ".editorconfig": {
@@ -67,20 +67,20 @@
       "entry": "pr-gate"
     },
     "docs/project-kit-changelog.md": {
-      "hash": "0ef006c37a2bfb5bb9cf5cffca4604af36816a71b5bfd45693dd93bbb43415d5",
+      "hash": "33da9f3b68703ade3111b030ab573844589a060541192619ba77211de8df5052",
       "entry": "changelog"
     },
     "scripts/_common.sh": {
       "hash": "ab3f8882f0074f2bf4a7a0f9bdb690e7bd89b88684b2df939cad1e179106a753",
-      "entry": "db-scripts"
+      "entry": "app-scripts"
     },
     "scripts/.deploy.env.example": {
       "hash": "2dec18a3a476c160bf817e4d63569d1dce6fb33231d7dffdf279f4c60b279fae",
-      "entry": "db-scripts"
+      "entry": "app-scripts"
     },
     "scripts/README.md": {
       "hash": "f226f9a02021bae484d81df3c81d556aba2ef31053a67df383f1fccf1cfb1a3b",
-      "entry": "db-scripts"
+      "entry": "app-scripts"
     },
     "scripts/_build-standalone.sh": {
       "hash": "fb781d9b62f6968bc6bea590e8fd04491411689c13a19c1e067327d88416630d",

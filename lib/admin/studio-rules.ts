@@ -1,0 +1,99 @@
+import type { Weekday } from "@/lib/prisma";
+import { formatLondonTime, londonDateOf } from "@/lib/dates/london-time";
+import { shortDateLabel } from "@/lib/studio/timetable";
+import { WEEKDAY_LABELS, minutesOfDay } from "@/lib/studio/weekdays";
+
+// The admin studio's limits and every user-facing string about its edits, in one place (as lib/dogs/dog-rules.ts).
+
+export const MAX_LIVE_CLASS_TYPES = 12;
+export const MAX_LIVE_SLOTS = 40;
+// Every row a demo holds, archived included. Removing a row that sessions still reference archives it, so the live caps
+// alone don't bound a demo's rows; these do. Far above anything a visitor trying the admin would reach.
+export const MAX_TOTAL_CLASS_TYPES = MAX_LIVE_CLASS_TYPES * 5;
+export const MAX_TOTAL_SLOTS = MAX_LIVE_SLOTS * 5;
+export const CLASS_NAME_MAX = 60;
+export const CLASS_TEXT_MAX = 600; // description, who-for, owner note
+export const DURATION_MIN = 10;
+export const DURATION_MAX = 180;
+export const DURATION_STEP = 5;
+export const CAPACITY_MIN = 1;
+export const CAPACITY_MAX = 30;
+export const EARLIEST_START = "06:00";
+export const LATEST_START = "21:00";
+/** A session must end by 23:59 London time, so no session crosses midnight. */
+export const LAST_END_MINUTES = 23 * 60 + 59;
+
+// A new class type has no photo (image upload is out of scope). One constant, so the image is easy to swap.
+export const NEW_CLASS_IMAGE = {
+	imagePath: "/images/classes/senior-dog-gentle-stretch.webp",
+	imageAlt: "A dog stretching on a yoga mat",
+};
+
+export const STUDIO_FORM_INVALID_MESSAGE = "Fix the problems with this form.";
+export const STUDIO_SAVE_FAILED_MESSAGE = "We could not save this change. Nothing was changed. Try again.";
+export const CLASS_TYPE_CAP_MESSAGE = `You can have up to ${MAX_LIVE_CLASS_TYPES} class types. Remove one to add another.`;
+export const SLOT_CAP_MESSAGE = `The weekly schedule can hold up to ${MAX_LIVE_SLOTS} sessions. Remove one to add another.`;
+// Removing a row doesn't free room under the total ceilings, so these don't say "Remove one".
+export const CLASS_TYPE_TOTAL_CAP_MESSAGE = "This demo has reached its limit of new class types. Edit an existing one instead.";
+export const SLOT_TOTAL_CAP_MESSAGE =
+	"This demo has reached its limit of new sessions in the weekly schedule. Edit an existing one instead.";
+export const CLASS_TYPE_GONE_MESSAGE = "This class type is no longer in the studio.";
+export const SLOT_GONE_MESSAGE = "This session is no longer in the weekly schedule.";
+export const SLOT_NO_CLASS_TYPE_MESSAGE = "Add a class type first.";
+export const CLASS_TYPE_IN_USE_MESSAGE = "This class is still in the weekly schedule. Remove or change its sessions there first.";
+export const SLOT_PAST_MIDNIGHT_MESSAGE = "This class would end after midnight. Pick an earlier start time.";
+export const CLASS_TYPE_ADDED_MESSAGE = "Class type added.";
+export const CLASS_TYPE_SAVED_MESSAGE = "Class type saved.";
+export const ATTENDANCE_NOT_OPEN_MESSAGE = "Attendance opens when the session starts.";
+export const ATTENDANCE_GONE_MESSAGE = "This dog is no longer booked into this session.";
+export const ATTENDANCE_SAVE_FAILED_MESSAGE = "We could not save attendance. Try again.";
+
+/** Whether a session starting at `startTime` and lasting `durationMinutes` ends by 23:59 London time. */
+export function endsByMidnight(startTime: string, durationMinutes: number): boolean {
+	return minutesOfDay(startTime) + durationMinutes <= LAST_END_MINUTES;
+}
+
+export function duplicateClassNameMessage(name: string): string {
+	return `There is already a class type called ${name}.`;
+}
+
+/** "Fri 25 Dec, 18:00 has 5 dogs booked; capacity can't go below 5." ("1 dog" when 1). */
+export function capacityBelowBookedMessage(startsAt: Date, booked: number): string {
+	const when = `${shortDateLabel(londonDateOf(startsAt))}, ${formatLondonTime(startsAt)}`;
+	return `${when} has ${booked} ${booked === 1 ? "dog" : "dogs"} booked; capacity can't go below ${booked}.`;
+}
+
+export function durationPastMidnightMessage(weekday: Weekday, startTime: string): string {
+	return `The ${WEEKDAY_LABELS[weekday]} ${startTime} session would end after midnight with this duration.`;
+}
+
+export function instructorClashMessage(instructorName: string, weekday: Weekday, startTime: string): string {
+	return `${instructorName} already teaches on ${WEEKDAY_LABELS[weekday]} at ${startTime}.`;
+}
+
+export function classTypeRemovedMessage(name: string): string {
+	return `${name} has been removed.`;
+}
+
+function sessionCount(count: number): string {
+	return `${count} ${count === 1 ? "session" : "sessions"}`;
+}
+
+export function slotAddedMessage(created: number): string {
+	return `Added to the schedule. ${sessionCount(created)} created.`;
+}
+
+/**
+ * The flash after a slot edit. The kept sentence is shown only when a booked session kept its old time. The
+ * wording follows the description even when only the class or instructor changed (see plan Assumptions).
+ */
+export function slotSavedMessage(updated: number, kept: number): string {
+	const updatedPart = `Saved. ${updated} upcoming ${updated === 1 ? "session" : "sessions"} updated.`;
+	if (kept === 0) return updatedPart;
+	return `${updatedPart} ${kept} booked ${kept === 1 ? "session kept its" : "sessions kept their"} old time.`;
+}
+
+export function slotRemovedMessage(kept: number): string {
+	if (kept === 0) return "Session removed from the schedule.";
+	return `Session removed from the schedule. ${kept} booked ${kept === 1 ? "session kept." : "sessions kept."}`;
+}

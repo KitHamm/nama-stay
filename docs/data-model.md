@@ -1,0 +1,108 @@
+# Data model
+
+Every visitor gets a private slice of the database: a **demo session**. Everything a visitor makes belongs to their
+demo session and can only be seen through its logins.
+
+- **`DemoSession`** owns everything a visitor makes. It holds `expiresAt` (24 hours after creation) and a keyed hash of
+  the creating IP, never the plain IP. No password is stored anywhere on it.
+- **`User`** is a login. Each demo session has exactly one OWNER and one ADMIN, unique on `demoSessionId` + `role`,
+  because the role switch relies on there being exactly one "other" login. Passwords are bcrypt hashes only. Both logins
+  of a session share one password, shown once when the session is created.
+- **`LoginAttempt`** records failed sign-ins, role switches and contact form sends for the throttle. It covers a
+  15-minute window and is pruned on each write, so it never needs a job. Sign-in and switch rows carry the email;
+  contact rows carry the sending demo session instead (`demoSessionId`, optional, cascade-deleted with the demo).
+
+### The studio
+
+The studio's content lives in code: `STUDIO_TEMPLATE` in `lib/studio/template.ts` (class types, instructors, the
+weekly slots, the fill plan and the studio regulars). The seed writes no studio rows. Creating a demo session copies
+the template into it, inside the creation transaction, so every demo session has its own studio and an admin's edits
+reach no one else.
+
+- **`ClassType`**: slug, name, duration, capacity, owner-attends flag (Doga), blurb, who it is for, owner note, image
+  path and alt text, display position, `archivedAt` (set instead of deleting when sessions still reference it).
+- **`Instructor`**: slug, name, role (job title), bio, image path and alt text, display position.
+- **`WeeklySlot`**: class type, instructor, weekday, a Europe/London wall-clock start time (`"HH:MM"`) and `archivedAt`.
+- **`ClassSession`**: one dated occurrence of a slot. It snapshots its start and end (UTC), capacity and instructor,
+  so later edits to the slot or class type never silently move or shrink a booked session. Unique on slot and start.
+
+Slugs (`puppy-flow`, `imogen-aldous`, `tue-senior`) are unique per demo session and the same in the template and
+every clone. Creation generates each slot's one occurrence in the 7 days before it (the past week, filled and marked
+for attendance) and the next 28 days (`lib/studio/generate-sessions.ts`). A demo lives 24 hours, so they are never
+topped up, and existing demos have no past week. Wall-clock times are converted only in `lib/dates/london-time.ts`.
+Owner pages and the public timetable show only upcoming sessions.
+
+Reads go through `lib/dal/studio.ts`: a signed-in visitor gets their own demo session's rows, live rows only for class
+types; a signed-out visitor gets the template, computed in code at full capacity, in the same shape. Deleting a class
+type, instructor or slot that sessions still use fails (`NO ACTION`); deleting the demo session removes all of them.
+
+### Admin edits
+
+- Writes go through `app/actions/studio/` (class types, slots) and `app/actions/attendance.ts`. Each studio write first
+  takes a per-demo advisory lock (`studio:<demoSessionId>`), so caps, the live name and the instructor clash are checked
+  under it, then takes `FOR UPDATE` on the sessions it touches, the same locks booking takes.
+- Upcoming means starting after now; booked means at least one `BookingDog`. Past sessions are never changed.
+- Slot edits and removals delete the upcoming unbooked sessions and regenerate them in the demo's own 28-day window
+  (`upcomingOccurrences`). Booked sessions keep their snapshot and stay on the slot; an occurrence at a kept booked
+  session's start is skipped. A slot is archived when sessions remain after a removal, else deleted.
+- Class type text shows on every session at once. Capacity reaches every upcoming session and is refused as a whole when
+  it is below any one's booked dogs. Duration changes the end of upcoming unbooked sessions only. A class type is removed
+  only with no live slot; it is archived if anything references it, else deleted.
+- Archived rows are hidden from the admin lists, public lists and new-slot choices, and don't count toward the caps
+  (12 live class types, 40 live slots). An instructor can't have two live slots at the same weekday and start time.
+
+### Dogs
+
+- **`Dog`**: name, breed, age in whole years (0 is under one year), optional notes, an avatar (0 to 7, one of the
+  illustrated set; there is no photo upload) and `removedAt`. It belongs to a demo session and either to the owner login
+  (`ownerUserId`) or, for class-booking's studio regulars who have no login, to a named owner (`ownerName`).
+- An owner has at most 10 live (not removed) dogs. The cap is checked in the same transaction as the insert, under a
+  per-owner lock.
+- Removing a dog deletes it, unless past bookings reference it: then `removedAt` is set and every owner read and write
+  skips it.
+- Every new demo session's owner starts with two dogs from `STUDIO_TEMPLATE.starterDogs`, created in the demo-creation
+  transaction.
+- Reads and writes go through `lib/dal/dogs.ts` and `app/actions/dogs.ts`, always filtered by the session's
+  `demoSessionId` and `ownerUserId`.
+
+### Bookings
+
+- **`Booking`**: a demo session, a class session, the owner login (null for a studio regular's booking) and a created
+  time. **`BookingDog`**: one row per dog, carrying the session too, unique on (session, dog), so a dog is in a session
+  at most once across all bookings.
+- Booking runs in one transaction that locks the session row and the chosen dogs, re-checks each dog is the owner's
+  live dog, the session hasn't started, no dog is already in it and every dog fits; otherwise nothing is booked.
+- Spots left everywhere is capacity minus `BookingDog` rows.
+- Cancelling deletes the booking and its dog rows. Booking and cancelling close when the session starts.
+- **Attendance**: `BookingDog.attendance` (`PRESENT`, `ABSENT`, or null for unmarked) and `attendanceMarkedAt`, set only
+  once the session has started. Clearing a mark sets both back to null. Deleted with the booking, as the dog row is.
+- Every new demo session gets the template's twelve regulars' dogs (`ownerName`, no login) and their bookings: every
+  session of a slot, past week included, is filled until its spots left equals the slot's `targetSpotsLeft`
+  (`lib/studio/fill-plan.ts`). The past week is marked present, except `STUDIO_TEMPLATE.pastWeekAbsences`.
+  Signed out, the timetable computes the same numbers from the template without a database read.
+- Removing a dog deletes its upcoming rows (and any booking left empty), then soft-deletes it if past rows still
+  reference it, otherwise deletes it.
+
+### Demo inbox
+
+- **`DemoEmail`**: one message the system would have sent, stored rendered: from and to (name and address), subject,
+  plain-text body paragraphs, sign-off, `sentAt` and `readAt` (null while unread). It belongs to a demo session, and
+  both of its logins see the same inbox and the same read state.
+- Mail is sent through the `Mailer` interface (`lib/email/mailer.ts`); the demo implementation saves the row. Each send
+  inserts the message and deletes that demo's messages beyond the newest 100, in one transaction.
+- Booking and cancelling send their email after their own write has committed, best effort: a failed send is logged
+  and the booking or cancellation stands.
+- The contact form (`app/actions/contact.ts`) sends two messages through the same mailer: the studio copy (from the
+  name and address the visitor typed, to the studio) and then an automatic reply back to them. The studio copy is the
+  send; the reply is best effort. Sends are limited to 5 per demo session and 5 per IP in 15 minutes
+  (`CONTACT_SEND` rows in `LoginAttempt`), which also bounds how fast a burst can push older messages past the cap.
+- Reads and the mark-read write go through `lib/dal/inbox.ts` and `app/actions/inbox.ts`, filtered by `demoSessionId`.
+  Existing demos start with an empty inbox; nothing is backfilled.
+
+Expiry: a demo session is dead at `expiresAt`. Its logins can't sign in and an existing session ends (the JWT carries
+the expiry). The rows are deleted by the hourly demo-maintenance purge (`lib/demo/purge-expired-demos.ts`) once the demo
+has been expired for over an hour, 50 per run, oldest first; the delete cascades to everything it owns, so a demo's data
+is gone within about two hours of expiry.
+
+Rule for later features: every model that holds visitor or studio data has a required `demoSessionId` with
+`onDelete: Cascade` and an index, and every DAL read and write filters by `session.user.demoSessionId`.

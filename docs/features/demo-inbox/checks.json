@@ -1,0 +1,37 @@
+{
+    "lint and types": {
+        "passes": 5,
+        "fails": 0,
+        "failStreak": 0,
+        "currentlyPassed": true,
+        "lastCheckedCommit": "d504a7501d1784740a96a5886e1fdffaff419576"
+    },
+    "ui tokens": {
+        "passes": 5,
+        "fails": 0,
+        "failStreak": 0,
+        "currentlyPassed": true,
+        "lastCheckedCommit": "d504a7501d1784740a96a5886e1fdffaff419576"
+    },
+    "unit tests": {
+        "passes": 5,
+        "fails": 0,
+        "failStreak": 0,
+        "currentlyPassed": true,
+        "lastCheckedCommit": "d504a7501d1784740a96a5886e1fdffaff419576"
+    },
+    "integration tests": {
+        "passes": 5,
+        "fails": 0,
+        "failStreak": 0,
+        "currentlyPassed": true,
+        "lastCheckedCommit": "d504a7501d1784740a96a5886e1fdffaff419576"
+    },
+    "accessibility": {
+        "passes": 3,
+        "fails": 2,
+        "failStreak": 0,
+        "currentlyPassed": true,
+        "lastCheckedCommit": "d504a7501d1784740a96a5886e1fdffaff419576"
+    }
+}

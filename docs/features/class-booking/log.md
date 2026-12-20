@@ -1,0 +1,24 @@
+- 2026-12-19 17:36 kit: description agreed
+- 2026-12-19 17:50 spec: plan written
+- 2026-12-19 19:25 build: book/page.tsx calls connection() and new Date() where the plan used Date.now(), because the react-hooks purity rule rejects Date.now during render
+- 2026-12-19 19:25 tests needed: __tests__/unit/app/timetable/page.test.tsx fails (server-only imported from a client module) because the timetable page now calls getSignedInUser from @/lib/dal (step 8); the test should mock @/lib/dal's getSignedInUser and read bookedDogs and slotSlug, as the plan's existing-tests list says
+- 2026-12-19 19:37 tests: tests needed about __tests__/unit/app/timetable/page.test.tsx failing on server-only via getSignedInUser - done, it now mocks @/lib/dal's getSignedInUser and gives each session bookedDogs and slotSlug
+- 2026-12-19 19:37 tests: __tests__/unit/app/book/_components/BookingPanel.test.tsx "shows the refusal's alert, focuses it and keeps the selection" fails - the panel's controlled checkboxes are unticked after a refusal (the form action resets the form and the checked DOM state is not restored), description.md says the selection is kept; DogForm dispatches inside startTransition to avoid this reset
+- 2026-12-19 19:42 gate: unit tests failed (fail streak 1)
+- 2026-12-19 19:43 build: plan problem: BookingPanel's controlled checkboxes lose their ticks after a refusal, so "keeps the selection" fails in __tests__/unit/app/book/_components/BookingPanel.test.tsx. The form's action reset unticks the DOM and React does not re-sync a controlled input whose checked prop did not change. Wrapping formAction in startTransition inside the form action did not fix it (tried, reverted). Suggest: plan step for BookingPanel/DogCheckbox uses uncontrolled inputs with defaultChecked={chosen.includes(id)} so the reset restores the current selection (DogCheckbox's props change from checked/onChange to defaultChecked plus onChange, and the plan's "controlled" wording and the no-JS note are revised to match). Spec writer to revise the plan and Kit to approve.
+- 2026-12-19 19:52 spec: plan updated for uncontrolled dog checkboxes (new step 12, defaultChecked following the selection), resolving the plan problem that BookingPanel's controlled checkboxes lose their ticks after a refusal
+- 2026-12-19 20:00 pr: advisories issue #12
+- 2026-12-19 20:11 kit: requested changes, round 1 (10 requests)
+- 2026-12-19 20:19 build: feedback #1 - removeDog and flashAndRedirect revalidate BOOKING_FLASH_PATH and TIMETABLE_PATH instead of literal paths
+- 2026-12-19 20:19 build: feedback #2 - removeDog skips the two upcoming-row deletes when the dog has no upcoming rows
+- 2026-12-19 20:19 build: feedback #4 - the ClassSession lock in bookSession and the Dog locks in bookSession and removeDog now filter by demo session (and owner for Dog)
+- 2026-12-19 20:19 build: feedback #3 - aligned the two misindented comment lines in BookingPanel
+- 2026-12-19 20:19 build: feedback #5 - the booking fieldset is described by the hint and the error alert when one is shown
+- 2026-12-19 20:19 build: feedback #8 - the dog checklist legend uses the text-sm, font-semibold, text-ink classes of the other form legends
+- 2026-12-19 20:19 build: feedback #9 - Card accepts as="section"; BookingSummary renders Card as a section; the alternatives panel is Card as="div" with mt-5 and no sunken background
+- 2026-12-19 20:19 build: feedback #6 - confirmed the aria-disabled colours meet contrast (muted ink on sunken surface is about 5.2:1); Button now ignores clicks while aria-disabled is set, so a submit button can't submit
+- 2026-12-19 20:19 build: feedback #7 - the cancel error alert names the failed row's class and time (its context), using the row whose Cancel started the action
+- 2026-12-19 20:19 build: feedback #10 - removed the xl:px-2 xl:text-xs override from the Book and Full buttons; the badge-row wrap fallback was not applied, as it needs a check at 1280px in the browser
+- 2026-12-19 20:29 kit: requested changes, round 2 (2 requests)
+- 2026-12-19 20:39 build: feedback #12 - Card takes a flat prop that drops shadow-soft; the Other sessions panel in BookingPanel is Card as="div" flat
+- 2026-12-19 20:39 build: feedback #11 - ACCOUNT_PATH is the shared account path in lib/bookings/flash.ts; the flash cookie path is BOOKING_FLASH_PATH, now set to ACCOUNT_PATH, and removeDog, bookSession and cancelBooking revalidate and redirect to ACCOUNT_PATH

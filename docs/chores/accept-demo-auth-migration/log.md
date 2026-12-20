@@ -1,0 +1,2 @@
+- 2026-12-20 18:00 kit: chore agreed
+- 2026-12-20 17:39 build: release-check run on the chore branch shows 20261218153000_demo_auth as accepted; the Branch (not dev) and "not in sync with origin/dev" checks still fail because the chore isn't merged yet, to be re-run after merge per the Risk section

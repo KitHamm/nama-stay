@@ -1,0 +1,63 @@
+- 2026-12-18 15:04 kit: description agreed
+- 2026-12-18 15:25 spec: plan written
+- 2026-12-18 15:27 build: prisma migrate dev --create-only refuses non-interactive runs, so the migration was written by hand (plan's fallback) as prisma/migrations/20261218153000_demo_auth; migrate dev then applied it cleanly
+- 2026-12-18 15:27 tests needed: __tests__/utils/db.ts createUser must create or take a DemoSession (User.demoSessionId is now required); also add a createDemoSession factory
+- 2026-12-18 15:32 build: the admin landing page's lead and footnote are written to mirror /account (the plan gives the title and eyebrow only)
+- 2026-12-18 15:34 tests needed: __tests__/unit/auth.test.ts fails to load because lib/auth/errors.ts (imported through authorize-switch.ts and auth.ts) takes CredentialsSignin from the next-auth mock, which doesn't export it; the mock needs CredentialsSignin (plan: the test writer updates auth.test.ts)
+- 2026-12-18 15:34 tests needed: __tests__/unit/lib/auth/authorize.test.ts fails to load ("Cannot find module next/server" from next-auth via lib/auth/errors.ts); it needs the next-auth edge mocked or errors.ts's import handled in the test, plus the throttle and AUTH_SECRET mocks the plan lists
+- 2026-12-18 15:39 tests: tests needed about __tests__/utils/db.ts createUser and a createDemoSession factory - done, createUser takes or creates a demo session; added createDemoSession, createDemoPair and createLoginAttempt
+- 2026-12-18 15:39 tests: tests needed about __tests__/unit/auth.test.ts failing to load because the next-auth mock lacks CredentialsSignin - done, the mock exports CredentialsSignin and the test covers the new jwt and session behaviour
+- 2026-12-18 15:39 tests: tests needed about __tests__/unit/lib/auth/authorize.test.ts failing to load (next/server) and needing throttle and AUTH_SECRET mocks - done, next-auth is mocked with CredentialsSignin, the throttle is mocked and AUTH_SECRET stubbed
+- 2026-12-18 15:50 pr: advisories issue #1
+- 2026-12-18 15:57 kit: requested changes, round 1 (3 requests)
+- 2026-12-18 15:58 build: feedback #1 - hashIp buckets IPv6 by /64 (IPv4-mapped counts as IPv4, IPv4 hashes unchanged) in lib/auth/client-ip.ts
+- 2026-12-18 15:58 tests needed: feedback #1 needs unit tests for hashIp/ipBucket (IPv6 /64 sharing, IPv4-mapped as IPv4, IPv4 hash unchanged)
+- 2026-12-18 15:59 build: feedback #2 - createDemoSession runs the hourly-limit and live-cap check without the lock before bcrypt, and keeps the locked re-check in the transaction (lib/demo/create-demo-session.ts)
+- 2026-12-18 15:59 tests needed: feedback #2 needs a test that no bcrypt hash happens when the creation is refused (before the lock)
+- 2026-12-18 16:01 tests: tests needed about feedback #1 hashIp/ipBucket (IPv6 /64 sharing, IPv4-mapped as IPv4, IPv4 hash unchanged) - done
+- 2026-12-18 16:01 tests: tests needed about feedback #2 no bcrypt hash when creation is refused before the lock - done
+- 2026-12-18 15:59 build: feedback #3 - hashIp and the sign-in throttle check in createDemoAccount moved inside the try, so a failure returns SERVER_ERROR_MESSAGE (app/actions/auth.ts)
+- 2026-12-18 16:05 kit: requested changes, round 2 (3 requests)
+- 2026-12-18 16:07 build: feedback #4 - authorize runs the throttle check, the bcrypt compare and the failure record in one transaction, locked per email and per IP with pg_advisory_xact_lock (lockSignInAttempts in lib/auth/login-throttle.ts)
+- 2026-12-18 16:07 build: feedback #5 - the same lock covers the per-email and per-IP sign-in limits (one commit with #4, since both change the same functions); the role switch's count and record (authorize-switch.ts) are not locked, as the request is about sign-in
+- 2026-12-18 16:07 build: feedback #6 - a valid password for an expired demo session returns null without recording a FAILED_SIGN_IN (lib/auth/authorize.ts)
+- 2026-12-18 16:07 build: record() in login-throttle.ts now prunes and inserts in order with the caller's client, not in a $transaction array, so it can run inside authorize's transaction
+- 2026-12-18 16:07 tests needed: feedback #4 and #5 need a concurrency test: parallel wrong-password authorize calls for one email, and for one IP with different emails, get at most five attempts past the throttle
+- 2026-12-18 16:07 tests needed: feedback #6 needs a test that a correct password for an expired demo session returns null and records no FAILED_SIGN_IN
+- 2026-12-18 16:08 tests needed: __tests__/unit/lib/auth/authorize.test.ts (10 tests) fails with "prisma.$transaction is not a function": authorize now runs the check, compare and record in prisma.$transaction under the advisory lock (feedback #4/#5), so its prisma mock needs $transaction (running the callback with the mocked client) and $executeRaw for the lock
+- 2026-12-18 16:09 tests: tests needed about feedback #4 and #5 concurrency (parallel wrong-password authorize calls per email and per IP, at most five past the throttle) - done, integration tests with 12 parallel calls each
+- 2026-12-18 16:09 tests: tests needed about feedback #6 expired demo session with the right password records no FAILED_SIGN_IN - done, unit and integration (the old integration and unit expectation of one recorded failure was updated, as feedback #6 changes it)
+- 2026-12-18 16:09 tests: tests needed about authorize.test.ts failing with prisma.$transaction is not a function - done, the prisma mock has $transaction running the callback with a mocked client, and the lock is mocked
+- 2026-12-18 16:15 kit: requested changes, round 3 (2 requests)
+- 2026-12-18 16:16 build: feedback #7 - bcrypt compare moved out of the transaction (lib/auth/authorize.ts); done by the same change as #8
+- 2026-12-18 16:16 build: feedback #8 - sign-in transaction is now short: lock, throttle check, insert a FAILED_SIGN_IN row (record returns its id); compare outside; a valid login deletes its own row, including an expired demo session's (lib/auth/authorize.ts, lib/auth/login-throttle.ts)
+- 2026-12-18 16:16 tests needed: feedback #8 needs a test for the new path: the compare runs outside the transaction, a valid login deletes its own row, a wrong login keeps it, and parallel attempts still count before compare. authorize.test.ts and the integration tests may fail on the new deleteMany call and the transaction shape
+- 2026-12-18 16:16 build: test:silent after round 3: 7 failures, all in __tests__/unit/lib/auth/authorize.test.ts with "Cannot read properties of undefined (reading 'deleteMany')", because its prisma mock has no loginAttempt.deleteMany; left for the test writer
+- 2026-12-18 16:18 tests: tests needed about feedback #8 new sign-in path (compare outside the transaction, valid login deletes its own row, wrong login keeps it, parallel attempts count before compare) - done, unit mock gained loginAttempt.deleteMany with new tests; integration test added for own-row removal; parallel tests already cover counting
+- 2026-12-18 16:20 kit: requested changes, round 4 (1 requests)
+- 2026-12-18 16:21 build: feedback #9 - the cleanup delete after a correct password is wrapped in try/catch; a failure is logged and the sign-in still succeeds (lib/auth/authorize.ts)
+- 2026-12-18 16:21 tests needed: feedback #9 needs a test that a failing loginAttempt.deleteMany still signs the visitor in (and logs it)
+- 2026-12-18 16:22 tests: tests needed about feedback #9 failing loginAttempt.deleteMany still signs the visitor in and logs it - done, unit test added in authorize.test.ts (logger mocked)
+- 2026-12-18 16:26 kit: requested changes, round 5 (3 requests)
+- 2026-12-18 16:26 plan problem: Kit asked in review for a leave-page warning on the show-once credentials (feedback.md #10)
+- 2026-12-18 16:26 plan problem: Kit asked in review for a copy-password button, which plan.md lists as out of scope (feedback.md #11)
+- 2026-12-18 16:28 spec: plan updated for the plan problems about the leave-page warning (feedback.md #10, step 15) and the copy-password button (feedback.md #11, step 16; removed from Out of scope)
+- 2026-12-18 16:40 spec: plan updated for the plan problem about the copy-password button (feedback.md #11, step 16; removed from Out of scope)
+- 2026-12-18 16:31 build: step 15 - the leave-page note uses a string expression ({"Don't leave..."}) because react/no-unescaped-entities rejects a bare apostrophe in JSX
+- 2026-12-18 16:32 build: step 16 - the copy status is a role status region that stays mounted, as the plan says; the button is the shared Button (type button by default)
+- 2026-12-18 16:32 tests needed: feedback #10 and #11 need unit tests for the DemoCredentials leave-page warning (beforeunload cancelled while mounted, listener gone after unmount, note shown) and the copy button (writeText gets the password, status "Password copied.", failure message, select-all on the three values)
+- 2026-12-18 16:33 build: feedback #10 done by plan step 15
+- 2026-12-18 16:33 build: feedback #11 done by plan step 16
+- 2026-12-18 16:33 build: feedback #12 - a generic sign-in failure focuses the cleared password field instead of the alert, and the password field is described by the alert (aria-describedby="sign-in-error"); the alert keeps role alert (app/sign-in/_components/SignInForm.tsx). This replaces plan step 11's focus-the-message rule for that case only
+- 2026-12-18 16:33 tests needed: feedback #12 needs a unit test that a generic failure focuses the password field and links it to the alert, and that field errors still focus the error summary
+- 2026-12-18 16:34 tests needed: __tests__/unit/app/sign-in/_components/SignInPanel.test.tsx (line 112) expects the generic error alert to have focus, which feedback #12 changes (focus goes to the password field); test:silent has 1 failure, 162 pass
+- 2026-12-18 16:35 tests: tests needed about feedback #10 and #11 DemoCredentials leave-page warning and copy button - done, __tests__/unit/app/sign-in/_components/DemoCredentials.test.tsx covers beforeunload, the note, writeText, both status messages and select-all
+- 2026-12-18 16:35 tests: tests needed about feedback #12 generic failure focuses the password field and links it to the alert - done, SignInPanel.test.tsx; field errors still focus the summary in the existing test
+- 2026-12-18 16:35 tests: tests needed about SignInPanel.test.tsx line 112 expecting the alert to have focus - done, updated as feedback #12 deliberately changes it
+- 2026-12-18 16:40 kit: requested changes, round 6 (5 requests)
+- 2026-12-18 16:42 build: feedback #13 and #14 - the header stacks the status text above the buttons below sm and sits beside them from sm up; the switch error is left-aligned under its button (components/SiteHeader.tsx, components/SwitchRoleButton.tsx)
+- 2026-12-18 16:42 build: feedback #15 - the shared "Signed in as" lead is components/SignedInLead.tsx, used as PageHeader's lead by the account and admin pages
+- 2026-12-18 16:43 build: feedback #16 - the divider is components/ui/Divider.tsx, with the same classes and the label as its text child, used by SignInPanel
+- 2026-12-18 16:43 build: feedback #17 - the password field gets aria-describedby="sign-in-error" only on a generic failure, so Field's field-error id is kept otherwise (app/sign-in/_components/SignInForm.tsx)
+- 2026-12-18 16:43 tests needed: feedback #17 needs a test that the password field keeps its field-error id in aria-describedby when there is no generic failure
+- 2026-12-18 16:44 tests: tests needed about feedback #17 password field keeps its field-error id in aria-describedby without a generic failure - done, SignInPanel.test.tsx

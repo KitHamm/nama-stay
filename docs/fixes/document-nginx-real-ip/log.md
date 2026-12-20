@@ -1,0 +1,2 @@
+- 2026-12-20 kit: fix agreed
+- 2026-12-20 18:37 build: added step 7 to the one-time server set-up in docs/deployment.md as agreed, with the wording from fix.md

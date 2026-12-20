@@ -1,0 +1,12 @@
+- [x] 1. Throttle columns and migration
+- [x] 2. The contact send throttle
+- [x] 3. Contact form schema, copy and email builders
+- [x] 4. The send action
+- [x] 5. Studio details aside
+- [x] 6. The contact form
+- [x] 7. The Contact page
+- [x] 8. Contact links and the FAQ card
+- [x] 9. Send another message
+- [x] 10. Expired session returns to the contact page
+- [x] 11. LocalBusiness structured data
+- [x] 12. Signed-in account actions in the drawer

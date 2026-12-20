@@ -4,8 +4,8 @@
 Target: about two weeks of focused work from the first `/ship`.
 | Feature | What it does | Depends on | Size |
 | --- | --- | --- | --- |
-| demo-auth | Credentials auth with hashed passwords, sessions and role checks (owner, admin); one-click demo sign-in for the shared admin and a fresh sandbox owner; sandbox creation cap and rate limit | none | M |
-| studio-schema | Database schema and seed: class types, weekly schedule, dated sessions (generated 4 weeks ahead), instructors, capacities | demo-auth | M |
+| demo-auth | Credentials auth (bcrypt, JWT sessions, role checks, login throttling); no registration: visitors create a 24-hour demo session with its own owner and admin logins, behind a cap and a rate limit; role switch | none | M |
+| studio-schema | Studio data model and the template studio in code: class types, instructors, weekly schedule and dated sessions (generated 4 weeks ahead when a demo session is created), capacities; copied into every demo session | demo-auth | M |
 | public-pages | Home (with gallery strip), Classes, Instructors, FAQ, Demo notice and privacy; demo banner, footer disclaimer, noindex, accessibility statement | studio-schema | M |
 | timetable | Public weekly timetable of upcoming sessions with remaining spots | studio-schema | M |
 | dog-profiles | Owner adds, edits and removes their dogs (name, breed, age, notes, avatar) | demo-auth | S |
@@ -13,7 +13,7 @@ Target: about two weeks of focused work from the first `/ship`.
 | demo-inbox | Email interface with a demo-inbox implementation; booking confirmation and cancellation emails, and the contact form, appear on an in-app inbox page | class-booking | M |
 | contact-form | Validated, honeypot- and rate-limited form that writes to the demo inbox | demo-inbox | S |
 | admin-timetable | Admin views and edits class types and the weekly schedule, sees bookings per session, and views attendance | class-booking | M |
-| demo-maintenance | Scheduled jobs: purge sandboxes older than 24 hours, reseed the shared admin data, regenerate upcoming sessions | demo-auth, studio-schema | S |
+| demo-maintenance | Scheduled job: purge demo sessions past their expiry. No regeneration job: a demo's sessions are generated 4 weeks ahead when it is created, and it lives 24 hours | demo-auth, studio-schema | S |
 
 ## v1
 Target: a week after MVP, only if the MVP is polished.

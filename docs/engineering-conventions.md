@@ -13,4 +13,22 @@ Tooling gotchas and decisions, added as they are found.
   rewrites `.prettierignore` needs that line restored.
 - **Integration tests:** each Vitest worker gets its own database clone (`nama_stay_w<N>_test`); see
   `__tests__/utils/global-setup.ts`. Needs `postgres_test` running.
-- **Seed:** `prisma/seed.ts` builds its own Prisma client (it runs outside Next, so no `@/` alias).
+- **Seed:** `prisma/seed.ts` builds its own Prisma client (it runs outside Next, so no `@/` alias). It creates no users:
+  every login belongs to a demo session.
+- **Client IP:** read `X-Real-IP`, else the last `X-Forwarded-For` entry (the one nginx appended), never the first,
+  which the client controls. Stored only as an HMAC keyed with `AUTH_SECRET` (`lib/auth/client-ip.ts`).
+- **Session callback:** lives in `auth.config.ts`, so `proxy.ts` shares it with the app. It needs no database.
+- **`TooManyAttempts`:** carries its own `CredentialsSignin` code (`too_many_attempts`), so the action and sign-in page
+  can tell a throttled attempt from a wrong password.
+- **Studio times:** slots are Europe/London wall-clock times and sessions are stored in UTC. Convert only with
+  `lib/dates/london-time.ts` (built on `Intl`, no date library), never with local-time getters.
+- **Accessibility check:** `scripts/a11y-server.mjs` recreates `nama_stay_a11y_test` on `postgres_test`, builds and
+  serves the app on port 3100. `playwright.config.ts` runs the desktop and 375px projects in Chromium with reduced
+  motion. Run `npx playwright install chromium` once per machine.
+- **noindex is set in two places:** the root layout's `robots` metadata (HTML pages) and the `X-Robots-Tag` header in
+  `next.config.ts` (every response). `app/robots.ts` allows crawling and lists no sitemap, so crawlers can read the
+  noindex.
+- **Server errors:** `instrumentation.ts` (`onRequestError`) logs every server error with `@kithamm/logger`, with the
+  path, route and digest but never headers. The error pages never show the error's message, digest or stack.
+- **`SOURCE_CODE_URL`:** read per request by `lib/site/source-code.ts`. The source links (footer, demo notice,
+  accessibility statement) render only while it is set to an https URL.

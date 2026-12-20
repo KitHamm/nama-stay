@@ -1,0 +1,10 @@
+- [x] 1. DemoEmail model and migration
+- [x] 2. The mailer and the demo inbox implementation
+- [x] 3. Booking email copy and the best-effort send
+- [x] 4. Send the booking and cancellation emails
+- [x] 5. Sign-in for any role, the inbox DAL and copy helpers
+- [x] 6. The mark-read action
+- [x] 7. Mail icon
+- [x] 8. Inbox page
+- [x] 9. Message page
+- [x] 10. Inbox links in the owner and admin navs

@@ -7,20 +7,317 @@ datasource db {
   provider = "postgresql"
 }
 
-// Closed set of roles. An owner is a customer with dogs; admin runs the studio. Demo logins are seeded
-// users of these roles (no registration flow).
+// Closed set of roles. Every demo session has exactly one of each: the visitor's dog owner and studio admin logins.
 enum Role {
   ADMIN
   OWNER
 }
 
 model User {
-  id           String   @id @default(cuid())
-  email        String   @unique
-  name         String
+  id            String      @id @default(cuid())
+  email         String      @unique
+  name          String
   // bcrypt hash. Never the plain password.
-  passwordHash String
-  role         Role     @default(OWNER)
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
+  passwordHash  String
+  role          Role        @default(OWNER)
+  // Every login belongs to one demo session (no account exists outside one). Deleting the demo session
+  // deletes its logins, and later its dogs, bookings and timetable.
+  demoSessionId String
+  demoSession   DemoSession @relation(fields: [demoSessionId], references: [id], onDelete: Cascade)
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+  dogs          Dog[]
+  bookings      Booking[]
+
+  // One owner and one admin per demo session: the role switch relies on there being exactly one "other" login.
+  @@unique([demoSessionId, role])
+}
+
+// A visitor's private slice of the database: created from /sign-in, dead at expiresAt, deleted by the
+// demo-maintenance purge. Every studio row later features add carries a demoSessionId too.
+model DemoSession {
+  id            String         @id @default(cuid())
+  createdAt     DateTime       @default(now())
+  expiresAt     DateTime
+  // HMAC of the creating IP (lib/auth/client-ip.ts). Never the plain IP.
+  ipHash        String
+  users         User[]
+  classTypes    ClassType[]
+  instructors   Instructor[]
+  weeklySlots   WeeklySlot[]
+  classSessions ClassSession[]
+  dogs          Dog[]
+  bookings      Booking[]
+  bookingDogs   BookingDog[]
+  demoEmails    DemoEmail[]
+  loginAttempts LoginAttempt[]
+
+  // The hourly per-IP creation limit and the live-demo cap.
+  @@index([ipHash, createdAt])
+  @@index([expiresAt])
+}
+
+enum LoginAttemptKind {
+  FAILED_SIGN_IN
+  SWITCH
+  // A contact form send that passed validation (contact-form). Counted per demo session and per IP.
+  CONTACT_SEND
+}
+
+// Throttle records (lib/auth/login-throttle.ts): failed sign-ins, role switches and contact form sends in the last
+// 15 minutes. Rows older than that are pruned on each write, so the table stays small without a job.
+model LoginAttempt {
+  id        String           @id @default(cuid())
+  kind      LoginAttemptKind
+  // Normalised (trimmed, lower-case) email the attempt was for. Null for a contact send, which is counted by demo
+  // session instead.
+  email     String?
+  ipHash    String
+  // The sending demo session, for contact sends only (sign-in attempts happen before there is one). Deleting the demo
+  // session deletes its rows, though the prune would remove them within 15 minutes anyway.
+  demoSessionId String?
+  demoSession   DemoSession?     @relation(fields: [demoSessionId], references: [id], onDelete: Cascade)
+  createdAt     DateTime         @default(now())
+
+  @@index([email, createdAt])
+  @@index([ipHash, createdAt])
+  @@index([demoSessionId, createdAt])
+  @@index([createdAt])
+}
+
+// Days of the week for the repeating schedule. Mapped to JavaScript day numbers in lib/studio/generate-sessions.ts.
+enum Weekday {
+  MONDAY
+  TUESDAY
+  WEDNESDAY
+  THURSDAY
+  FRIDAY
+  SATURDAY
+  SUNDAY
+}
+
+// A booked dog's attendance at a session that has started (admin-timetable). Null on BookingDog means unmarked.
+enum Attendance {
+  PRESENT
+  ABSENT
+}
+
+// A kind of class (Puppy Flow, Doga). Copied from STUDIO_TEMPLATE (lib/studio/template.ts) into every demo session, so
+// a visitor's admin edits only reach their own studio. The slug is the stable name across the template and every clone.
+model ClassType {
+  id              String         @id @default(cuid())
+  demoSessionId   String
+  demoSession     DemoSession    @relation(fields: [demoSessionId], references: [id], onDelete: Cascade)
+  slug            String
+  name            String
+  durationMinutes Int
+  // Dogs per session. Each dated session snapshots it, so a later edit never shrinks a booked session.
+  capacity        Int
+  // Doga: the owner joins in. The owner is not counted as a separate spot (owner-attendance is v2).
+  ownerAttends    Boolean        @default(false)
+  blurb           String
+  whoFor          String
+  ownerNote       String
+  // Public path of the static image (added by public-pages) and its alt text.
+  imagePath       String
+  imageAlt        String
+  // Display order (the template's order).
+  position        Int
+  // Set instead of deleting when sessions still reference the row (admin-timetable), so kept sessions keep their class
+  // (or slot). Archived rows are hidden from every list and choice and don't count toward the caps; live means null.
+  archivedAt      DateTime?
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+  weeklySlots     WeeklySlot[]
+  sessions        ClassSession[]
+
+  // Also serves as the demoSessionId index: it is the leading column.
+  @@unique([demoSessionId, slug])
+}
+
+// An instructor. Copied per demo session like ClassType.
+model Instructor {
+  id            String         @id @default(cuid())
+  demoSessionId String
+  demoSession   DemoSession    @relation(fields: [demoSessionId], references: [id], onDelete: Cascade)
+  slug          String
+  name          String
+  // Their job title ("Head instructor"), not a login role.
+  role          String
+  bio           String
+  imagePath     String
+  imageAlt      String
+  position      Int
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+  weeklySlots   WeeklySlot[]
+  sessions      ClassSession[]
+
+  // Also serves as the demoSessionId index: it is the leading column.
+  @@unique([demoSessionId, slug])
+}
+
+// One entry in the repeating weekly schedule. Copied per demo session.
+model WeeklySlot {
+  id            String         @id @default(cuid())
+  demoSessionId String
+  demoSession   DemoSession    @relation(fields: [demoSessionId], references: [id], onDelete: Cascade)
+  // Stable name for the slot ("tue-senior"), so the clone and class-booking can match template slots to rows.
+  slug          String
+  // NoAction, not Restrict: deleting a class type or instructor that is still scheduled fails, but deleting the demo
+  // session (which cascades to all of these at once) succeeds, because NoAction is checked at the end of the statement.
+  classTypeId   String
+  classType     ClassType      @relation(fields: [classTypeId], references: [id], onDelete: NoAction)
+  instructorId  String
+  instructor    Instructor     @relation(fields: [instructorId], references: [id], onDelete: NoAction)
+  weekday       Weekday
+  // Europe/London wall-clock start, "HH:MM" (24-hour). Converted to UTC only through lib/dates/london-time.ts.
+  startTime     String
+  // Set instead of deleting when sessions still reference the row (admin-timetable), so kept sessions keep their slot.
+  // Archived rows are hidden from every list and choice and don't count toward the caps; live means null.
+  archivedAt    DateTime?
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+  sessions      ClassSession[]
+
+  // Also serves as the demoSessionId index: it is the leading column.
+  @@unique([demoSessionId, slug])
+  // For the foreign-key checks when class types and instructors are deleted.
+  @@index([classTypeId])
+  @@index([instructorId])
+}
+
+// One dated occurrence of a weekly slot. Generated once, when the demo session is created, for the next 28 days. It
+// snapshots its times, capacity and instructor, so editing the slot or class type later never silently moves or
+// shrinks a session someone has booked (admin-timetable regenerates only upcoming unbooked sessions).
+model ClassSession {
+  id            String       @id @default(cuid())
+  demoSessionId String
+  demoSession   DemoSession  @relation(fields: [demoSessionId], references: [id], onDelete: Cascade)
+  weeklySlotId  String
+  weeklySlot    WeeklySlot   @relation(fields: [weeklySlotId], references: [id], onDelete: NoAction)
+  classTypeId   String
+  classType     ClassType    @relation(fields: [classTypeId], references: [id], onDelete: NoAction)
+  instructorId  String
+  instructor    Instructor   @relation(fields: [instructorId], references: [id], onDelete: NoAction)
+  // UTC instants of the slot's London wall-clock start and end on that date.
+  startsAt      DateTime
+  endsAt        DateTime
+  capacity      Int
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
+  bookings      Booking[]
+  bookingDogs   BookingDog[]
+
+  // At most one session per slot per start time.
+  @@unique([weeklySlotId, startsAt])
+  // Upcoming sessions for one demo session, in time order.
+  @@index([demoSessionId, startsAt])
+  @@index([classTypeId])
+  @@index([instructorId])
+}
+
+// A dog. A visitor's owner login manages its own dogs (dog-profiles). class-booking's studio regulars have no login, so
+// their dogs have no ownerUserId and carry the owner's name in ownerName instead.
+model Dog {
+  id            String       @id @default(cuid())
+  demoSessionId String
+  demoSession   DemoSession  @relation(fields: [demoSessionId], references: [id], onDelete: Cascade)
+  // The owner's login. Null for a studio regular's dog.
+  ownerUserId   String?
+  ownerUser     User?        @relation(fields: [ownerUserId], references: [id], onDelete: Cascade)
+  // A studio regular's name. Null when the owner has a login (the login's name is used).
+  ownerName     String?
+  name          String
+  breed         String
+  // Whole years, 0 to 30. 0 means under one year.
+  ageYears      Int
+  notes         String?
+  // Which of the 8 illustrated avatars (components/DogAvatar.tsx), 0 to 7. There is no photo upload.
+  avatar        Int
+  // Set instead of deleting when past bookings reference the dog, so they keep showing its name and avatar. Every owner
+  // read and write skips removed dogs. A dog with no bookings is deleted outright, which keeps the table bounded by the
+  // 10-dog cap plus dogs with bookings.
+  removedAt     DateTime?
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
+  bookingDogs   BookingDog[]
+
+  // The owner's list, oldest first. Its leading column also serves as the demoSessionId index.
+  @@index([demoSessionId, ownerUserId, createdAt])
+  // For the cascade when a login is deleted.
+  @@index([ownerUserId])
+}
+
+// One booking of a class session for one or more dogs: a visitor's owner login's, or a studio regular's (no login).
+// Cancelling deletes it and its dog rows. There is no cancelled history, so book and cancel loops can't grow the table.
+model Booking {
+  id             String       @id @default(cuid())
+  demoSessionId  String
+  demoSession    DemoSession  @relation(fields: [demoSessionId], references: [id], onDelete: Cascade)
+  // NoAction, like WeeklySlot's relations: deleting a booked session fails (admin edits only ever delete unbooked
+  // sessions), while deleting the demo session, which cascades to both in one statement, succeeds.
+  classSessionId String
+  classSession   ClassSession @relation(fields: [classSessionId], references: [id], onDelete: NoAction)
+  // The owner login that booked. Null for a studio regular's booking.
+  ownerUserId    String?
+  ownerUser      User?        @relation(fields: [ownerUserId], references: [id], onDelete: Cascade)
+  createdAt      DateTime     @default(now())
+  dogs           BookingDog[]
+
+  // My bookings: one owner's bookings in one demo session. Its leading column also serves as the demoSessionId index.
+  @@index([demoSessionId, ownerUserId])
+  @@index([classSessionId])
+  @@index([ownerUserId])
+}
+
+// One dog on a booking. classSessionId repeats the booking's session so the database itself holds "a dog is in a
+// session at most once, across all bookings": the unique below is the second guard behind the booking transaction.
+model BookingDog {
+  id             String       @id @default(cuid())
+  demoSessionId  String
+  demoSession    DemoSession  @relation(fields: [demoSessionId], references: [id], onDelete: Cascade)
+  bookingId      String
+  booking        Booking      @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  classSessionId String
+  classSession   ClassSession @relation(fields: [classSessionId], references: [id], onDelete: NoAction)
+  // NoAction: a dog its bookings reference is never deleted. Removing it deletes its upcoming rows, then soft-deletes it
+  // if past rows remain (app/actions/dogs.ts).
+  dogId          String
+  dog            Dog          @relation(fields: [dogId], references: [id], onDelete: NoAction)
+  // Marked by the studio admin once the session has started. Null until marked, and again if the mark is cleared.
+  attendance         Attendance?
+  // When the current mark was made. Null whenever attendance is null.
+  attendanceMarkedAt DateTime?
+
+  @@unique([classSessionId, dogId])
+  @@index([demoSessionId])
+  @@index([bookingId])
+  @@index([dogId])
+}
+
+// One message the system "sent", stored rendered as a provider would receive it, so later class or dog edits never
+// rewrite old mail (demo-inbox). One shared inbox per demo session: both its logins see every row. Nothing here is
+// HTML: the inbox renders every field as escaped text. At most 100 per demo session: each send trims the oldest
+// (lib/email/demo-inbox-mailer.ts).
+model DemoEmail {
+  id            String      @id @default(cuid())
+  demoSessionId String
+  demoSession   DemoSession @relation(fields: [demoSessionId], references: [id], onDelete: Cascade)
+  fromName      String
+  fromAddress   String
+  toName        String
+  toAddress     String
+  subject       String
+  // Plain-text body paragraphs, the greeting first. The sign-off is kept apart so the inbox can style it.
+  paragraphs    String[]
+  signOff       String
+  // The send time is the creation time, so there is no separate createdAt.
+  sentAt        DateTime    @default(now())
+  // Null while unread. Shared by the owner and admin logins.
+  readAt        DateTime?
+  updatedAt     DateTime    @updatedAt
+
+  // The inbox list (newest first) and the cap's trim. Its leading column also serves as the demoSessionId index.
+  @@index([demoSessionId, sentAt])
 }
