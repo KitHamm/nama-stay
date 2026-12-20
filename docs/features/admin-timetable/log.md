@@ -2,3 +2,5 @@
 - 2026-12-20 09:37 spec: plan written
 - 2026-12-20 09:44 build: slot-saved flash uses singular "1 upcoming session updated." when one session is updated (plan gave only the plural form)
 - 2026-12-20 09:50 build: duration SQL casts the parameter with ::int for make_interval(mins => int), since a JS number binds as bigint
+- 2026-12-20 09:54 tests needed: __tests__/unit/components/SiteHeader.test.tsx (two ADMIN tests) and __tests__/unit/lib/site/navigation.test.ts (two navFor ADMIN tests) still expect "Studio admin" and no schedule link; the plan changes the admin nav to Timetable, Classes and schedule, Inbox, Public site
+- 2026-12-20 09:54 tests needed: __tests__/unit/lib/dal/studio.test.ts "filters class types and instructors by the session's demoSessionId" expects listClassTypes' where to be { demoSessionId } only; step 4 adds archivedAt: null (live class types only), so the expectation needs that filter
