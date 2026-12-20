@@ -25,3 +25,4 @@
 - 2026-12-20 10:59 build: feedback #9 - Done, Refused and a generic fieldRefusal moved to lib/admin/studio-outcome.ts, used by slots.ts and class-types.ts
 - 2026-12-20 11:01 tests: tests needed about the slots.test.ts removeSlot expectation of "Removed from the schedule." - done, now expects "Session removed from the schedule." (feedback 7); studio-rules test checks the exact copy
 - 2026-12-20 11:08 gate: ui tokens failed (fail streak 1)
+- 2026-12-20 11:09 fix: ui tokens failed on components/ui/Checkbox.tsx arbitrary value after:content-[''] - dropped the class, the after: variant already gives empty content

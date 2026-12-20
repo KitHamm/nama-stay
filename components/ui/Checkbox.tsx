@@ -15,7 +15,7 @@ export function Checkbox({ id, label, ...rest }: CheckboxProps) {
 			<input
 				id={id}
 				type="checkbox"
-				className="mt-0.5 grid size-6 flex-none cursor-pointer appearance-none place-content-center rounded-sm border-2 border-border-strong bg-surface-raised checked:border-brand checked:bg-brand focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-focus disabled:cursor-not-allowed disabled:border-border disabled:bg-surface-sunken after:block after:h-1.5 after:w-3 after:-translate-y-px after:-rotate-45 after:border-b-2 after:border-l-2 after:border-brand-contrast after:opacity-0 after:content-[''] checked:after:opacity-100"
+				className="mt-0.5 grid size-6 flex-none cursor-pointer appearance-none place-content-center rounded-sm border-2 border-border-strong bg-surface-raised checked:border-brand checked:bg-brand focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-focus disabled:cursor-not-allowed disabled:border-border disabled:bg-surface-sunken after:block after:h-1.5 after:w-3 after:-translate-y-px after:-rotate-45 after:border-b-2 after:border-l-2 after:border-brand-contrast after:opacity-0 checked:after:opacity-100"
 				{...rest}
 			/>
 			<span>{label}</span>
