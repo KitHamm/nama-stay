@@ -43,6 +43,7 @@ dialog open), and the page shows the flash from a small client notice context.
     `AdminNotice.tsx`, `ClassTypesPanel.tsx`, `ClassTypeEditor.tsx`, `ClassTypeForm.tsx`, `RemoveClassTypeButton.tsx`,
     `SchedulePanel.tsx`, `SlotEditor.tsx`, `SlotForm.tsx`, `RemoveSlotButton.tsx`
   - Changed components: `components/ui/Select.tsx` (`error`), `components/ui/DataTable.tsx` (`captionHidden`),
+    `components/ui/Dialog.tsx` (step 18: ignores a nested dialog's close),
     `components/NavLinks.tsx` (longest match is current), `app/globals.css` (`booked-meter` utility),
     `lib/site/navigation.ts` (admin nav)
   - Removed: `components/SignedInLead.tsx` (only the old admin page used it; no tests cover it)
@@ -972,7 +973,8 @@ title `Remove ${label}?`, confirm "Remove session", cancel "Keep session", body 
 are deleted. Booked and past sessions stay on the timetable."
 
 Differs from the design: Remove sits in the row beside Edit (the design puts the slot's Remove inside its edit
-dialog), so class types and slots remove the same way and no dialog opens over another.
+dialog), so class types and slots remove the same way and no dialog opens over another. (Superseded by step 18: Kit
+asked in review for the design's placement, so the slot's Remove moves into its edit dialog.)
 
 Done when: `npm run checks` passes; as the admin, adding a slot for a new class type shows "Added to the schedule. N
 sessions created." and its sessions appear on `/timetable` as the owner; moving a slot with one booked session shows
@@ -1220,6 +1222,129 @@ upcoming sessions; existing demos aren't backfilled.
 Done when: `npm run checks` passes; the admin header and drawer show Timetable, Classes and schedule, Inbox, Public
 site, with only the right one marked current on `/admin`, `/admin/classes` and a session page.
 
+### 17. Total-row ceilings for class types and slots
+
+Kit asked in review (feedback.md #1). Archiving keeps rows, so add, book, remove can pile up archived slots and class
+types without ever passing the live caps. A generous ceiling on all rows, archived included, bounds them.
+
+Files: `lib/admin/studio-rules.ts` (change), `app/actions/studio/class-types.ts` (change), `app/actions/studio/slots.ts`
+(change)
+
+`lib/admin/studio-rules.ts`, after `MAX_LIVE_SLOTS`:
+
+```ts
+// Every row a demo holds, archived included. Removing a row that sessions still reference archives it, so the live caps
+// alone don't bound a demo's rows; these do. Far above anything a visitor trying the admin would reach.
+export const MAX_TOTAL_CLASS_TYPES = MAX_LIVE_CLASS_TYPES * 5;
+export const MAX_TOTAL_SLOTS = MAX_LIVE_SLOTS * 5;
+```
+
+and after `SLOT_CAP_MESSAGE`:
+
+```ts
+// Removing a row doesn't free room under the total ceilings, so these don't say "Remove one".
+export const CLASS_TYPE_TOTAL_CAP_MESSAGE = "This demo has reached its limit of new class types. Edit an existing one instead.";
+export const SLOT_TOTAL_CAP_MESSAGE = "This demo has reached its limit of new sessions in the weekly schedule. Edit an existing one instead.";
+```
+
+`app/actions/studio/class-types.ts`, `createClassType`'s transaction: import `MAX_TOTAL_CLASS_TYPES` and
+`CLASS_TYPE_TOTAL_CAP_MESSAGE`; directly after the existing live-cap check (`live >= MAX_LIVE_CLASS_TYPES`), add:
+
+```ts
+const total = await tx.classType.count({ where: { demoSessionId } });
+if (total >= MAX_TOTAL_CLASS_TYPES) {
+	return { ok: false, reason: "total cap", response: err(CLASS_TYPE_TOTAL_CAP_MESSAGE, "CONFLICT") };
+}
+```
+
+`app/actions/studio/slots.ts`, `createSlot`'s transaction: import `MAX_TOTAL_SLOTS` and `SLOT_TOTAL_CAP_MESSAGE`;
+directly after the existing live-cap check (`live >= MAX_LIVE_SLOTS`), add:
+
+```ts
+const total = await tx.weeklySlot.count({ where: { demoSessionId } });
+if (total >= MAX_TOTAL_SLOTS) return { ok: false, reason: "total cap", response: err(SLOT_TOTAL_CAP_MESSAGE, "CONFLICT") };
+```
+
+Both run after `lockStudio`, so concurrent adds can't pass them. The live cap is checked first, so its message wins
+when both apply. `updateClassType`, `updateSlot` and the removals are unchanged (they never add a row). The forms
+already show a refusal with no field errors as their alert, so no UI change is needed.
+
+Done when: `npm run checks` passes; with a demo's class type rows (archived included) at `MAX_TOTAL_CLASS_TYPES`,
+`createClassType` returns `CONFLICT` with `CLASS_TYPE_TOTAL_CAP_MESSAGE` and writes nothing, and likewise
+`createSlot` at `MAX_TOTAL_SLOTS`.
+
+### 18. Slot Remove inside the slot dialog
+
+Kit asked in review (feedback.md #3): follow the design, which puts a slot's Remove in its edit dialog's form actions,
+pushed to the right, and leaves the schedule rows with Edit only. Remove still asks first through `ConfirmDialog`
+(the description's confirmation), which now opens over the form dialog. Class types keep Remove in their rows.
+
+Files: `components/ui/Dialog.tsx` (change), `app/admin/classes/_components/RemoveSlotButton.tsx` (change),
+`app/admin/classes/_components/SlotForm.tsx` (change), `app/admin/classes/_components/SchedulePanel.tsx` (change)
+
+`components/ui/Dialog.tsx`: React passes a `close` event up the component tree (unlike the DOM, where it doesn't
+bubble), so closing a `ConfirmDialog` rendered inside this dialog would call this dialog's `onClose` and close the form
+too. Only the dialog's own close may end it. Replace `onClose={onClose}` with:
+
+```tsx
+// React propagates close through the component tree, so a dialog opened inside this one (a ConfirmDialog) would
+// otherwise close this one too when it closes. Only this dialog's own close ends it.
+onClose={(event) => {
+	if (event.target === event.currentTarget) onClose();
+}}
+```
+
+The backdrop `onClick` already compares `event.target` with `event.currentTarget`, so a click inside the nested
+dialog, or on its backdrop, doesn't close the form. Add one sentence to the doc comment: "A ConfirmDialog may open
+inside it; closing that one leaves this one open."
+
+`RemoveSlotButton.tsx`: props become `{ id: string; label: string; onDone: () => void }`, where `onDone` closes the
+form dialog it sits in. The trigger is the form's size (drop `triggerSize="sm"`) and pushed to the end of the actions
+row with `triggerClassName="ms-auto"`; drop `triggerContext` (the dialog's title already says which session). Title,
+labels and body are unchanged (`Remove ${label}?`, "Remove session", "Keep session"). `onConfirm`:
+
+```tsx
+startRemoving(async () => {
+	const result = await removeSlot(id);
+	// The form dialog closes first: the page behind a modal is inert, so the notice could not take focus while it is open.
+	onDone();
+	showNotice(result.ok ? "success" : "error", result.message, { focus: true });
+})
+```
+
+Update its doc comment to: "Remove a schedule slot from its edit dialog, behind a confirmation. The result closes the
+dialog and shows as a notice that takes focus."
+
+`SlotForm.tsx`: import `RemoveSlotButton`. In the actions row (`flex flex-wrap items-center gap-3`), after the Cancel
+button, render only when editing:
+
+```tsx
+{slot ? (
+	<RemoveSlotButton
+		id={slot.id}
+		label={`${WEEKDAY_LABELS[slot.weekday]} ${slot.startTime} ${slot.classType.name}`}
+		onDone={onDone}
+	/>
+) : null}
+```
+
+The label comes from the saved `slot`, not the edited values, so it names the session being removed. The add form
+has no Remove. `ConfirmDialog`'s buttons are `type="button"`, so its dialog inside the `<form>` never submits it.
+
+`SchedulePanel.tsx`: remove the `RemoveSlotButton` import and its use in the actions cell, which keeps only
+`<SlotEditor slot={slot} classTypes={classChoices} instructors={instructors} />` inside the existing
+`flex flex-wrap justify-end gap-2 max-md:justify-start` wrapper. Doc comment: "The Weekly schedule tab: the live slots
+as a table (cards on a phone), with Add and Edit. Remove is in each slot's edit dialog."
+
+Focus, in order: confirming closes the `ConfirmDialog` (focus to its trigger, inside the form), `onDone` closes the
+form dialog (the browser returns focus to the row's Edit), then the notice's effect moves focus to the notice. On
+success the row leaves the list when the page revalidates.
+
+Done when: `npm run checks` passes; as the admin, the schedule rows show only Edit; the Edit dialog shows Save, Cancel
+and, at the right, Remove; the Add dialog has no Remove; Remove opens the confirmation over the form, and Keep session
+(or Escape) returns to the still-open form; Remove session closes both, shows the removal notice with focus on it,
+and the row is gone.
+
 ## Behaviour the tests must cover
 
 Access and scope (integration):
@@ -1273,6 +1398,20 @@ Slots:
   booking attempted while an edit holds the lock ends as "no longer on the timetable" when its session was deleted.
   Concurrent adds can't pass the caps or create duplicate names or clashes.
 
+Total-row ceilings (step 17, integration):
+- `createClassType` is refused (`CONFLICT`, `CLASS_TYPE_TOTAL_CAP_MESSAGE`, nothing written) once the demo's class
+  types, archived included, number `MAX_TOTAL_CLASS_TYPES`, even with fewer than `MAX_LIVE_CLASS_TYPES` live; one
+  below the ceiling still adds. The same for `createSlot` with `MAX_TOTAL_SLOTS` and `SLOT_TOTAL_CAP_MESSAGE`.
+- When the live cap is also reached, the live cap's message is the one returned.
+- Edits and removals are not refused by the ceiling.
+
+Slot Remove in the dialog (step 18, unit with the actions mocked):
+- Schedule rows have Edit and no Remove; the edit dialog has Remove, the add dialog doesn't.
+- Remove asks through the confirmation; Keep session leaves the form dialog open; Remove session calls `removeSlot`
+  with the slot's id, closes the form dialog and shows the result as a notice (success or error).
+- `Dialog`: a nested dialog closing doesn't call the outer `onClose`; the dialog's own close (Escape, backdrop,
+  close()) still does.
+
 Demo creation (past week):
 - 15 extra sessions, one per slot, all starting in the 7 days before creation; filled to the fill plan; every dog
   marked PRESENT except the four template absences (ABSENT); still all in the creation transaction (a failure leaves
@@ -1316,7 +1455,10 @@ Existing tests the test writer changes for this feature (no deletions):
   below N" is the true minimum.
 - The slot-edit flash uses the description's wording ("kept its old time") even when only the class or instructor
   changed.
-- Remove buttons sit in each row for both class types and slots, not inside the edit dialog.
+- Class types keep Remove in each row (Kit's review asked to move only the slot's Remove into its edit dialog, step 18).
+- The total-row ceilings (step 17) are 5 times the live caps (60 class types, 200 slots, archived included), with
+  their own messages, since removing a row doesn't free room under them. The wording of those messages is the spec
+  writer's.
 - Attendees are listed in booking order, then dog name.
 - "Past" on the week view means started (the description's "upcoming means starting after now").
 - The week is chosen with `?week=YYYY-MM-DD` (a Monday); anything else shows the current week.
