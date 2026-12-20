@@ -4,3 +4,4 @@
 - 2026-12-20 14:52 build: format:check still flags lib/auth/client-ip.ts, README.md and __tests__/unit/lib/admin/week.test.ts, none of them changed by this feature's commits; left alone (the step's format:check needs them fixed separately)
 - 2026-12-20 14:58 pr: advisories issue #20
 - 2026-12-20 16:14 kit: requested changes, round 1 (2 requests)
+- 2026-12-20 16:15 build: feedback #1 - deploy/demo-maintenance.md: manual loop stops on remaining false or deleted 0, explains that remaining true with deleted 0 means a failing demo, points to the pm2 log line

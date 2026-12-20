@@ -70,11 +70,21 @@ For example after downtime. Run it on the droplet, repeating until `remaining` i
 sudo -u deploy curl -sS -X POST -H @/etc/nama-stay/maintenance.header http://127.0.0.1:<port>/api/maintenance/purge-demos
 ```
 
-or the loop form:
+or the loop form. It stops when `remaining` is false, and also when `deleted` is 0, because `remaining: true` with
+`deleted: 0` means a demo keeps failing to delete, not that there is more to do. Looping on it would never end:
 
 ```bash
-until sudo -u deploy curl -fsS -X POST -H @/etc/nama-stay/maintenance.header \
-	http://127.0.0.1:<port>/api/maintenance/purge-demos | grep -q '"remaining":false'; do sleep 2; done
+while out=$(sudo -u deploy curl -fsS -X POST -H @/etc/nama-stay/maintenance.header \
+	http://127.0.0.1:<port>/api/maintenance/purge-demos); do
+	echo "$out"
+	echo "$out" | grep -q '"remaining":false' && break
+	echo "$out" | grep -q '"deleted":0,' && break
+	sleep 2
+done
 ```
+
+If a run ends with `deleted: 0` (or `remaining` stays true after a run that deleted something), check the logs with
+`pm2 logs <pm2-process>`: each failed demo has its own `Failed to delete expired demo session` line with its
+`demoSessionId`. A failing demo stays in the database until it is fixed. Newer expired demos are still purged around it, within the same run.
 
 Running it while the cron run is going is harmless: a demo already deleted is skipped and not counted.
