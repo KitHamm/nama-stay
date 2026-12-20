@@ -56,3 +56,5 @@
 - 2026-12-20 00:17 spec: plan updated for the plan problem about recording the signed-in header decision in description.md (feedback.md #11): no build step, step 12 stands; the description.md line is for Kit to add in /new-feature
 - 2026-12-20 00:20 build: feedback #10 - control-character error in the name now has its own message "Your name can't contain line breaks or hidden characters." (lib/contact/contact-form.ts); the wording is not Kit's example, which would be wrong for names with apostrophes and punctuation
 - 2026-12-20 00:20 build: feedback #11 done by plan step 12
+- 2026-12-20 00:21 build: npm run test:silent after the changes: 3 failures, all in __tests__/unit/lib/contact/contact-form.test.ts (the control-character cases "Ada\nLovelace", "Ada\r\nLovelace", "Ada\tLovelace" expect "Enter your name.")
+- 2026-12-20 00:21 tests needed: feedback #10 - in __tests__/unit/lib/contact/contact-form.test.ts, the three control-character name cases should expect "Your name can't contain line breaks or hidden characters." instead of "Enter your name." (the test update Kit asked for)
