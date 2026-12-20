@@ -2,7 +2,7 @@
 - [x] 2. Weekdays, paths, studio rules and slugs
 - [x] 3. Past-week seed at demo creation
 - [x] 4. Public reads list live class types only
-- [ ] 5. Admin reads (DAL)
+- [x] 5. Admin reads (DAL)
 - [ ] 6. Form schemas
 - [ ] 7. Studio locks and class type actions
 - [ ] 8. Slot actions
