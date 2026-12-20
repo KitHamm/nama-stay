@@ -15,4 +15,4 @@
 - [x] 15. Admin timetable week view
 - [x] 16. Admin navigation and docs
 - [x] 17. Total-row ceilings for class types and slots
-- [ ] 18. Slot Remove inside the slot dialog
+- [x] 18. Slot Remove inside the slot dialog

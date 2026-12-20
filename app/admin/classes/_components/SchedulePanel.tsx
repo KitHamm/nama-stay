@@ -1,14 +1,16 @@
 import { CalendarIcon } from "@/components/ui/icons";
 import { DataCell, DataRow, DataTable } from "@/components/ui/DataTable";
 import { EmptyState } from "@/components/ui/EmptyState";
-import { RemoveSlotButton } from "@/app/admin/classes/_components/RemoveSlotButton";
 import { SlotEditor } from "@/app/admin/classes/_components/SlotEditor";
 import type { AdminClassType, AdminSlot } from "@/lib/dal/admin";
 import { WEEKDAY_LABELS } from "@/lib/studio/weekdays";
 
 type SchedulePanelProps = { slots: AdminSlot[]; classTypes: AdminClassType[]; instructors: { id: string; name: string }[] };
 
-/** The Weekly schedule tab: the live slots as a table (cards on a phone), with Add, Edit and Remove. */
+/**
+ * The Weekly schedule tab: the live slots as a table (cards on a phone), with Add and Edit. Remove is in each slot's
+ * edit dialog.
+ */
 export function SchedulePanel({ slots, classTypes, instructors }: SchedulePanelProps) {
 	// Only the id and name of each class type reach the client.
 	const classChoices = classTypes.map((classType) => ({ id: classType.id, name: classType.name }));
@@ -41,10 +43,6 @@ export function SchedulePanel({ slots, classTypes, instructors }: SchedulePanelP
 							<DataCell label="Actions" actions>
 								<div className="flex flex-wrap justify-end gap-2 max-md:justify-start">
 									<SlotEditor slot={slot} classTypes={classChoices} instructors={instructors} />
-									<RemoveSlotButton
-										id={slot.id}
-										label={`${WEEKDAY_LABELS[slot.weekday]} ${slot.startTime} ${slot.classType.name}`}
-									/>
 								</div>
 							</DataCell>
 						</DataRow>

@@ -7,7 +7,8 @@ type DialogProps = { open: boolean; onClose: () => void; title: string; children
 /**
  * A form in a native modal <dialog>, opened and closed by `open`. Escape, a click on the backdrop and close() all end
  * in onClose, so the owner's state follows the dialog. Below sm it is a bottom sheet. Render the form inside only while
- * open, so each opening starts fresh and closed dialogs hold no duplicate field ids.
+ * open, so each opening starts fresh and closed dialogs hold no duplicate field ids. A ConfirmDialog may open inside it;
+ * closing that one leaves this one open.
  */
 export function Dialog({ open, onClose, title, children }: DialogProps) {
 	const dialogRef = useRef<HTMLDialogElement>(null);
@@ -23,7 +24,11 @@ export function Dialog({ open, onClose, title, children }: DialogProps) {
 		<dialog
 			ref={dialogRef}
 			aria-labelledby={titleId}
-			onClose={onClose}
+			// React propagates close through the component tree, so a dialog opened inside this one (a ConfirmDialog) would
+			// otherwise close this one too when it closes. Only this dialog's own close ends it.
+			onClose={(event) => {
+				if (event.target === event.currentTarget) onClose();
+			}}
 			onClick={(event) => {
 				if (event.target === event.currentTarget) event.currentTarget.close();
 			}}
