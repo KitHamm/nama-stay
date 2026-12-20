@@ -4,7 +4,7 @@
 - [x] 4. Public reads list live class types only
 - [x] 5. Admin reads (DAL)
 - [x] 6. Form schemas
-- [ ] 7. Studio locks and class type actions
+- [x] 7. Studio locks and class type actions
 - [ ] 8. Slot actions
 - [ ] 9. Attendance action
 - [ ] 10. UI kit additions
