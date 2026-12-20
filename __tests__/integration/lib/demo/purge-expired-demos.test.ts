@@ -10,7 +10,7 @@ vi.mock("@kithamm/logger", () => {
 });
 
 const { prisma } = await import("@/lib/prisma");
-const { purgeExpiredDemos, PURGE_BATCH_SIZE } = await import("@/lib/demo/purge-expired-demos");
+const { purgeExpiredDemos, PURGE_BATCH_SIZE, PURGE_MAX_ROUNDS } = await import("@/lib/demo/purge-expired-demos");
 const { createDemoSession, DEMO_LIFETIME_MS } = await import("@/lib/demo/create-demo-session");
 const { createDemoSession: bareDemo, createLoginAttempt, resetDatabase } = await import("../../../utils/db");
 
@@ -165,6 +165,44 @@ describe("purgeExpiredDemos", () => {
 		const errors = logCalls.filter((c) => c.level === "error");
 		expect(errors).toHaveLength(1);
 		expect(JSON.stringify(errors[0].args)).toContain(failing);
+	});
+
+	function failFor(failing: Set<string>) {
+		const original = prisma.demoSession.deleteMany.bind(prisma.demoSession);
+		return vi.spyOn(prisma.demoSession, "deleteMany").mockImplementation(((args: { where?: { id?: string } }) => {
+			if (args?.where?.id && failing.has(args.where.id)) throw new Error("lock timeout");
+			return original(args as never);
+		}) as never);
+	}
+
+	it("still deletes newer expired demos behind 50 persistently failing oldest ones", async () => {
+		const ids = await seedEligible(60);
+		const failing = new Set(ids.slice(10)); // the 50 oldest
+		const spy = failFor(failing);
+		try {
+			expect(await purgeExpiredDemos(NOW)).toEqual({ deleted: 10, failed: 50, remaining: true });
+		} finally {
+			spy.mockRestore();
+		}
+		const left = (await prisma.demoSession.findMany({ select: { id: true } })).map((d) => d.id).sort();
+		expect(left).toEqual([...failing].sort());
+		// Each failing demo is tried once in the run.
+		expect(logCalls.filter((c) => c.level === "error")).toHaveLength(50);
+	});
+
+	it("stops after PURGE_MAX_ROUNDS reads when every round finds only failing demos", async () => {
+		const ids = await seedEligible(PURGE_BATCH_SIZE * PURGE_MAX_ROUNDS + 10);
+		const failing = new Set(ids.slice(10)); // the 250 oldest
+		const deleteSpy = failFor(failing);
+		const findSpy = vi.spyOn(prisma.demoSession, "findMany");
+		try {
+			expect(await purgeExpiredDemos(NOW)).toEqual({ deleted: 0, failed: 250, remaining: true });
+			expect(findSpy).toHaveBeenCalledTimes(PURGE_MAX_ROUNDS);
+		} finally {
+			deleteSpy.mockRestore();
+			findSpy.mockRestore();
+		}
+		expect(await prisma.demoSession.count()).toBe(260);
 	});
 
 	it("throws when the first read fails", async () => {

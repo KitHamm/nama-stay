@@ -1,4 +1,4 @@
-Tests written up to: 826c91a0615d28c7397ab8bdac8a4312d4d5c0c2
+Tests written up to: e7d15465699c163a2715b909fa75abc4d335dff1
 
 ## Covered
 - Eligibility (live, expired 30 min, expired 2 h; exact 1 h boundary not purged) - `__tests__/integration/lib/demo/purge-expired-demos.test.ts` (integration)
@@ -7,6 +7,7 @@ Tests written up to: 826c91a0615d28c7397ab8bdac8a4312d4d5c0c2
 - Batch of 50 oldest first, remaining true/false, exactly 50, none eligible - same file (integration)
 - Overlapping runs delete each demo once, no error logged - same file (integration)
 - One failed delete: logged with id, others deleted, remaining true; read failure throws - same file (integration)
+- Feedback #2: 50 persistently failing oldest demos, newer ones still deleted, remaining true; rounds cap stops at PURGE_MAX_ROUNDS reads - same file (integration)
 - Log line with deleted, failed, remaining and no visitor data - same file (integration)
 - Route against the real database, 401 cases delete nothing, 500 on unreachable db, 200 with one failure - `__tests__/integration/app/api/maintenance/purge-demos.test.ts` (integration)
 - Route auth cases, bare 401 identical across reasons, response shape, POST-only export, 500, secret never logged - `__tests__/unit/app/api/maintenance/purge-demos.test.ts` (unit)
