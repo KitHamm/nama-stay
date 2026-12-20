@@ -1,14 +1,8 @@
 {
     "release checks": {
-        "passed": false,
-        "commit": "95d181fba3710c9864428757bd920daa94555303",
-        "ranAt": "2026-12-20T17:10:43.580Z",
-        "failures": [
-            "✘ npm audit found high or worse advisories",
-            "GHSA-7589-6fvf-x4pw high effect: Effect: ReDoS in Schema.TemplateLiteral compiled regex",
-            "✘ destructive migration 20261218153000_demo_auth",
-            "DELETE FROM \"User\";",
-            "ALTER TABLE \"User\" ADD COLUMN     \"demoSessionId\" TEXT NOT NULL;"
-        ]
+        "passed": true,
+        "commit": "c0d8135f18b9f4c20920287b43f8b0c810f15467",
+        "ranAt": "2026-12-20T18:25:41.312Z",
+        "failures": []
     }
 }
