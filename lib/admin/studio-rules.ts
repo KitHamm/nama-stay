@@ -7,6 +7,10 @@ import { WEEKDAY_LABELS, minutesOfDay } from "@/lib/studio/weekdays";
 
 export const MAX_LIVE_CLASS_TYPES = 12;
 export const MAX_LIVE_SLOTS = 40;
+// Every row a demo holds, archived included. Removing a row that sessions still reference archives it, so the live caps
+// alone don't bound a demo's rows; these do. Far above anything a visitor trying the admin would reach.
+export const MAX_TOTAL_CLASS_TYPES = MAX_LIVE_CLASS_TYPES * 5;
+export const MAX_TOTAL_SLOTS = MAX_LIVE_SLOTS * 5;
 export const CLASS_NAME_MAX = 60;
 export const CLASS_TEXT_MAX = 600; // description, who-for, owner note
 export const DURATION_MIN = 10;
@@ -29,6 +33,9 @@ export const STUDIO_FORM_INVALID_MESSAGE = "Fix the problems with this form.";
 export const STUDIO_SAVE_FAILED_MESSAGE = "We could not save this change. Nothing was changed. Try again.";
 export const CLASS_TYPE_CAP_MESSAGE = `You can have up to ${MAX_LIVE_CLASS_TYPES} class types. Remove one to add another.`;
 export const SLOT_CAP_MESSAGE = `The weekly schedule can hold up to ${MAX_LIVE_SLOTS} sessions. Remove one to add another.`;
+// Removing a row doesn't free room under the total ceilings, so these don't say "Remove one".
+export const CLASS_TYPE_TOTAL_CAP_MESSAGE = "This demo has reached its limit of new class types. Edit an existing one instead.";
+export const SLOT_TOTAL_CAP_MESSAGE = "This demo has reached its limit of new sessions in the weekly schedule. Edit an existing one instead.";
 export const CLASS_TYPE_GONE_MESSAGE = "This class type is no longer in the studio.";
 export const SLOT_GONE_MESSAGE = "This session is no longer in the weekly schedule.";
 export const CLASS_TYPE_IN_USE_MESSAGE = "This class is still in the weekly schedule. Remove or change its sessions there first.";

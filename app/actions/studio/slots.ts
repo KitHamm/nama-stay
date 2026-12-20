@@ -7,9 +7,11 @@ import { isDalError, requireAdmin } from "@/lib/dal";
 import { isRecordId } from "@/lib/bookings/booking-rules";
 import {
 	MAX_LIVE_SLOTS,
+	MAX_TOTAL_SLOTS,
 	SLOT_CAP_MESSAGE,
 	SLOT_GONE_MESSAGE,
 	SLOT_PAST_MIDNIGHT_MESSAGE,
+	SLOT_TOTAL_CAP_MESSAGE,
 	STUDIO_FORM_INVALID_MESSAGE,
 	STUDIO_SAVE_FAILED_MESSAGE,
 	endsByMidnight,
@@ -120,6 +122,8 @@ export async function createSlot(_prev: SlotFormResponse | undefined, formData: 
 			await lockStudio(tx, demoSessionId);
 			const live = await tx.weeklySlot.count({ where: { demoSessionId, archivedAt: null } });
 			if (live >= MAX_LIVE_SLOTS) return { ok: false, reason: "cap", response: err(SLOT_CAP_MESSAGE, "CONFLICT") };
+			const total = await tx.weeklySlot.count({ where: { demoSessionId } });
+			if (total >= MAX_TOTAL_SLOTS) return { ok: false, reason: "total cap", response: err(SLOT_TOTAL_CAP_MESSAGE, "CONFLICT") };
 			const checked = await checkSlot(tx, demoSessionId, data);
 			if (!checked.ok) return checked;
 			const { classType, instructor } = checked;

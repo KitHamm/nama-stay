@@ -14,5 +14,5 @@
 - [x] 14. Session page with attendance
 - [x] 15. Admin timetable week view
 - [x] 16. Admin navigation and docs
-- [ ] 17. Total-row ceilings for class types and slots
+- [x] 17. Total-row ceilings for class types and slots
 - [ ] 18. Slot Remove inside the slot dialog

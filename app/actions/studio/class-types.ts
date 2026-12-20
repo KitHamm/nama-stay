@@ -10,7 +10,9 @@ import {
 	CLASS_TYPE_GONE_MESSAGE,
 	CLASS_TYPE_IN_USE_MESSAGE,
 	CLASS_TYPE_SAVED_MESSAGE,
+	CLASS_TYPE_TOTAL_CAP_MESSAGE,
 	MAX_LIVE_CLASS_TYPES,
+	MAX_TOTAL_CLASS_TYPES,
 	NEW_CLASS_IMAGE,
 	STUDIO_FORM_INVALID_MESSAGE,
 	STUDIO_SAVE_FAILED_MESSAGE,
@@ -76,6 +78,10 @@ export async function createClassType(_prev: ClassTypeFormResponse | undefined, 
 			await lockStudio(tx, demoSessionId);
 			const live = await tx.classType.count({ where: { demoSessionId, archivedAt: null } });
 			if (live >= MAX_LIVE_CLASS_TYPES) return { ok: false, reason: "cap", response: err(CLASS_TYPE_CAP_MESSAGE, "CONFLICT") };
+			const total = await tx.classType.count({ where: { demoSessionId } });
+			if (total >= MAX_TOTAL_CLASS_TYPES) {
+				return { ok: false, reason: "total cap", response: err(CLASS_TYPE_TOTAL_CAP_MESSAGE, "CONFLICT") };
+			}
 			// Also catches a double submit: the second request finds the first one's row under the lock.
 			if (await nameTaken(tx, demoSessionId, data.name)) {
 				return { ok: false, reason: "duplicate name", response: fieldRefusal({ name: duplicateClassNameMessage(data.name) }) };
