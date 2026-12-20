@@ -5,7 +5,7 @@
 - [x] 5. Admin reads (DAL)
 - [x] 6. Form schemas
 - [x] 7. Studio locks and class type actions
-- [ ] 8. Slot actions
+- [x] 8. Slot actions
 - [ ] 9. Attendance action
 - [ ] 10. UI kit additions
 - [ ] 11. Admin shell: layout, header and error boundary
