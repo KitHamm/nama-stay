@@ -1,6 +1,9 @@
 {
     "code": {
-        "lastReviewedCommit": "",
-        "currentlyPassed": false
+        "lastReviewedCommit": "a2092018d1a9da4f6a0931e308eb6d8a09efaa8e",
+        "currentlyPassed": true,
+        "passes": 1,
+        "fails": 0,
+        "failStreak": 0
     }
 }
