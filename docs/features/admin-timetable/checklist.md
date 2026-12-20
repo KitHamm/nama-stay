@@ -9,7 +9,7 @@
 - [x] 9. Attendance action
 - [x] 10. UI kit additions
 - [x] 11. Admin shell: layout, header and error boundary
-- [ ] 12. Classes and schedule page: class types tab
+- [x] 12. Classes and schedule page: class types tab
 - [ ] 13. Classes and schedule page: weekly schedule tab
 - [ ] 14. Session page with attendance
 - [ ] 15. Admin timetable week view
