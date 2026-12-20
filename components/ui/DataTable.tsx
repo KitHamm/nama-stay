@@ -5,12 +5,29 @@ export type DataColumn = { label: string; srOnly?: boolean };
 /**
  * A captioned table on a raised surface. Below md each row becomes a card and each cell shows its column name (the
  * cell's data-label, styled by the cell-label utility in globals.css), so the table reads the same on a phone.
+ * `captionHidden` keeps the caption for screen readers only, for a table whose visible heading is an h2 above it.
  */
-export function DataTable({ caption, columns, children }: { caption: string; columns: readonly DataColumn[]; children: ReactNode }) {
+export function DataTable({
+	caption,
+	captionHidden,
+	columns,
+	children,
+}: {
+	caption: string;
+	captionHidden?: boolean;
+	columns: readonly DataColumn[];
+	children: ReactNode;
+}) {
 	return (
 		<div className="rounded-lg border border-border bg-surface-raised md:overflow-hidden max-md:border-0 max-md:bg-transparent">
 			<table className="w-full border-collapse text-sm max-md:block">
-				<caption className="px-5 py-4 text-left font-display text-xl font-medium max-md:block max-md:px-0 max-md:pt-0 max-md:pb-3">
+				<caption
+					className={
+						captionHidden
+							? "sr-only"
+							: "px-5 py-4 text-left font-display text-xl font-medium max-md:block max-md:px-0 max-md:pt-0 max-md:pb-3"
+					}
+				>
 					{caption}
 				</caption>
 				<thead className="max-md:sr-only">

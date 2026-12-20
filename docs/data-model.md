@@ -20,21 +20,36 @@ the template into it, inside the creation transaction, so every demo session has
 reach no one else.
 
 - **`ClassType`**: slug, name, duration, capacity, owner-attends flag (Doga), blurb, who it is for, owner note, image
-  path and alt text, display position.
+  path and alt text, display position, `archivedAt` (set instead of deleting when sessions still reference it).
 - **`Instructor`**: slug, name, role (job title), bio, image path and alt text, display position.
-- **`WeeklySlot`**: class type, instructor, weekday and a Europe/London wall-clock start time (`"HH:MM"`).
+- **`WeeklySlot`**: class type, instructor, weekday, a Europe/London wall-clock start time (`"HH:MM"`) and `archivedAt`.
 - **`ClassSession`**: one dated occurrence of a slot. It snapshots its start and end (UTC), capacity and instructor,
   so later edits to the slot or class type never silently move or shrink a booked session. Unique on slot and start.
 
 Slugs (`puppy-flow`, `imogen-aldous`, `tue-senior`) are unique per demo session and the same in the template and
-every clone. Sessions are generated once, at creation, for the next 28 days: each slot's next four occurrences
-(`lib/studio/generate-sessions.ts`). A demo lives 24 hours, so they are never topped up. Wall-clock times are
-converted only in `lib/dates/london-time.ts`.
+every clone. Creation generates each slot's one occurrence in the 7 days before it (the past week, filled and marked
+for attendance) and the next 28 days (`lib/studio/generate-sessions.ts`). A demo lives 24 hours, so they are never
+topped up, and existing demos have no past week. Wall-clock times are converted only in `lib/dates/london-time.ts`.
+Owner pages and the public timetable show only upcoming sessions.
 
-Reads go through `lib/dal/studio.ts`: a signed-in visitor gets their own demo session's rows; a signed-out visitor
-gets the template, computed in code at full capacity, in the same shape. Studio writes arrive with admin-timetable.
-Deleting a class type, instructor or slot that sessions still use fails (`NO ACTION`); deleting the demo session
-removes all of them.
+Reads go through `lib/dal/studio.ts`: a signed-in visitor gets their own demo session's rows, live rows only for class
+types; a signed-out visitor gets the template, computed in code at full capacity, in the same shape. Deleting a class
+type, instructor or slot that sessions still use fails (`NO ACTION`); deleting the demo session removes all of them.
+
+### Admin edits
+
+- Writes go through `app/actions/studio/` (class types, slots) and `app/actions/attendance.ts`. Each studio write first
+  takes a per-demo advisory lock (`studio:<demoSessionId>`), so caps, the live name and the instructor clash are checked
+  under it, then takes `FOR UPDATE` on the sessions it touches, the same locks booking takes.
+- Upcoming means starting after now; booked means at least one `BookingDog`. Past sessions are never changed.
+- Slot edits and removals delete the upcoming unbooked sessions and regenerate them in the demo's own 28-day window
+  (`upcomingOccurrences`). Booked sessions keep their snapshot and stay on the slot; an occurrence at a kept booked
+  session's start is skipped. A slot is archived when sessions remain after a removal, else deleted.
+- Class type text shows on every session at once. Capacity reaches every upcoming session and is refused as a whole when
+  it is below any one's booked dogs. Duration changes the end of upcoming unbooked sessions only. A class type is removed
+  only with no live slot; it is archived if anything references it, else deleted.
+- Archived rows are hidden from the admin lists, public lists and new-slot choices, and don't count toward the caps
+  (12 live class types, 40 live slots). An instructor can't have two live slots at the same weekday and start time.
 
 ### Dogs
 
@@ -59,8 +74,11 @@ removes all of them.
   live dog, the session hasn't started, no dog is already in it and every dog fits; otherwise nothing is booked.
 - Spots left everywhere is capacity minus `BookingDog` rows.
 - Cancelling deletes the booking and its dog rows. Booking and cancelling close when the session starts.
+- **Attendance**: `BookingDog.attendance` (`PRESENT`, `ABSENT`, or null for unmarked) and `attendanceMarkedAt`, set only
+  once the session has started. Clearing a mark sets both back to null. Deleted with the booking, as the dog row is.
 - Every new demo session gets the template's twelve regulars' dogs (`ownerName`, no login) and their bookings: every
-  session of a slot is filled until its spots left equals the slot's `targetSpotsLeft` (`lib/studio/fill-plan.ts`).
+  session of a slot, past week included, is filled until its spots left equals the slot's `targetSpotsLeft`
+  (`lib/studio/fill-plan.ts`). The past week is marked present, except `STUDIO_TEMPLATE.pastWeekAbsences`.
   Signed out, the timetable computes the same numbers from the template without a database read.
 - Removing a dog deletes its upcoming rows (and any booking left empty), then soft-deletes it if past rows still
   reference it, otherwise deletes it.

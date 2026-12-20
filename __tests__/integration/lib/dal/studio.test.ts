@@ -44,7 +44,9 @@ describe("studio DAL against the database", () => {
 		signInAs("OWNER", a);
 		expect((await listClassTypes()).map((c) => c.name)).not.toContain("Other studio");
 		const ids = (await listUpcomingSessions(NOW)).map((s) => s.id);
-		const aIds = (await prisma.classSession.findMany({ where: { demoSessionId: a }, select: { id: true } })).map((s) => s.id);
+		const aIds = (await prisma.classSession.findMany({ where: { demoSessionId: a, startsAt: { gt: NOW } }, select: { id: true } })).map(
+			(s) => s.id,
+		);
 		expect(ids.sort()).toEqual(aIds.sort());
 		signInAs("OWNER", b);
 		expect(await listUpcomingSessions(NOW)).toEqual([]);

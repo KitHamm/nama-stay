@@ -23,7 +23,12 @@ export const OWNER_NAV: readonly NavLink[] = [
 	INBOX,
 	{ label: "My account", href: "/account" },
 ];
-export const ADMIN_NAV: readonly NavLink[] = [{ label: "Studio admin", href: "/admin" }, INBOX, { label: "Public site", href: "/" }];
+export const ADMIN_NAV: readonly NavLink[] = [
+	{ label: "Timetable", href: "/admin" },
+	{ label: "Classes and schedule", href: "/admin/classes" },
+	INBOX,
+	{ label: "Public site", href: "/" },
+];
 export const FOOTER_STUDIO_LINKS: readonly NavLink[] = [CLASSES, TIMETABLE, INSTRUCTORS, FAQ, CONTACT];
 
 /** The header and drawer links for a role; null is a signed-out visitor. */
@@ -49,4 +54,17 @@ export function isCurrentPath(pathname: string | null, href: string): boolean {
 	if (!pathname) return false;
 	if (href === "/") return pathname === "/";
 	return pathname === href || pathname.startsWith(`${href}/`);
+}
+
+/**
+ * The link that is the current page: the longest href that matches `pathname` (isCurrentPath), so /admin/classes is
+ * Classes and schedule, not Timetable as well, while /admin/sessions/... is still Timetable.
+ */
+export function currentNavHref(pathname: string | null, links: readonly NavLink[]): string | null {
+	let best: string | null = null;
+	for (const link of links) {
+		if (!isCurrentPath(pathname, link.href)) continue;
+		if (best === null || link.href.length > best.length) best = link.href;
+	}
+	return best;
 }

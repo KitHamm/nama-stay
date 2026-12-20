@@ -40,10 +40,13 @@ export default async function ClassesPage() {
 							</h2>
 							<p>{c.blurb}</p>
 							<dl className="grid gap-1.5 text-sm">
-								<div className="flex gap-4">
-									<dt className="w-20 shrink-0 text-ink-muted">For</dt>
-									<dd className="font-medium">{c.whoFor}</dd>
-								</div>
+								{/* Who-for is optional for admin-added classes, stored as "". */}
+								{c.whoFor ? (
+									<div className="flex gap-4">
+										<dt className="w-20 shrink-0 text-ink-muted">For</dt>
+										<dd className="font-medium">{c.whoFor}</dd>
+									</div>
+								) : null}
 								<div className="flex gap-4">
 									<dt className="w-20 shrink-0 text-ink-muted">Duration</dt>
 									<dd className="font-medium">{`${c.durationMinutes} minutes`}</dd>

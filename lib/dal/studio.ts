@@ -24,7 +24,8 @@ export const listClassTypes = cache(async (): Promise<StudioClassType[]> => {
 	const user = await getSignedInUser();
 	if (!user) return STUDIO_TEMPLATE.classTypes.map((classType) => ({ ...classType }));
 	return prisma.classType.findMany({
-		where: { demoSessionId: user.demoSessionId },
+		// Archived class types leave the lists; their kept sessions still show (listUpcomingSessions doesn't filter on it).
+		where: { demoSessionId: user.demoSessionId, archivedAt: null },
 		orderBy: { position: "asc" },
 		select: {
 			slug: true,

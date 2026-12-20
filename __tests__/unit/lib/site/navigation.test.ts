@@ -45,9 +45,10 @@ describe("navFor", () => {
 		expect(navFor(null).find((l) => l.href === "/contact")?.label).toBe("Contact");
 		expect(hrefs(navFor("ADMIN"))).not.toContain("/contact");
 	});
-	it("gives an admin Studio admin and a link back to the public site", () => {
+	it("gives an admin Timetable, Classes and schedule, Inbox and a link back to the public site", () => {
 		expect(navFor("ADMIN")).toEqual([
-			{ label: "Studio admin", href: "/admin" },
+			{ label: "Timetable", href: "/admin" },
+			{ label: "Classes and schedule", href: "/admin/classes" },
 			{ label: "Inbox", href: "/inbox" },
 			{ label: "Public site", href: "/" },
 		]);
@@ -56,7 +57,9 @@ describe("navFor", () => {
 		const text = navFor(role)
 			.map((l) => `${l.label} ${l.href}`.toLowerCase())
 			.join(" ");
-		for (const word of ["schedule", "gallery"]) expect(text).not.toContain(word);
+		// The admin's Classes and schedule page exists now; nobody else has a schedule link.
+		const unbuilt = role === "ADMIN" ? ["gallery"] : ["schedule", "gallery"];
+		for (const word of unbuilt) expect(text).not.toContain(word);
 	});
 });
 
@@ -82,4 +85,23 @@ describe("isCurrentPath", () => {
 		expect(isCurrentPath("/faq", "/")).toBe(false);
 	});
 	it("is false for a null pathname", () => expect(isCurrentPath(null, "/classes")).toBe(false));
+});
+
+describe("currentNavHref", () => {
+	const admin = navFor("ADMIN");
+	it("picks the longest matching link", async () => {
+		const { currentNavHref } = await import("@/lib/site/navigation");
+		expect(currentNavHref("/admin", admin)).toBe("/admin");
+		expect(currentNavHref("/admin/classes", admin)).toBe("/admin/classes");
+		expect(currentNavHref("/admin/sessions/abc", admin)).toBe("/admin");
+	});
+	it("is null when nothing matches or there is no path", async () => {
+		const { currentNavHref } = await import("@/lib/site/navigation");
+		expect(currentNavHref("/faq", admin)).toBeNull();
+		expect(currentNavHref(null, admin)).toBeNull();
+	});
+	it("does not treat a sibling prefix as a match", async () => {
+		const { currentNavHref } = await import("@/lib/site/navigation");
+		expect(currentNavHref("/administrator", admin)).toBeNull();
+	});
 });

@@ -53,7 +53,7 @@ Detail in [docs/feature-list.md](docs/feature-list.md).
 | class-booking             | MVP   | merged    | Booking with capacity and cancel                             |
 | demo-inbox                | MVP   | merged    | In-app inbox for emails                                      |
 | contact-form              | MVP   | merged    | Rate-limited form to the inbox                               |
-| admin-timetable           | MVP   | planned   | Admin schedule and attendance                                |
+| admin-timetable           | MVP   | merged    | Admin schedule and attendance                                |
 | demo-maintenance          | MVP   | planned   | Scheduled purge and reseed                                   |
 | waitlist                  | v1    | planned   | Waitlist for full sessions                                   |
 | admin-cancel-session      | v1    | planned   | Admin cancels a session                                      |

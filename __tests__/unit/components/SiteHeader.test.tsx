@@ -52,11 +52,12 @@ describe("SiteHeader", () => {
 		expect(screen.queryByRole("link", { name: "Sign in" })).not.toBeInTheDocument();
 	});
 
-	it("shows an admin Studio admin, Public site, the raised style, role switch and Sign out", async () => {
+	it("shows an admin Timetable, Classes and schedule, Public site, the raised style, role switch and Sign out", async () => {
 		getSignedInUser.mockResolvedValue({ id: "a1", role: "ADMIN", name: "Ada Admin", demoSessionId: "d1" });
 		const { container } = render(await SiteHeader());
 		const nav = screen.getByRole("navigation", { name: "Main" });
-		expect(within(nav).getByRole("link", { name: "Studio admin" })).toHaveAttribute("href", "/admin");
+		expect(within(nav).getByRole("link", { name: "Timetable" })).toHaveAttribute("href", "/admin");
+		expect(within(nav).getByRole("link", { name: "Classes and schedule" })).toHaveAttribute("href", "/admin/classes");
 		expect(within(nav).getByRole("link", { name: "Public site" })).toHaveAttribute("href", "/");
 		expect(within(nav).getByRole("link", { name: "Inbox" })).toHaveAttribute("href", "/inbox");
 		expect(within(nav).queryByRole("link", { name: "Classes" })).not.toBeInTheDocument();
@@ -100,6 +101,8 @@ describe("SiteHeader", () => {
 	it.each([null, "OWNER", "ADMIN"] as const)("never links to an unbuilt page for %s", async (role) => {
 		getSignedInUser.mockResolvedValue(role ? { id: "u", role, name: "N", demoSessionId: "d" } : null);
 		render(await SiteHeader());
-		for (const link of screen.getAllByRole("link")) expect(link.textContent ?? "").not.toMatch(UNBUILT);
+		// The admin's Classes and schedule page exists now; nobody else has a schedule link.
+		const unbuilt = role === "ADMIN" ? /gallery/i : UNBUILT;
+		for (const link of screen.getAllByRole("link")) expect(link.textContent ?? "").not.toMatch(unbuilt);
 	});
 });

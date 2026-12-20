@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { isCurrentPath, type NavLink } from "@/lib/site/navigation";
+import { currentNavHref, type NavLink } from "@/lib/site/navigation";
 
 type NavLinksProps = { links: readonly NavLink[]; label: string; variant: "bar" | "drawer" };
 
@@ -16,10 +16,12 @@ const DRAWER_LINK = "flex min-h-12 items-center rounded-md px-4 font-medium text
 /** The site's links for one role, in the header bar or in the drawer. The current page is marked for assistive tech. */
 export function NavLinks({ links, label, variant }: NavLinksProps) {
 	const pathname = usePathname();
+	// Only the longest matching link is current, so /admin/classes doesn't also mark Timetable.
+	const currentHref = currentNavHref(pathname, links);
 	return (
 		<nav aria-label={label} className={variant === "bar" ? "hidden items-center gap-1 lg:flex" : "grid p-3"}>
 			{links.map((link) => {
-				const current = isCurrentPath(pathname, link.href);
+				const current = link.href === currentHref;
 				const className =
 					variant === "bar"
 						? `${BAR_LINK} ${current ? BAR_CURRENT : ""}`
