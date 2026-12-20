@@ -10,7 +10,11 @@ test.describe("signed in", () => {
 	test("Home as owner: header, and the drawer on the phone", async ({ page }, testInfo) => {
 		await createDemo(page);
 		await page.goto("/");
-		await expect(page.getByRole("navigation", { name: "Main" }).or(page.getByRole("button", { name: "Open menu" }))).toBeVisible();
+		// A signed-in visitor's menu button shows at every width; the bar's nav joins it from lg.
+		await expect(page.getByRole("button", { name: "Open menu" })).toBeVisible();
+		if (!isPhone(testInfo)) {
+			await expect(page.getByRole("navigation", { name: "Main" })).toBeVisible();
+		}
 		await expectNoViolations(page);
 		if (isPhone(testInfo)) {
 			await openDrawer(page);
