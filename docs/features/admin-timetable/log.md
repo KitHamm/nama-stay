@@ -36,3 +36,4 @@
 - 2026-12-20 11:32 build: feedback #15 - headingFor in app/admin/error.tsx already keeps "Timetable" for /admin and every /admin/sessions/ path (pathname === ADMIN_PATH || startsWith the sessions prefix), so no code change was needed
 - 2026-12-20 12:05 kit: requested changes, round 3 (1 requests)
 - 2026-12-20 11:51 tests needed: feedback #16 - __tests__/unit/lib/admin/week.test.ts needs unit tests for weekWithinRange (lib/admin/week.ts:70): a null range gives null; a week wholly before or after the range gives null; a partly overlapping week is clipped to the range edges; a session exactly at range.last stays included (to is last + 1ms)
+- 2026-12-20 11:53 tests: tests needed about feedback #16 weekWithinRange unit tests - done, six cases added to __tests__/unit/lib/admin/week.test.ts

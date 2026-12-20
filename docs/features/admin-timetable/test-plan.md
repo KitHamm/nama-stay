@@ -1,6 +1,7 @@
-Tests written up to: 9ae300ecd7059bce8685586152b3bfd9a696bac4
+Tests written up to: 9e4a6b33709dd15278619fb87e3d36e44f3bb920
 
 ## Covered
+- weekWithinRange (feedback #16): null range, week wholly before/after, clipping to range edges, full cover, session at range.last kept (end is last + 1ms) - `__tests__/unit/lib/admin/week.test.ts` (unit)
 - Week maths: parseWeekKey, resolveAdminWeek (range, fallbacks, no links without sessions), weekBounds, Monday-to-Sunday grouping in London time across clock changes, labels - `__tests__/unit/lib/admin/week.test.ts` (unit)
 - Class type form rules and messages (name, description, who-for, owner note, duration, capacity, control characters) - `__tests__/unit/lib/admin/class-type-form.test.ts` (unit)
 - Slot form rules (day, start time bounds, class and instructor ids) - `__tests__/unit/lib/admin/slot-form.test.ts` (unit)

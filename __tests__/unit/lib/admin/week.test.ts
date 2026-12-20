@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { adminWeekHref, buildAdminWeek, mondayOf, parseWeekKey, resolveAdminWeek, weekBounds, weekLabel } from "@/lib/admin/week";
+import { adminWeekHref, buildAdminWeek, mondayOf, parseWeekKey, resolveAdminWeek, weekBounds, weekLabel, weekWithinRange } from "@/lib/admin/week";
 
 // Wednesday 23 Dec 2026, midday London (GMT).
 const NOW = new Date("2026-12-23T12:00:00Z");
@@ -140,5 +140,43 @@ describe("weekBounds and buildAdminWeek", () => {
 		expect(days[6].sessions).toHaveLength(1);
 		const next = buildAdminWeek([{ startsAt: new Date("2026-03-30T08:30:00Z") }], d(2026, 3, 30));
 		expect(next[0].sessions).toHaveLength(1);
+	});
+});
+
+describe("weekWithinRange", () => {
+	const bounds = { from: new Date("2026-12-21T00:00:00Z"), to: new Date("2026-12-28T00:00:00Z") };
+
+	it("gives null when the demo has no sessions", () => {
+		expect(weekWithinRange(bounds, null)).toBeNull();
+	});
+
+	it("gives null for a week wholly before the range", () => {
+		const range = { first: new Date("2027-01-04T10:00:00Z"), last: new Date("2027-01-10T10:00:00Z") };
+		expect(weekWithinRange(bounds, range)).toBeNull();
+	});
+
+	it("gives null for a week wholly after the range", () => {
+		const range = { first: new Date("2026-12-01T10:00:00Z"), last: new Date("2026-12-10T10:00:00Z") };
+		expect(weekWithinRange(bounds, range)).toBeNull();
+	});
+
+	it("clips a partly overlapping week to the range edges", () => {
+		const range = { first: new Date("2026-12-23T09:00:00Z"), last: new Date("2026-12-25T17:00:00Z") };
+		expect(weekWithinRange(bounds, range)).toEqual({
+			from: range.first,
+			to: new Date(range.last.getTime() + 1),
+		});
+	});
+
+	it("keeps the week's own bounds when the range covers them", () => {
+		const range = { first: new Date("2026-12-01T00:00:00Z"), last: new Date("2027-02-01T00:00:00Z") };
+		expect(weekWithinRange(bounds, range)).toEqual(bounds);
+	});
+
+	it("keeps a session exactly at range.last, the end being last plus 1ms", () => {
+		const range = { first: new Date("2026-12-01T00:00:00Z"), last: new Date("2026-12-24T10:00:00Z") };
+		const result = weekWithinRange(bounds, range);
+		expect(result?.to.getTime()).toBe(range.last.getTime() + 1);
+		expect(result!.from.getTime() <= range.last.getTime() && range.last.getTime() < result!.to.getTime()).toBe(true);
 	});
 });
