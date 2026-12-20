@@ -62,6 +62,22 @@ export function weekBounds(start: CalendarDate): { from: Date; to: Date } {
 	};
 }
 
+/**
+ * The week's bounds cut to the demo's own first and last session, or null when the demo has none. The week read then
+ * never reaches past the sessions the range check found, however wide or full the week is.
+ */
+export function weekWithinRange(
+	bounds: { from: Date; to: Date },
+	range: { first: Date; last: Date } | null,
+): { from: Date; to: Date } | null {
+	if (!range) return null;
+	// The last session starts at range.last, so the read's end is the instant after it (the end is exclusive).
+	const lastInstant = new Date(range.last.getTime() + 1);
+	const from = bounds.from.getTime() > range.first.getTime() ? bounds.from : range.first;
+	const to = bounds.to.getTime() < lastInstant.getTime() ? bounds.to : lastInstant;
+	return from.getTime() < to.getTime() ? { from, to } : null;
+}
+
 export type AdminDay<S> = { key: string; label: string; sessions: S[] };
 
 /** Monday to Sunday of the week from `start`, each with its sessions in input order. "Mon 21 Dec" labels. */

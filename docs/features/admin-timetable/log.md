@@ -30,3 +30,4 @@
 - 2026-12-20 11:18 fix: ui review failed on disabled Present/Absent hover - added enabled: to the hover variant in AttendanceToggle so a disabled button keeps the sunken fill
 - 2026-12-20 11:25 pr: advisories issue #18
 - 2026-12-20 11:28 kit: requested changes, round 2 (4 requests)
+- 2026-12-20 11:31 build: feedback #12 - the admin timetable week read is cut to the demo's first and last session (weekWithinRange in lib/admin/week.ts) and skipped when the demo has none

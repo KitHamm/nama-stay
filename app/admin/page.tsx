@@ -7,7 +7,7 @@ import { ButtonLink } from "@/components/ui/ButtonLink";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { CalendarIcon } from "@/components/ui/icons";
 import { ADMIN_CLASSES_PATH, ADMIN_PATH, ADMIN_SCHEDULE_HREF } from "@/lib/admin/paths";
-import { buildAdminWeek, resolveAdminWeek, weekBounds } from "@/lib/admin/week";
+import { buildAdminWeek, resolveAdminWeek, weekBounds, weekWithinRange } from "@/lib/admin/week";
 import { getAdminSessionRange, listAdminWeekSessions } from "@/lib/dal/admin";
 import { requireAdminPage } from "@/lib/dal";
 
@@ -20,8 +20,9 @@ export default async function AdminTimetablePage({ searchParams }: PageProps<"/a
 	const now = new Date();
 	const [params, range] = await Promise.all([searchParams, getAdminSessionRange()]);
 	const week = resolveAdminWeek(params.week, now, range);
-	const { from, to } = weekBounds(week.start);
-	const days = buildAdminWeek(await listAdminWeekSessions(from, to), week.start);
+	// The week read is cut to the demo's own session range, so it never reads past the sessions the range check found.
+	const within = weekWithinRange(weekBounds(week.start), range);
+	const days = buildAdminWeek(within ? await listAdminWeekSessions(within.from, within.to) : [], week.start);
 	const total = days.reduce((count, day) => count + day.sessions.length, 0);
 	return (
 		<>
