@@ -27,4 +27,4 @@ as accepted and nothing else fails.
 
 ## Checklist
 - [x] 1. Create `docs/releases/v0.2.0/accepted` containing `migration 20261218153000_demo_auth`
-- [ ] 2. Run `bash scripts/release-check.sh` (without `--build`) and confirm the migration shows as accepted
+- [x] 2. Run `bash scripts/release-check.sh` (without `--build`) and confirm the migration shows as accepted
