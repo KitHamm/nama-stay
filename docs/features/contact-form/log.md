@@ -48,3 +48,4 @@
 - 2026-12-19 23:57 tests: tests needed about the SiteHeader bare-name tests and the desktop branch of the signed-in a11y role switch - done
 - 2026-12-19 23:57 tests: tests needed about feedback #1 name with a line break or tab rejected - done
 - 2026-12-19 23:57 tests: tests needed about feedback #3 "Send another message" unit tests - done
+- 2026-12-20 00:01 gate: accessibility failed (fail streak 1)
