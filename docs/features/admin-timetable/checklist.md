@@ -1,0 +1,16 @@
+- [ ] 1. Data model and migration
+- [ ] 2. Weekdays, paths, studio rules and slugs
+- [ ] 3. Past-week seed at demo creation
+- [ ] 4. Public reads list live class types only
+- [ ] 5. Admin reads (DAL)
+- [ ] 6. Form schemas
+- [ ] 7. Studio locks and class type actions
+- [ ] 8. Slot actions
+- [ ] 9. Attendance action
+- [ ] 10. UI kit additions
+- [ ] 11. Admin shell: layout, header and error boundary
+- [ ] 12. Classes and schedule page: class types tab
+- [ ] 13. Classes and schedule page: weekly schedule tab
+- [ ] 14. Session page with attendance
+- [ ] 15. Admin timetable week view
+- [ ] 16. Admin navigation and docs
