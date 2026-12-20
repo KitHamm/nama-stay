@@ -68,6 +68,7 @@ Detail in [docs/feature-list.md](docs/feature-list.md).
 | update-project-kit-0-47-2  | -     | merged  | Update project-kit to 0.47.2 and apply its changelog         |
 | override-effect-audit      | -     | merged  | Override effect to 3.22.1 to clear the npm audit advisory    |
 | accept-demo-auth-migration | -     | merged  | Accept the demo_auth migration for v0.2.0                    |
+| document-nginx-real-ip     | -     | merged  | Document the nginx real_ip step for Cloudflare               |
 
 <!-- /kit:tracker -->
 

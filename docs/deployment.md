@@ -24,3 +24,7 @@ Postgres on the same box.
 4. Create the Postgres role and database, then fill `scripts/.deploy.env` (`REMOTE`, `KEY`, `PROD_DATABASE_URL`).
 5. DNS: an A record for `nama-stay` on `kitmakesthings.com`.
 6. Set up the demo purge: the secret, the cron entry and the nginx localhost-only location (`deploy/demo-maintenance.md`).
+7. Restore the visitor IP behind Cloudflare. In the nginx `http` block (or the vhost), add `set_real_ip_from` for each
+   of Cloudflare's published ranges (https://www.cloudflare.com/ips/) and `real_ip_header CF-Connecting-IP;`. Without
+   it `$remote_addr`, and so `X-Real-IP`, is Cloudflare's edge address, and every per-IP limit is shared by all
+   visitors on that edge. Refresh the ranges when Cloudflare changes them.
