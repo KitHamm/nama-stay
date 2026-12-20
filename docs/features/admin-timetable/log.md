@@ -34,3 +34,4 @@
 - 2026-12-20 11:31 build: feedback #13 - the admin error boundary's fallback heading is the studio name (SITE_NAME) instead of "Studio admin"
 - 2026-12-20 11:30 build: feedback #14 - the "Add a class type first." line in SlotForm drops font-medium, so it reads as a hint
 - 2026-12-20 11:32 build: feedback #15 - headingFor in app/admin/error.tsx already keeps "Timetable" for /admin and every /admin/sessions/ path (pathname === ADMIN_PATH || startsWith the sessions prefix), so no code change was needed
+- 2026-12-20 12:05 kit: requested changes, round 3 (1 requests)
