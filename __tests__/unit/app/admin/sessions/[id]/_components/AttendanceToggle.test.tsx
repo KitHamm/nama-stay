@@ -65,6 +65,15 @@ describe("AttendanceToggle", () => {
 		await waitFor(() => expect(present()).toHaveAttribute("aria-pressed", "false"));
 	});
 
+	it("reverts and shows the inline error when the save throws", async () => {
+		const user = userEvent.setup();
+		markAttendance.mockRejectedValue(new Error("network"));
+		render(<AttendanceToggle bookingDogId="bd1" dogName="Biscuit" mark={null} disabled={false} />);
+		await user.click(present());
+		expect(await screen.findByRole("alert")).toHaveTextContent("wasn't saved");
+		await waitFor(() => expect(present()).toHaveAttribute("aria-pressed", "false"));
+	});
+
 	it("clears an earlier error when pressed again", async () => {
 		const user = userEvent.setup();
 		markAttendance.mockResolvedValueOnce({ ok: false, message: "x", code: "SERVER" });

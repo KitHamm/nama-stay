@@ -163,6 +163,30 @@ describe("class type actions against the database", () => {
 			expect((await createClassType(undefined, typeForm({ name: "One too many" }))).ok).toBe(true);
 		});
 
+		it("refuses a new class type once the demo holds 60 rows in total, archived included, and says removing won't help", async () => {
+			const existing = await prisma.classType.count({ where: { demoSessionId: mine.demoSessionId } });
+			await prisma.classType.createMany({
+				data: Array.from({ length: 60 - existing }, (_, i) => ({
+					demoSessionId: mine.demoSessionId,
+					slug: `old-${i}`,
+					name: `Old ${i}`,
+					durationMinutes: 30,
+					capacity: 6,
+					blurb: "Old",
+					whoFor: "",
+					ownerNote: "",
+					imagePath: "/x.jpg",
+					imageAlt: "x",
+					position: 100 + i,
+					archivedAt: new Date(),
+				})),
+			});
+			const refused = await createClassType(undefined, typeForm({ name: "Brand new" }));
+			expect(refused).toMatchObject({ ok: false, code: "CONFLICT", message: expect.stringContaining("limit") });
+			expect(refused).toMatchObject({ message: expect.not.stringContaining("Remove one") });
+			expect(await prisma.classType.count({ where: { demoSessionId: mine.demoSessionId } })).toBe(60);
+		});
+
 		it("lets only one of several concurrent identical adds through", async () => {
 			const results = await Promise.all(Array.from({ length: 4 }, () => createClassType(undefined, typeForm({ name: "Twin" }))));
 			expect(results.filter((r) => r.ok)).toHaveLength(1);

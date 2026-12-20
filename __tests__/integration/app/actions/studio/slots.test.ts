@@ -215,6 +215,27 @@ describe("slot actions against the database", () => {
 			expect((await createSlot(undefined, slotForm(same))).ok).toBe(true);
 		});
 
+		it("refuses a new slot once the demo holds 200 rows in total, archived included, and says removing won't help", async () => {
+			const f = await fields();
+			const [ada] = await instructors(mine);
+			const existing = await prisma.weeklySlot.count({ where: { demoSessionId: mine.demoSessionId } });
+			await prisma.weeklySlot.createMany({
+				data: Array.from({ length: 200 - existing }, (_, i) => ({
+					demoSessionId: mine.demoSessionId,
+					slug: `old-${i}`,
+					classTypeId: f.classTypeId,
+					instructorId: ada.id,
+					weekday: "SUNDAY" as const,
+					startTime: "06:00",
+					archivedAt: new Date(),
+				})),
+			});
+			const refused = await createSlot(undefined, slotForm(f));
+			expect(refused).toMatchObject({ ok: false, code: "CONFLICT", message: expect.stringContaining("limit") });
+			expect(refused).toMatchObject({ message: expect.not.stringContaining("Remove one") });
+			expect(await prisma.weeklySlot.count({ where: { demoSessionId: mine.demoSessionId } })).toBe(200);
+		});
+
 		it("refuses the 41st live slot, counting archived ones as free", async () => {
 			const f = await fields();
 			const [ada] = await instructors(mine);
@@ -464,7 +485,7 @@ describe("slot actions against the database", () => {
 		it("deletes a slot with only unbooked upcoming sessions, and its sessions", async () => {
 			const slot = await freshSlot();
 			const result = await removeSlot(slot.id);
-			expect(result).toMatchObject({ ok: true, message: "Removed from the schedule." });
+			expect(result).toMatchObject({ ok: true, message: "Session removed from the schedule." });
 			expect(await prisma.weeklySlot.findUnique({ where: { id: slot.id } })).toBeNull();
 			expect(await prisma.classSession.count({ where: { weeklySlotId: slot.id } })).toBe(0);
 		});

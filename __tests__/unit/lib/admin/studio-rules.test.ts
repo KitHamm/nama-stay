@@ -53,6 +53,7 @@ describe("flash messages", () => {
 		expect(slotSavedMessage(2, 2)).toContain("2 booked sessions kept their old time.");
 	});
 	it("slot removed says how many booked sessions were kept", () => {
+		expect(slotRemovedMessage(0)).toBe("Session removed from the schedule.");
 		expect(slotRemovedMessage(0)).not.toMatch(/kept/);
 		expect(slotRemovedMessage(1)).toMatch(/1 booked session kept/);
 		expect(slotRemovedMessage(3)).toMatch(/3 booked sessions kept/);

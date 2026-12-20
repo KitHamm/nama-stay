@@ -20,8 +20,11 @@ Tests written up to: 74c6047735272d4582502d97cc817fea4240f73f
 - Existing integration lookups limited to upcoming sessions (past week now exists) - `__tests__/integration/lib/dal/bookings.test.ts`, `studio.test.ts`
 - Accessibility (axe, phone and desktop): `/admin`, `/admin/classes` both tabs and an open dialog, a session page - `__tests__/a11y/admin.spec.ts`; `signed-in.spec.ts` link name updated
 
+- Review round 1 (feedback 1, 4, 6, 7): total-row ceilings of 60 class types and 200 slots counting archived rows, with a message that doesn't say "Remove one" - `__tests__/integration/app/actions/studio/class-types.test.ts`, `slots.test.ts` (integration); "Full" badge - `AdminSessionLink.test.tsx` (unit); attendance save that throws reverts with inline error - `AttendanceToggle.test.tsx` (unit); removal flash copy (existing slots test updated by feedback 7) - `slots.test.ts`, `studio-rules.test.ts`
+
 ## Not covered
 - Remove confirmation dialogs, dialog open/close and flash display in the browser - no e2e journey yet; only the a11y open-dialog check.
+- Feedback 2, 3, 5, 8, 10, 11 (checkbox look, remove button inside the slot dialog, no-class-type message and disabled submit, submit label, hover state, error heading): no component or e2e test; left to the a11y spec.
 - Client-side form behaviour of ClassTypeForm and SlotForm - left to the a11y spec and the server-side validation tests.
 - A database-level partial unique index for names and clashes - out of scope in the plan.
 

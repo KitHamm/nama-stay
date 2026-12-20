@@ -20,6 +20,7 @@ describe("AdminSessionLink", () => {
 		expect(link).toHaveTextContent("Doga");
 		expect(link).toHaveTextContent("5/8 booked");
 		expect(screen.queryByText("Past")).not.toBeInTheDocument();
+		expect(screen.queryByText("Full")).not.toBeInTheDocument();
 	});
 	it("marks a past session", () => {
 		render(<AdminSessionLink session={session} past />);
@@ -28,5 +29,6 @@ describe("AdminSessionLink", () => {
 	it("shows a full session as n/n", () => {
 		render(<AdminSessionLink session={{ ...session, bookedDogs: 8 }} past={false} />);
 		expect(screen.getByRole("link")).toHaveTextContent("8/8 booked");
+		expect(screen.getByText("Full")).toBeInTheDocument();
 	});
 });
