@@ -53,3 +53,4 @@
 - 2026-12-20 00:02 tests: test dispute about __tests__/a11y/signed-in.spec.ts "Home as owner: header, and the drawer on the phone" - fixed, plan step 12 shows both the nav and the menu button above lg, so the test now asserts the menu button always and the nav on desktop
 - 2026-12-20 00:00 kit: requested changes, round 2 (2 requests)
 - 2026-12-20 00:00 plan problem: Kit asked in review for recording the signed-in header decision in description.md under "Differs from the design" (feedback.md #11)
+- 2026-12-20 00:17 spec: plan updated for the plan problem about recording the signed-in header decision in description.md (feedback.md #11): no build step, step 12 stands; the description.md line is for Kit to add in /new-feature

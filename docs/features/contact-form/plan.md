@@ -38,6 +38,12 @@ actions only below `xl` wouldn't help. So a signed-in visitor's account actions 
 and the menu button stays visible for them. The links alone need about 900px, which fits the 984px row at 1024px. A
 guest's header is unchanged.
 
+Round 2 (`feedback.md` #10, #11) adds no build step. #10 (a separate message for control characters in the name) is a
+change inside step 3's schema that the builder makes from the request itself. #11 keeps step 12 as built: a signed-in
+visitor's name, role switch and Sign out stay in the drawer at every width. Recording that under "Differs from the
+design" in `description.md` is a change to what Kit agreed, so Kit makes it in `/new-feature`; no build step edits
+`description.md`, and the builder ticks #11 once Kit has recorded it.
+
 ## Changes at a glance
 
 - Data model: `LoginAttemptKind` gains `CONTACT_SEND`; `LoginAttempt.email` becomes optional; `LoginAttempt` gains an
