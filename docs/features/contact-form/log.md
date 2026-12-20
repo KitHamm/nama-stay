@@ -1,0 +1,61 @@
+- 2026-12-19 23:00 kit: description agreed
+- 2026-12-19 23:07 spec: plan written
+- 2026-12-19 23:10 build: step 1 done, migration named contact_form (applied to dev database)
+- 2026-12-19 23:10 build: step 2 done, login-throttle.ts formatted with prettier
+- 2026-12-19 23:11 build: step 3 done, contact lib files formatted with prettier
+- 2026-12-19 23:11 build: step 4 done, send action formatted with prettier
+- 2026-12-19 23:12 build: step 5 done, Card accepts as="aside", studio details built from tokens
+- 2026-12-19 23:13 build: step 6 done, contact form built on the existing field, alert and error summary components
+- 2026-12-19 23:13 build: step 7 done, Contact page built with the sign-in prompt or the form, and the studio details
+- 2026-12-19 23:14 build: step 8 done, Contact added to guest and owner navs and the footer Studio column, FAQ card added
+- 2026-12-19 23:14 tests needed: the plan says the existing unit tests that pin the old lists now fail by design: __tests__/unit/lib/site/navigation.test.ts, __tests__/unit/components/SiteHeader.test.tsx, __tests__/unit/components/SiteFooter.test.tsx and __tests__/unit/app/pages.test.tsx (FAQ "no contact card" test) need updating to include Contact and the card
+- 2026-12-19 23:14 build: npm run test:silent run after step 8: 11 tests fail in the four files above, all pinning the old lists. Two more pin "contact" as an unbuilt page: the UNBUILT pattern in __tests__/unit/components/SiteHeader.test.tsx and the matching "never links an unbuilt page" test in __tests__/unit/lib/site/navigation.test.ts. Test writer to update them, no code change made
+- 2026-12-19 23:14 tests needed: the failures above are the planned test updates; the test writer should update the four unit test files and the unbuilt-page patterns
+- 2026-12-19 23:19 tests: tests needed about the four unit test files that pin the old nav, footer and FAQ lists - done
+- 2026-12-19 23:19 tests: tests needed about the planned failures and the unbuilt-page patterns naming contact - done
+- 2026-12-19 23:28 pr: advisories issue #16
+- 2026-12-19 23:45 kit: requested changes, round 1 (9 requests)
+- 2026-12-19 23:45 plan problem: Kit asked in review for "Send another message" button after success (feedback.md #3)
+- 2026-12-19 23:45 plan problem: Kit asked in review for expired-session link returning to the contact page (feedback.md #4)
+- 2026-12-19 23:45 plan problem: Kit asked in review for owner nav fit at the lg breakpoint, possibly a SiteHeader change (feedback.md #8)
+- 2026-12-19 23:45 plan problem: Kit asked in review for LocalBusiness JSON-LD on /contact (feedback.md #9)
+- 2026-12-19 23:38 spec: plan updated for the plan problems about "Send another message" (#3), the expired-session link (#4), owner nav fit (#8) and LocalBusiness JSON-LD (#9): steps 9 to 12
+- 2026-12-19 23:40 spec: plan problem about the expired-session link returning to the contact page (feedback.md #4) resolved by step 10
+- 2026-12-19 23:40 spec: plan problem about owner nav fit at the lg breakpoint (feedback.md #8) resolved by step 12
+- 2026-12-19 23:40 spec: plan problem about LocalBusiness JSON-LD on /contact (feedback.md #9) resolved by step 11
+- 2026-12-19 23:41 build: step 9 done, ContactForm wrapper remounts the round with a new key for "Send another message"
+- 2026-12-19 23:42 build: step 10 done, expired-session link in ContactForm returns to /contact via signInReturnPath
+- 2026-12-19 23:42 tests needed: the ContactForm unit test that expects href="/sign-in" on the expired-session link now fails by design (plan step 10); the test writer should expect /sign-in?next=%2Fcontact
+- 2026-12-19 23:42 build: step 11 done, studioStructuredData in lib/content/contact.ts rendered as JSON-LD on /contact
+- 2026-12-19 23:43 build: step 12 done, MobileMenu's local media query renamed to query so it doesn't shadow the wide prop
+- 2026-12-19 23:43 tests needed: the SiteHeader unit tests expecting the bare name ("Olive Owner", "Ada Admin") and the desktop branch of the admin test in __tests__/a11y/signed-in.spec.ts (clicks "Switch to studio admin" without opening the drawer) now fail by design (plan step 12)
+- 2026-12-19 23:43 build: npm run test:silent after step 12: 3 failures, all the planned ones above (two SiteHeader name tests, the ContactForm expired-session href); no code change made
+- 2026-12-19 23:44 build: feedback #1 - name schema refuses control characters with a regex after the length check (lib/contact/contact-form.ts)
+- 2026-12-19 23:44 tests needed: feedback #1 - unit test for the contact form schema: a name with a line break (and a tab) is rejected with "Enter your name.", a name with ordinary spaces is accepted
+- 2026-12-19 23:45 plan problem: feedback #2 asks for a choice Kit has not made (auto-reply only to the login address, or no quoted message, or no auto-reply for real email) and a note in the real-email-provider feature, which has no item folder (only a row in docs/feature-list.md). The plan sends the auto-reply to the typed address with the message quoted (plan step 4, description). Suggest the spec writer records the chosen option in the plan and in docs/feature-list.md for real-email-provider once Kit picks one
+- 2026-12-19 23:52 spec: plan updated for the plan problem about feedback #2 (auto-reply to the typed address): Kit decided no change, since the demo never sends real email; recorded under Out of scope, no build step and no change to real-email-provider
+- 2026-12-19 23:54 build: feedback #2 - no code change: Kit decided no change (plan Out of scope), so the auto-reply stays as planned
+- 2026-12-19 23:53 build: feedback #3 done by plan step 9
+- 2026-12-19 23:53 tests needed: feedback #3 - unit tests for "Send another message" as listed in plan.md Round 1 tests (success screen has the button, pressing it restores the form with name and email kept, message empty and focused, second send works)
+- 2026-12-19 23:54 build: feedback #4 done by plan step 10
+- 2026-12-19 23:55 build: feedback #5 - no code change: the honeypot already has tabindex -1 and autocomplete off; password managers can ignore autocomplete, and a stronger check (timing or a token) is a new approach, so the decision is to keep it as planned until a report comes in
+- 2026-12-19 23:54 build: feedback #6 - placeholder label now font-semibold and text-accent, as the eyebrow style
+- 2026-12-19 23:54 build: feedback #7 - studio details use gap-1.5 and w-20 labels, as the classes facts
+- 2026-12-19 23:54 build: feedback #8 done by plan step 12
+- 2026-12-19 23:54 build: feedback #9 done by plan step 11
+- 2026-12-19 23:55 build: npm run test:silent after the changes: 3 failures, all the planned ones already logged as tests needed (two SiteHeader name tests, the ContactForm expired-session href); no code change made
+- 2026-12-19 23:57 tests: tests needed about the ContactForm expired-session href expecting /sign-in?next=%2Fcontact - done
+- 2026-12-19 23:57 tests: tests needed about the SiteHeader bare-name tests and the desktop branch of the signed-in a11y role switch - done
+- 2026-12-19 23:57 tests: tests needed about feedback #1 name with a line break or tab rejected - done
+- 2026-12-19 23:57 tests: tests needed about feedback #3 "Send another message" unit tests - done
+- 2026-12-20 00:01 gate: accessibility failed (fail streak 1)
+- 2026-12-20 00:01 test dispute: __tests__/a11y/signed-in.spec.ts "Home as owner: header, and the drawer on the phone" (desktop branch, line 13) expects getByRole("navigation", { name: "Main" }).or(getByRole("button", { name: "Open menu" })) to be visible; at 1280px both match (the bar's nav and the drawer's menu button, which plan step 12 keeps visible for a signed-in visitor at every width), so Playwright fails on strict mode. The plan says the owner's bar and menu button both show above lg, so the test should accept both or check the nav alone. Left failing, no code change made
+- 2026-12-20 00:02 tests: test dispute about __tests__/a11y/signed-in.spec.ts "Home as owner: header, and the drawer on the phone" - fixed, plan step 12 shows both the nav and the menu button above lg, so the test now asserts the menu button always and the nav on desktop
+- 2026-12-20 00:00 kit: requested changes, round 2 (2 requests)
+- 2026-12-20 00:00 plan problem: Kit asked in review for recording the signed-in header decision in description.md under "Differs from the design" (feedback.md #11)
+- 2026-12-20 00:17 spec: plan updated for the plan problem about recording the signed-in header decision in description.md (feedback.md #11): no build step, step 12 stands; the description.md line is for Kit to add in /new-feature
+- 2026-12-20 00:20 build: feedback #10 - control-character error in the name now has its own message "Your name can't contain line breaks or hidden characters." (lib/contact/contact-form.ts); the wording is not Kit's example, which would be wrong for names with apostrophes and punctuation
+- 2026-12-20 00:20 build: feedback #11 done by plan step 12
+- 2026-12-20 00:21 build: npm run test:silent after the changes: 3 failures, all in __tests__/unit/lib/contact/contact-form.test.ts (the control-character cases "Ada\nLovelace", "Ada\r\nLovelace", "Ada\tLovelace" expect "Enter your name.")
+- 2026-12-20 00:21 tests needed: feedback #10 - in __tests__/unit/lib/contact/contact-form.test.ts, the three control-character name cases should expect "Your name can't contain line breaks or hidden characters." instead of "Enter your name." (the test update Kit asked for)
+- 2026-12-20 00:22 tests: tests needed about feedback #10 control-character name cases expecting the new message - done

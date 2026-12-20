@@ -10,7 +10,11 @@ test.describe("signed in", () => {
 	test("Home as owner: header, and the drawer on the phone", async ({ page }, testInfo) => {
 		await createDemo(page);
 		await page.goto("/");
-		await expect(page.getByRole("navigation", { name: "Main" }).or(page.getByRole("button", { name: "Open menu" }))).toBeVisible();
+		// A signed-in visitor's menu button shows at every width; the bar's nav joins it from lg.
+		await expect(page.getByRole("button", { name: "Open menu" })).toBeVisible();
+		if (!isPhone(testInfo)) {
+			await expect(page.getByRole("navigation", { name: "Main" })).toBeVisible();
+		}
 		await expectNoViolations(page);
 		if (isPhone(testInfo)) {
 			await openDrawer(page);
@@ -30,12 +34,9 @@ test.describe("signed in", () => {
 		await createDemo(page);
 		// The header re-reads the session on a fresh navigation.
 		await page.goto("/");
-		if (isPhone(testInfo)) {
-			await openDrawer(page);
-			await page.getByRole("dialog", { name: "Menu" }).getByRole("button", { name: "Switch to studio admin" }).click();
-		} else {
-			await page.getByRole("button", { name: "Switch to studio admin" }).click();
-		}
+		// A signed-in visitor's account actions live in the drawer at every width.
+		await openDrawer(page);
+		await page.getByRole("dialog", { name: "Menu" }).getByRole("button", { name: "Switch to studio admin" }).click();
 		await expect(page).toHaveURL(/\/admin$/);
 		await page.goto("/");
 		await expect(page.getByRole("link", { name: "Studio admin" }).first()).toBeAttached();
@@ -48,6 +49,28 @@ test.describe("signed in", () => {
 		}
 		await page.goto("/admin");
 		await expect(page.getByRole("heading", { name: "Studio", exact: true })).toHaveCount(0);
+		await expectNoViolations(page);
+	});
+});
+
+test.describe("contact page as owner", () => {
+	test.beforeEach(async ({ context }, testInfo) => {
+		await context.setExtraHTTPHeaders({ "X-Real-IP": ipFor(testInfo, "contact") });
+	});
+
+	test("/contact with the form", async ({ page }) => {
+		await createDemo(page);
+		await page.goto("/contact");
+		await expect(page.getByRole("heading", { name: "Write to the studio" })).toBeVisible();
+		await expect(page.getByRole("button", { name: "Send message" })).toBeVisible();
+		await expectNoViolations(page);
+	});
+
+	test("/contact with the error summary showing", async ({ page }) => {
+		await createDemo(page);
+		await page.goto("/contact");
+		await page.getByRole("button", { name: "Send message" }).click();
+		await expect(page.getByText("Enter your name.").first()).toBeVisible();
 		await expectNoViolations(page);
 	});
 });

@@ -71,12 +71,15 @@ describe("FAQ", () => {
 		expect(FAQ_ITEMS).toHaveLength(7);
 		expect(document.querySelectorAll("details")).toHaveLength(7);
 	});
-	it("has no cancel question and no contact card", () => {
+	it("has no cancel question", () => {
 		render(<FaqPage />);
-		const text = document.body.textContent ?? "";
-		expect(text).not.toMatch(/cancel/i);
-		expect(text).not.toMatch(/another question/i);
-		expect(screen.queryByRole("link", { name: /contact/i })).not.toBeInTheDocument();
+		expect(document.body.textContent ?? "").not.toMatch(/cancel/i);
+	});
+	it("ends with the Another question card linking to the contact form", () => {
+		render(<FaqPage />);
+		expect(screen.getByRole("heading", { name: "Another question?" })).toBeInTheDocument();
+		expect(screen.getByText("Write to us and we will reply in the demo inbox.")).toBeInTheDocument();
+		expect(screen.getByRole("link", { name: "Contact the studio" })).toHaveAttribute("href", "/contact");
 	});
 	it("links the real-studio answer to the demo notice", () => {
 		render(<FaqPage />);

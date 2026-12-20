@@ -15,7 +15,7 @@ vi.mock("next/image", () => ({
 
 const { SiteHeader } = await import("@/components/SiteHeader");
 
-const UNBUILT = /contact|schedule|gallery/i;
+const UNBUILT = /schedule|gallery/i;
 
 describe("SiteHeader", () => {
 	beforeEach(() => {
@@ -31,7 +31,7 @@ describe("SiteHeader", () => {
 			within(nav)
 				.getAllByRole("link")
 				.map((l) => l.textContent),
-		).toEqual(["Classes", "Timetable", "Instructors", "FAQ"]);
+		).toEqual(["Classes", "Timetable", "Instructors", "FAQ", "Contact"]);
 		expect(screen.queryByRole("button", { name: "Sign out" })).not.toBeInTheDocument();
 		expect(screen.queryByRole("button", { name: /Switch to/ })).not.toBeInTheDocument();
 		expect(container.querySelector("header")).toHaveClass("bg-surface");
@@ -45,10 +45,10 @@ describe("SiteHeader", () => {
 			within(nav)
 				.getAllByRole("link")
 				.map((l) => l.textContent),
-		).toEqual(["Classes", "Timetable", "My dogs", "Instructors", "FAQ", "Inbox", "My account"]);
-		expect(screen.getByText("Olive Owner")).toBeInTheDocument();
-		expect(screen.getAllByRole("button", { name: "Switch to studio admin" }).length).toBeGreaterThan(0);
-		expect(screen.getAllByRole("button", { name: "Sign out" }).length).toBeGreaterThan(0);
+		).toEqual(["Classes", "Timetable", "My dogs", "Instructors", "FAQ", "Contact", "Inbox", "My account"]);
+		expect(screen.getByText("Signed in as Olive Owner")).toBeInTheDocument();
+		expect(screen.getAllByRole("button", { name: "Switch to studio admin", hidden: true }).length).toBeGreaterThan(0);
+		expect(screen.getAllByRole("button", { name: "Sign out", hidden: true }).length).toBeGreaterThan(0);
 		expect(screen.queryByRole("link", { name: "Sign in" })).not.toBeInTheDocument();
 	});
 
@@ -60,10 +60,41 @@ describe("SiteHeader", () => {
 		expect(within(nav).getByRole("link", { name: "Public site" })).toHaveAttribute("href", "/");
 		expect(within(nav).getByRole("link", { name: "Inbox" })).toHaveAttribute("href", "/inbox");
 		expect(within(nav).queryByRole("link", { name: "Classes" })).not.toBeInTheDocument();
-		expect(screen.getByText("Ada Admin")).toBeInTheDocument();
-		expect(screen.getAllByRole("button", { name: "Switch to dog owner" }).length).toBeGreaterThan(0);
-		expect(screen.getAllByRole("button", { name: "Sign out" }).length).toBeGreaterThan(0);
+		expect(within(nav).queryByRole("link", { name: "Contact" })).not.toBeInTheDocument();
+		expect(screen.getByText("Signed in as Ada Admin")).toBeInTheDocument();
+		expect(screen.getAllByRole("button", { name: "Switch to dog owner", hidden: true }).length).toBeGreaterThan(0);
+		expect(screen.getAllByRole("button", { name: "Sign out", hidden: true }).length).toBeGreaterThan(0);
 		expect(container.querySelector("header")).toHaveClass("bg-surface-raised");
+	});
+
+	it.each([
+		["OWNER", "Olive Owner"],
+		["ADMIN", "Ada Admin"],
+	] as const)(
+		"keeps the %s name, role switch and Sign out out of the bar and in the drawer, with the menu button always shown",
+		async (role, name) => {
+			getSignedInUser.mockResolvedValue({ id: "u", role, name, demoSessionId: "d" });
+			const { container } = render(await SiteHeader());
+			const header = container.querySelector("header") as HTMLElement;
+			const dialog = header.querySelector("dialog") as HTMLElement;
+			const menuButton = screen.getByRole("button", { name: "Open menu" });
+			expect(menuButton.className).not.toContain("lg:hidden");
+			expect(dialog).toHaveTextContent(`Signed in as ${name}`);
+			const outside = (el: Element) => !dialog.contains(el);
+			expect(screen.getAllByRole("button", { name: /^Switch to/, hidden: true }).filter(outside)).toHaveLength(0);
+			expect(screen.getAllByRole("button", { name: "Sign out", hidden: true }).filter(outside)).toHaveLength(0);
+			expect(screen.getAllByRole("button", { name: /^Switch to/, hidden: true }).length).toBeGreaterThan(0);
+			expect(screen.getAllByRole("button", { name: "Sign out", hidden: true }).length).toBeGreaterThan(0);
+		},
+	);
+
+	it("keeps Sign in in the bar and the menu button lg:hidden when signed out", async () => {
+		getSignedInUser.mockResolvedValue(null);
+		const { container } = render(await SiteHeader());
+		const dialog = container.querySelector("dialog") as HTMLElement;
+		const barSignIn = screen.getAllByRole("link", { name: "Sign in", hidden: true }).filter((el) => !dialog.contains(el));
+		expect(barSignIn).toHaveLength(1);
+		expect(screen.getByRole("button", { name: "Open menu" }).className).toContain("lg:hidden");
 	});
 
 	it.each([null, "OWNER", "ADMIN"] as const)("never links to an unbuilt page for %s", async (role) => {

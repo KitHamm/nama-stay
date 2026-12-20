@@ -4,8 +4,7 @@ import type { ReactNode } from "react";
 /** One FAQ entry. `id` is stable for tests and anchors; the answer may hold a link. */
 export type FaqItem = { id: string; question: string; answer: ReactNode };
 
-// The design's answers that are true today. "Can I cancel a booking?" arrives with class-booking, the contact card with
-// contact-form.
+// The design's answers that are true today. "Can I cancel a booking?" arrives with class-booking.
 export const FAQ_ITEMS: readonly FaqItem[] = [
 	{
 		id: "poses",
@@ -48,3 +47,11 @@ export const FAQ_ITEMS: readonly FaqItem[] = [
 		),
 	},
 ];
+
+/** The card under the questions, pointing to the contact form. */
+export const FAQ_CONTACT_CARD = {
+	title: "Another question?",
+	body: "Write to us and we will reply in the demo inbox.",
+	action: "Contact the studio",
+	href: "/contact",
+} as const;

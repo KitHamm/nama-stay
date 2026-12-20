@@ -1,6 +1,8 @@
+import { ButtonLink } from "@/components/ui/ButtonLink";
+import { Card } from "@/components/ui/Card";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { PlusIcon } from "@/components/ui/icons";
-import { FAQ_ITEMS } from "@/lib/content/faq";
+import { FAQ_CONTACT_CARD, FAQ_ITEMS } from "@/lib/content/faq";
 import { pageMetadata } from "@/lib/site/metadata";
 
 export const metadata = pageMetadata({
@@ -32,6 +34,13 @@ export default function FaqPage() {
 						</details>
 					))}
 				</div>
+				<Card flat className="mt-12">
+					<h2 className="text-xl">{FAQ_CONTACT_CARD.title}</h2>
+					<p className="mt-2 mb-4">{FAQ_CONTACT_CARD.body}</p>
+					<ButtonLink href={FAQ_CONTACT_CARD.href} variant="secondary">
+						{FAQ_CONTACT_CARD.action}
+					</ButtonLink>
+				</Card>
 			</div>
 		</>
 	);

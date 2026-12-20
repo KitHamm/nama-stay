@@ -59,6 +59,14 @@ describe("SiteFooter", () => {
 		expect(screen.getByText(/\(not a real address\)/)).toBeInTheDocument();
 	});
 
+	it("links Contact to /contact in the Studio column after FAQ", async () => {
+		render(await SiteFooter());
+		const faq = screen.getByRole("link", { name: "FAQ" });
+		const contact = screen.getByRole("link", { name: "Contact" });
+		expect(contact).toHaveAttribute("href", "/contact");
+		expect(faq.compareDocumentPosition(contact) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+	});
+
 	it("has no source link without SOURCE_CODE_URL", async () => {
 		render(await SiteFooter());
 		expect(screen.queryByRole("link", { name: /source code/i })).not.toBeInTheDocument();
@@ -79,10 +87,9 @@ describe("SiteFooter", () => {
 		expect(screen.getByRole("link", { name: /source code/i })).toBeInTheDocument();
 	});
 
-	it("never links Design system or Contact, and shows no real email address", async () => {
+	it("never links Design system, and shows no real email address", async () => {
 		render(await SiteFooter());
 		expect(screen.queryByRole("link", { name: /design system/i })).not.toBeInTheDocument();
-		expect(screen.queryByRole("link", { name: /^contact/i })).not.toBeInTheDocument();
 		for (const link of screen.getAllByRole("link")) {
 			const href = link.getAttribute("href") ?? "";
 			if (href.startsWith("mailto:")) expect(href).toMatch(/\.example$/);

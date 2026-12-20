@@ -4,8 +4,8 @@ import { FOOTER_STUDIO_LINKS, footerAccountLinks, isCurrentPath, navFor } from "
 const hrefs = (links: readonly { href: string }[]) => links.map((l) => l.href);
 
 describe("navFor", () => {
-	it("gives a signed-out visitor Classes, Timetable, Instructors and FAQ", () => {
-		expect(navFor(null).map((l) => l.label)).toEqual(["Classes", "Timetable", "Instructors", "FAQ"]);
+	it("gives a signed-out visitor Classes, Timetable, Instructors, FAQ and Contact", () => {
+		expect(navFor(null).map((l) => l.label)).toEqual(["Classes", "Timetable", "Instructors", "FAQ", "Contact"]);
 		expect(navFor(null)[1]).toEqual({ label: "Timetable", href: "/timetable" });
 	});
 	it("gives an owner the guest links plus My dogs after Timetable, Inbox and My account", () => {
@@ -15,6 +15,7 @@ describe("navFor", () => {
 			"My dogs",
 			"Instructors",
 			"FAQ",
+			"Contact",
 			"Inbox",
 			"My account",
 		]);
@@ -34,7 +35,15 @@ describe("navFor", () => {
 		expect(hrefs(navFor("ADMIN"))).not.toContain("/timetable");
 	});
 	it("lists Timetable straight after Classes in the footer Studio column", () => {
-		expect(hrefs(FOOTER_STUDIO_LINKS)).toEqual(["/classes", "/timetable", "/instructors", "/faq"]);
+		expect(hrefs(FOOTER_STUDIO_LINKS)).toEqual(["/classes", "/timetable", "/instructors", "/faq", "/contact"]);
+	});
+	it("puts Contact straight after FAQ in the guest nav, the owner nav and the footer, and not in the admin nav", () => {
+		for (const links of [navFor(null), navFor("OWNER"), FOOTER_STUDIO_LINKS]) {
+			const list = hrefs(links);
+			expect(list.indexOf("/contact")).toBe(list.indexOf("/faq") + 1);
+		}
+		expect(navFor(null).find((l) => l.href === "/contact")?.label).toBe("Contact");
+		expect(hrefs(navFor("ADMIN"))).not.toContain("/contact");
 	});
 	it("gives an admin Studio admin and a link back to the public site", () => {
 		expect(navFor("ADMIN")).toEqual([
@@ -47,7 +56,7 @@ describe("navFor", () => {
 		const text = navFor(role)
 			.map((l) => `${l.label} ${l.href}`.toLowerCase())
 			.join(" ");
-		for (const word of ["contact", "schedule", "gallery"]) expect(text).not.toContain(word);
+		for (const word of ["schedule", "gallery"]) expect(text).not.toContain(word);
 	});
 });
 
