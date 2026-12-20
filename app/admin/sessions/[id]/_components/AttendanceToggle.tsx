@@ -8,7 +8,7 @@ import type { Attendance } from "@/lib/prisma";
 type Props = { bookingDogId: string; dogName: string; mark: Attendance | null; disabled: boolean };
 
 const BUTTON =
-	"min-h-11 min-w-11 cursor-pointer bg-surface-raised px-3.5 text-sm font-semibold text-ink focus-visible:-outline-offset-3 disabled:cursor-not-allowed disabled:bg-surface-sunken disabled:text-ink-muted";
+	"min-h-11 min-w-11 cursor-pointer bg-surface-raised px-3.5 text-sm font-semibold text-ink not-aria-pressed:hover:bg-brand-soft focus-visible:-outline-offset-3 disabled:cursor-not-allowed disabled:bg-surface-sunken disabled:text-ink-muted";
 
 /** Present and Absent for one booked dog. It saves at once; pressing the active choice again clears the mark. */
 export function AttendanceToggle({ bookingDogId, dogName, mark, disabled }: Props) {
@@ -22,8 +22,13 @@ export function AttendanceToggle({ bookingDogId, dogName, mark, disabled }: Prop
 		setFailed(false);
 		startTransition(async () => {
 			setOptimisticMark(next);
-			const result = await markAttendance(bookingDogId, next);
-			if (!result.ok) setFailed(true);
+			// A dropped connection throws rather than returning a failure: show the same inline message.
+			try {
+				const result = await markAttendance(bookingDogId, next);
+				if (!result.ok) setFailed(true);
+			} catch {
+				setFailed(true);
+			}
 		});
 	}
 	return (

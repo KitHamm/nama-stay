@@ -14,6 +14,7 @@ export function AdminSessionLink({ session, past }: { session: AdminWeekSession;
 		>
 			<span className="flex flex-wrap items-center gap-x-1.5 gap-y-1">
 				<b className="tabular-nums">{formatLondonTime(session.startsAt)}</b> {session.className}
+				{full ? <Badge tone="accent">Full</Badge> : null}
 				{past ? <Badge tone="muted">Past</Badge> : null}
 			</span>
 			<span className="text-ink-muted tabular-nums">{`${session.bookedDogs}/${session.capacity} booked`}</span>

@@ -38,6 +38,7 @@ export const CLASS_TYPE_TOTAL_CAP_MESSAGE = "This demo has reached its limit of 
 export const SLOT_TOTAL_CAP_MESSAGE = "This demo has reached its limit of new sessions in the weekly schedule. Edit an existing one instead.";
 export const CLASS_TYPE_GONE_MESSAGE = "This class type is no longer in the studio.";
 export const SLOT_GONE_MESSAGE = "This session is no longer in the weekly schedule.";
+export const SLOT_NO_CLASS_TYPE_MESSAGE = "Add a class type first.";
 export const CLASS_TYPE_IN_USE_MESSAGE = "This class is still in the weekly schedule. Remove or change its sessions there first.";
 export const SLOT_PAST_MIDNIGHT_MESSAGE = "This class would end after midnight. Pick an earlier start time.";
 export const CLASS_TYPE_ADDED_MESSAGE = "Class type added.";
@@ -92,6 +93,6 @@ export function slotSavedMessage(updated: number, kept: number): string {
 }
 
 export function slotRemovedMessage(kept: number): string {
-	if (kept === 0) return "Removed from the schedule.";
-	return `Removed from the schedule. ${kept} booked ${kept === 1 ? "session kept." : "sessions kept."}`;
+	if (kept === 0) return "Session removed from the schedule.";
+	return `Session removed from the schedule. ${kept} booked ${kept === 1 ? "session kept." : "sessions kept."}`;
 }

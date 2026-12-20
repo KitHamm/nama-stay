@@ -14,3 +14,11 @@
 - 2026-12-20 10:56 build: feedback #1 done by plan step 17
 - 2026-12-20 10:56 build: feedback #3 done by plan step 18
 - 2026-12-20 10:57 build: feedback #2 - added components/ui/Checkbox.tsx (the design's .check) and used it for owner-attends in ClassTypeForm
+- 2026-12-20 10:57 build: feedback #4 - AttendanceToggle wraps markAttendance in try/catch and shows the inline "wasn't saved" message on a throw
+- 2026-12-20 10:57 build: feedback #5 - SlotForm shows "Add a class type first." and disables submit when no class type is live (message in studio-rules)
+- 2026-12-20 10:57 build: feedback #6 - AdminSessionLink shows a "Full" badge on a full session
+- 2026-12-20 10:57 build: feedback #7 - removal flash now reads "Session removed from the schedule." (studio-rules slotRemovedMessage)
+- 2026-12-20 10:57 tests needed: __tests__/integration/app/actions/studio/slots.test.ts line 467 expects "Removed from the schedule." for removeSlot; feedback #7 changed the copy to "Session removed from the schedule."
+- 2026-12-20 10:57 build: feedback #8 - ClassTypeForm and SlotForm each use one submit button with a computed label
+- 2026-12-20 10:57 build: feedback #10 - Present and Absent get a hover state while not pressed (not-aria-pressed:hover:bg-brand-soft)
+- 2026-12-20 10:57 build: feedback #11 - admin error boundary heading follows the route (Timetable, Classes and schedule, else Studio admin)

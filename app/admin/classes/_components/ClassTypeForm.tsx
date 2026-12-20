@@ -60,6 +60,13 @@ export function ClassTypeForm({ classType, onDone }: ClassTypeFormProps) {
 		return result;
 	}, undefined);
 	const alertRef = useRef<HTMLDivElement>(null);
+	const submitLabel = classType
+		? pending
+			? "Saving…"
+			: "Save"
+		: pending
+			? "Adding…"
+			: "Add class type";
 	const fields = state && !state.ok ? state.fields : undefined;
 	const fieldErrors = [
 		fields?.name ? { fieldId: "class-name", message: fields.name } : null,
@@ -160,15 +167,9 @@ export function ClassTypeForm({ classType, onDone }: ClassTypeFormProps) {
 					onChange={(event) => update("ownerAttends", event.target.checked)}
 				/>
 				<div className="flex flex-wrap items-center gap-3">
-					{classType ? (
-						<Button type="submit" pending={pending} disabled={pending}>
-							{pending ? "Saving…" : "Save"}
-						</Button>
-					) : (
-						<Button type="submit" pending={pending} disabled={pending}>
-							{pending ? "Adding…" : "Add class type"}
-						</Button>
-					)}
+					<Button type="submit" pending={pending} disabled={pending}>
+						{submitLabel}
+					</Button>
 					<Button type="button" variant="quiet" onClick={onDone}>
 						Cancel
 					</Button>

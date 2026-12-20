@@ -9,7 +9,7 @@ import { Select } from "@/components/ui/Select";
 import { useAdminNotice } from "@/app/admin/classes/_components/AdminNotice";
 import { RemoveSlotButton } from "@/app/admin/classes/_components/RemoveSlotButton";
 import { createSlot, updateSlot } from "@/app/actions/studio/slots";
-import { EARLIEST_START, LATEST_START } from "@/lib/admin/studio-rules";
+import { EARLIEST_START, LATEST_START, SLOT_NO_CLASS_TYPE_MESSAGE } from "@/lib/admin/studio-rules";
 import type { SlotFormResponse } from "@/lib/admin/slot-form";
 import type { AdminSlot } from "@/lib/dal/admin";
 import type { Weekday } from "@/lib/prisma";
@@ -52,6 +52,15 @@ export function SlotForm({ slot, classTypes, instructors, onDone }: SlotFormProp
 		return result;
 	}, undefined);
 	const alertRef = useRef<HTMLDivElement>(null);
+	// A slot needs a live class type to point at, so with none the form says so and can't be submitted.
+	const noClassTypes = classTypes.length === 0;
+	const submitLabel = slot
+		? pending
+			? "Saving…"
+			: "Save"
+		: pending
+			? "Adding…"
+			: "Add to schedule";
 	const fields = state && !state.ok ? state.fields : undefined;
 	const fieldErrors = [
 		fields?.weekday ? { fieldId: "slot-day", message: fields.weekday } : null,
@@ -140,16 +149,11 @@ export function SlotForm({ slot, classTypes, instructors, onDone }: SlotFormProp
 						))}
 					</Select>
 				</div>
+				{noClassTypes ? <p className="text-sm font-medium text-ink-muted">{SLOT_NO_CLASS_TYPE_MESSAGE}</p> : null}
 				<div className="flex flex-wrap items-center gap-3">
-					{slot ? (
-						<Button type="submit" pending={pending} disabled={pending}>
-							{pending ? "Saving…" : "Save"}
-						</Button>
-					) : (
-						<Button type="submit" pending={pending} disabled={pending}>
-							{pending ? "Adding…" : "Add to schedule"}
-						</Button>
-					)}
+					<Button type="submit" pending={pending} disabled={pending || noClassTypes}>
+						{submitLabel}
+					</Button>
 					<Button type="button" variant="quiet" onClick={onDone}>
 						Cancel
 					</Button>
