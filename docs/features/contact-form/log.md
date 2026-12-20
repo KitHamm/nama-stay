@@ -49,3 +49,4 @@
 - 2026-12-19 23:57 tests: tests needed about feedback #1 name with a line break or tab rejected - done
 - 2026-12-19 23:57 tests: tests needed about feedback #3 "Send another message" unit tests - done
 - 2026-12-20 00:01 gate: accessibility failed (fail streak 1)
+- 2026-12-20 00:01 test dispute: __tests__/a11y/signed-in.spec.ts "Home as owner: header, and the drawer on the phone" (desktop branch, line 13) expects getByRole("navigation", { name: "Main" }).or(getByRole("button", { name: "Open menu" })) to be visible; at 1280px both match (the bar's nav and the drawer's menu button, which plan step 12 keeps visible for a signed-in visitor at every width), so Playwright fails on strict mode. The plan says the owner's bar and menu button both show above lg, so the test should accept both or check the nav alone. Left failing, no code change made
