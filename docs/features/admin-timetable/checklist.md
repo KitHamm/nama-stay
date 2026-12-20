@@ -13,4 +13,4 @@
 - [x] 13. Classes and schedule page: weekly schedule tab
 - [x] 14. Session page with attendance
 - [x] 15. Admin timetable week view
-- [ ] 16. Admin navigation and docs
+- [x] 16. Admin navigation and docs
