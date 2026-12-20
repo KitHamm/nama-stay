@@ -143,7 +143,7 @@ export function SlotForm({ slot, classTypes, instructors, onDone }: SlotFormProp
 						))}
 					</Select>
 				</div>
-				{noClassTypes ? <p className="text-sm font-medium text-ink-muted">{SLOT_NO_CLASS_TYPE_MESSAGE}</p> : null}
+				{noClassTypes ? <p className="text-sm text-ink-muted">{SLOT_NO_CLASS_TYPE_MESSAGE}</p> : null}
 				<div className="flex flex-wrap items-center gap-3">
 					<Button type="submit" pending={pending} disabled={pending || noClassTypes}>
 						{submitLabel}
