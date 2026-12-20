@@ -29,3 +29,4 @@
 - 2026-12-20 11:17 review: ui failed with 1 blocking (reviews/ui-2.md)
 - 2026-12-20 11:18 fix: ui review failed on disabled Present/Absent hover - added enabled: to the hover variant in AttendanceToggle so a disabled button keeps the sunken fill
 - 2026-12-20 11:25 pr: advisories issue #18
+- 2026-12-20 11:28 kit: requested changes, round 2 (4 requests)
