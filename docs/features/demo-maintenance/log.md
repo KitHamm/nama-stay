@@ -1,2 +1,4 @@
 - 2026-12-20 14:42 kit: description agreed
 - 2026-12-20 14:46 spec: plan written
+- 2026-12-20 14:51 build: proxy.ts comment continuation line re-indented to the comment's level, as prettier requires (step 3 had it one tab too deep)
+- 2026-12-20 14:52 build: format:check still flags lib/auth/client-ip.ts, README.md and __tests__/unit/lib/admin/week.test.ts, none of them changed by this feature's commits; left alone (the step's format:check needs them fixed separately)

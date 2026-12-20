@@ -100,7 +100,9 @@ type, instructor or slot that sessions still use fails (`NO ACTION`); deleting t
   Existing demos start with an empty inbox; nothing is backfilled.
 
 Expiry: a demo session is dead at `expiresAt`. Its logins can't sign in and an existing session ends (the JWT carries
-the expiry). The rows are deleted later by the demo-maintenance purge, which cascades to everything it owns.
+the expiry). The rows are deleted by the hourly demo-maintenance purge (`lib/demo/purge-expired-demos.ts`) once the demo
+has been expired for over an hour, 50 per run, oldest first; the delete cascades to everything it owns, so a demo's data
+is gone within about two hours of expiry.
 
 Rule for later features: every model that holds visitor or studio data has a required `demoSessionId` with
 `onDelete: Cascade` and an index, and every DAL read and write filters by `session.user.demoSessionId`.

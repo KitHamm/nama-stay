@@ -1,4 +1,4 @@
 - [x] 1. Maintenance secret check
 - [x] 2. Purge expired demo sessions
 - [x] 3. Purge route
-- [ ] 4. Deployment documentation
+- [x] 4. Deployment documentation
