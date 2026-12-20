@@ -60,13 +60,7 @@ export function ClassTypeForm({ classType, onDone }: ClassTypeFormProps) {
 		return result;
 	}, undefined);
 	const alertRef = useRef<HTMLDivElement>(null);
-	const submitLabel = classType
-		? pending
-			? "Saving…"
-			: "Save"
-		: pending
-			? "Adding…"
-			: "Add class type";
+	const submitLabel = classType ? (pending ? "Saving…" : "Save") : pending ? "Adding…" : "Add class type";
 	const fields = state && !state.ok ? state.fields : undefined;
 	const fieldErrors = [
 		fields?.name ? { fieldId: "class-name", message: fields.name } : null,

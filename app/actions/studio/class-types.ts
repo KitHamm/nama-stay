@@ -22,12 +22,8 @@ import {
 	durationPastMidnightMessage,
 	endsByMidnight,
 } from "@/lib/admin/studio-rules";
-import {
-	classTypeFormSchema,
-	readClassTypeFormData,
-	type ClassTypeFormFields,
-	type ClassTypeFormResponse,
-} from "@/lib/admin/class-type-form";
+import { classTypeFormSchema, readClassTypeFormData, type ClassTypeFormResponse } from "@/lib/admin/class-type-form";
+import { type Done, type Refused, fieldRefusal } from "@/lib/admin/studio-outcome";
 import { lockStudio, lockUpcomingClassSessions, revalidateStudio } from "@/lib/admin/studio-locks";
 import { slugify, uniqueSlug } from "@/lib/admin/slug";
 import { prisma } from "@/lib/prisma";
@@ -37,14 +33,6 @@ import { compareSlots } from "@/lib/studio/weekdays";
 const log = createLogger("classTypeActions");
 
 // Ids and counts only in logs: a class type's name and text are typed by the admin.
-
-/** A transaction's answer: the write happened, or it was refused for a reason (logged, never shown raw). */
-type Done = { ok: true; message: string; classTypeId: string };
-type Refused<R> = { ok: false; reason: string; response: R };
-
-function fieldRefusal(fields: ClassTypeFormFields): ClassTypeFormResponse {
-	return { ok: false, message: STUDIO_FORM_INVALID_MESSAGE, fields, code: "CONFLICT" };
-}
 
 /** Shared by create and update: a live class type with this name, other than `exceptId`, in the demo. */
 async function nameTaken(tx: Pick<typeof prisma, "classType">, demoSessionId: string, name: string, exceptId?: string): Promise<boolean> {
@@ -72,9 +60,9 @@ export async function createClassType(_prev: ClassTypeFormResponse | undefined, 
 	}
 	const data = parsed.data;
 
-	let outcome: Done | Refused<ClassTypeFormResponse>;
+	let outcome: Done<"classTypeId"> | Refused<ClassTypeFormResponse>;
 	try {
-		outcome = await prisma.$transaction(async (tx): Promise<Done | Refused<ClassTypeFormResponse>> => {
+		outcome = await prisma.$transaction(async (tx): Promise<Done<"classTypeId"> | Refused<ClassTypeFormResponse>> => {
 			await lockStudio(tx, demoSessionId);
 			const live = await tx.classType.count({ where: { demoSessionId, archivedAt: null } });
 			if (live >= MAX_LIVE_CLASS_TYPES) return { ok: false, reason: "cap", response: err(CLASS_TYPE_CAP_MESSAGE, "CONFLICT") };
@@ -126,9 +114,9 @@ export async function updateClassType(
 	// Taken before the transaction, so the upcoming sessions are those after the same moment the locks are taken at.
 	const now = new Date();
 
-	let outcome: Done | Refused<ClassTypeFormResponse>;
+	let outcome: Done<"classTypeId"> | Refused<ClassTypeFormResponse>;
 	try {
-		outcome = await prisma.$transaction(async (tx): Promise<Done | Refused<ClassTypeFormResponse>> => {
+		outcome = await prisma.$transaction(async (tx): Promise<Done<"classTypeId"> | Refused<ClassTypeFormResponse>> => {
 			await lockStudio(tx, demoSessionId);
 			const current = await tx.classType.findFirst({
 				where: { id: classTypeId, demoSessionId, archivedAt: null },
@@ -208,9 +196,9 @@ export async function removeClassType(classTypeId: string): Promise<ActionRespon
 	if (!isRecordId(classTypeId)) return err(CLASS_TYPE_GONE_MESSAGE, "NOT_FOUND");
 	const now = new Date();
 
-	let outcome: Done | Refused<ActionResponse>;
+	let outcome: Done<"classTypeId"> | Refused<ActionResponse>;
 	try {
-		outcome = await prisma.$transaction(async (tx): Promise<Done | Refused<ActionResponse>> => {
+		outcome = await prisma.$transaction(async (tx): Promise<Done<"classTypeId"> | Refused<ActionResponse>> => {
 			await lockStudio(tx, demoSessionId);
 			const current = await tx.classType.findFirst({
 				where: { id: classTypeId, demoSessionId, archivedAt: null },

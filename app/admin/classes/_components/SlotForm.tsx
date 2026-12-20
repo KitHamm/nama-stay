@@ -54,13 +54,7 @@ export function SlotForm({ slot, classTypes, instructors, onDone }: SlotFormProp
 	const alertRef = useRef<HTMLDivElement>(null);
 	// A slot needs a live class type to point at, so with none the form says so and can't be submitted.
 	const noClassTypes = classTypes.length === 0;
-	const submitLabel = slot
-		? pending
-			? "Saving…"
-			: "Save"
-		: pending
-			? "Adding…"
-			: "Add to schedule";
+	const submitLabel = slot ? (pending ? "Saving…" : "Save") : pending ? "Adding…" : "Add to schedule";
 	const fields = state && !state.ok ? state.fields : undefined;
 	const fieldErrors = [
 		fields?.weekday ? { fieldId: "slot-day", message: fields.weekday } : null,

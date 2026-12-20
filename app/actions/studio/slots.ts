@@ -25,9 +25,9 @@ import {
 	SLOT_INSTRUCTOR_INVALID_MESSAGE,
 	readSlotFormData,
 	slotFormSchema,
-	type SlotFormFields,
 	type SlotFormResponse,
 } from "@/lib/admin/slot-form";
+import { type Done, type Refused, fieldRefusal } from "@/lib/admin/studio-outcome";
 import { lockStudio, lockUpcomingSlotSessions, revalidateStudio } from "@/lib/admin/studio-locks";
 import { uniqueSlug } from "@/lib/admin/slug";
 import { prisma } from "@/lib/prisma";
@@ -41,18 +41,11 @@ const log = createLogger("slotActions");
 
 type SlotInput = z.infer<typeof slotFormSchema>;
 
-/** A transaction's answer: the write happened, or it was refused for a reason (logged, never shown raw). */
-type Done = { ok: true; message: string; slotId: string };
-type Refused<R> = { ok: false; reason: string; response: R };
 type Checked = {
 	ok: true;
 	classType: { id: string; slug: string; durationMinutes: number; capacity: number };
 	instructor: { id: string; name: string };
 };
-
-function fieldRefusal(fields: SlotFormFields): SlotFormResponse {
-	return { ok: false, message: STUDIO_FORM_INVALID_MESSAGE, fields, code: "CONFLICT" };
-}
 
 /**
  * The checks every slot write shares, run under the studio lock: the class and instructor are live in this demo, the
@@ -116,9 +109,9 @@ export async function createSlot(_prev: SlotFormResponse | undefined, formData: 
 	const data = parsed.data;
 	const now = new Date();
 
-	let outcome: Done | Refused<SlotFormResponse>;
+	let outcome: Done<"slotId"> | Refused<SlotFormResponse>;
 	try {
-		outcome = await prisma.$transaction(async (tx): Promise<Done | Refused<SlotFormResponse>> => {
+		outcome = await prisma.$transaction(async (tx): Promise<Done<"slotId"> | Refused<SlotFormResponse>> => {
 			await lockStudio(tx, demoSessionId);
 			const live = await tx.weeklySlot.count({ where: { demoSessionId, archivedAt: null } });
 			if (live >= MAX_LIVE_SLOTS) return { ok: false, reason: "cap", response: err(SLOT_CAP_MESSAGE, "CONFLICT") };
@@ -192,9 +185,9 @@ export async function updateSlot(slotId: string, _prev: SlotFormResponse | undef
 	// Taken before the transaction, so the sessions regenerated are those after the same moment the locks are taken at.
 	const now = new Date();
 
-	let outcome: Done | Refused<SlotFormResponse>;
+	let outcome: Done<"slotId"> | Refused<SlotFormResponse>;
 	try {
-		outcome = await prisma.$transaction(async (tx): Promise<Done | Refused<SlotFormResponse>> => {
+		outcome = await prisma.$transaction(async (tx): Promise<Done<"slotId"> | Refused<SlotFormResponse>> => {
 			await lockStudio(tx, demoSessionId);
 			const current = await tx.weeklySlot.findFirst({ where: { id: slotId, demoSessionId, archivedAt: null }, select: { id: true } });
 			if (!current) return { ok: false, reason: "gone", response: err(SLOT_GONE_MESSAGE, "NOT_FOUND") };
@@ -266,9 +259,9 @@ export async function removeSlot(slotId: string): Promise<ActionResponse> {
 	if (!isRecordId(slotId)) return err(SLOT_GONE_MESSAGE, "NOT_FOUND");
 	const now = new Date();
 
-	let outcome: Done | Refused<ActionResponse>;
+	let outcome: Done<"slotId"> | Refused<ActionResponse>;
 	try {
-		outcome = await prisma.$transaction(async (tx): Promise<Done | Refused<ActionResponse>> => {
+		outcome = await prisma.$transaction(async (tx): Promise<Done<"slotId"> | Refused<ActionResponse>> => {
 			await lockStudio(tx, demoSessionId);
 			const current = await tx.weeklySlot.findFirst({ where: { id: slotId, demoSessionId, archivedAt: null }, select: { id: true } });
 			if (!current) return { ok: false, reason: "gone", response: err(SLOT_GONE_MESSAGE, "NOT_FOUND") };

@@ -7,6 +7,6 @@
 - [x] 6. Show "Full" text on a full session in `AdminSessionLink`, so the state doesn't depend on colour (advisory: ux-1, `app/admin/_components/AdminSessionLink.tsx`)
 - [x] 7. Change the removal flash copy to the design's "Session removed from the schedule." (advisory: ui-1, `lib/admin/studio-rules.ts`)
 - [x] 8. Merge the duplicate Save and Add submit buttons in `ClassTypeForm` and `SlotForm` into one button with a computed label (advisory: ui-1)
-- [ ] 9. Share `Done`, `Refused<R>` and a generic `fieldRefusal` between `slots.ts` and `class-types.ts` instead of declaring them twice (advisory: code-1, `app/actions/studio/slots.ts`)
+- [x] 9. Share `Done`, `Refused<R>` and a generic `fieldRefusal` between `slots.ts` and `class-types.ts` instead of declaring them twice (advisory: code-1, `app/actions/studio/slots.ts`)
 - [x] 10. Add a hover state to the Present and Absent buttons (`not-aria-pressed:hover:bg-brand-soft`) (advisory: ui-1, `AttendanceToggle.tsx`)
 - [x] 11. Make the admin error boundary heading follow the route (Timetable, Classes and schedule) instead of always "Studio admin" (advisory: ui-1, `app/admin/error.tsx`)

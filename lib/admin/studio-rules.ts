@@ -35,7 +35,8 @@ export const CLASS_TYPE_CAP_MESSAGE = `You can have up to ${MAX_LIVE_CLASS_TYPES
 export const SLOT_CAP_MESSAGE = `The weekly schedule can hold up to ${MAX_LIVE_SLOTS} sessions. Remove one to add another.`;
 // Removing a row doesn't free room under the total ceilings, so these don't say "Remove one".
 export const CLASS_TYPE_TOTAL_CAP_MESSAGE = "This demo has reached its limit of new class types. Edit an existing one instead.";
-export const SLOT_TOTAL_CAP_MESSAGE = "This demo has reached its limit of new sessions in the weekly schedule. Edit an existing one instead.";
+export const SLOT_TOTAL_CAP_MESSAGE =
+	"This demo has reached its limit of new sessions in the weekly schedule. Edit an existing one instead.";
 export const CLASS_TYPE_GONE_MESSAGE = "This class type is no longer in the studio.";
 export const SLOT_GONE_MESSAGE = "This session is no longer in the weekly schedule.";
 export const SLOT_NO_CLASS_TYPE_MESSAGE = "Add a class type first.";
