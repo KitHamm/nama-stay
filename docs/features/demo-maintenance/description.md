@@ -19,6 +19,14 @@ No visitor-facing UI. Runs as a system job.
 - Reseeding a shared admin (no account exists outside a demo session).
 
 ## User journeys
+- Cron (hourly, on the droplet): `curl` POSTs to the route on localhost with the secret. The route deletes up to 50
+  demos expired over an hour ago and answers `200 {"deleted": N, "remaining": true|false}`, logging one line with the
+  same counts. On a failure for one demo it logs that demo's id and the error, carries on, and still answers 200 with
+  the count it managed. If the database is unreachable it answers 500 and logs the error; the next run tries again.
+- Kit by hand: the same `curl` (documented in `deploy/`) to purge now, e.g. after downtime, repeated until
+  `remaining` is false.
+- A bad or missing secret: 401, nothing deleted, nothing about the reason in the body.
+- A visitor whose demo was purged: nothing new; they already see the expired message and can create a new demo.
 
 ## Rules and edge cases
 - A demo session is purged once its `expiresAt` is more than 1 hour in the past. The grace removes the race with a
@@ -35,6 +43,13 @@ No visitor-facing UI. Runs as a system job.
 
 ## Data
 - Deleting a `DemoSession` cascades to its users, studio rows, dogs, bookings, inbox and contact `LoginAttempt` rows.
+  Several relations between those rows are `NO ACTION` (session to slot, booking dog to dog, and so on); they are all
+  removed in the same cascade, which must be proven by an integration test on a fully populated demo (template clone,
+  owner dogs, bookings, attendance, inbox, contact attempts).
+- No schema change expected (`DemoSession.expiresAt` is already indexed). Sign-in and switch `LoginAttempt` rows (no
+  demo session) keep their own prune-on-write and are not touched.
+- Existing data: the first run after deploy purges every demo already expired over an hour, 50 per run.
+- New env var: `MAINTENANCE_SECRET`.
 
 ## Security and privacy
 - The route accepts only POST with `Authorization: Bearer <MAINTENANCE_SECRET>`, compared in constant time. A wrong
@@ -54,9 +69,13 @@ None.
 None (no visible UI).
 
 ## Done when
+- An integration test: a live demo, one expired 30 minutes ago and one expired 2 hours ago (fully populated); a run
+  deletes only the last, with every row it owned, and leaves the others intact.
+- More than 50 eligible demos: one run deletes 50 oldest-first and reports `remaining: true`; the next finishes.
+- Wrong, missing or short-env secret gets 401 and deletes nothing; GET is refused.
+- `deploy/` documents the cron line, the nginx localhost-only block and the manual `curl`; `.env.example` has the
+  placeholder.
+- Logs show one counts line per run and no visitor data.
 
 ## Open questions
-- How is the purge triggered (cron calling an authenticated route, piggybacked on demo creation, a worker)?
-- Grace period after expiry before deleting?
-- Batch size / how much one run deletes.
-- Logging and how Kit checks it ran.
+
