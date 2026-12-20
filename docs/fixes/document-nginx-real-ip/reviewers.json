@@ -3,7 +3,7 @@
         "passes": 0,
         "fails": 0,
         "failStreak": 0,
-        "currentlyPassed": false,
-        "lastReviewedCommit": ""
+        "currentlyPassed": true,
+        "lastReviewedCommit": "ec6be39fcd9032c7b1c98d7da7ac522cd6eefc4e"
     }
 }
