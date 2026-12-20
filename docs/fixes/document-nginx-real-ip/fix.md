@@ -37,4 +37,4 @@ None possible: the change is a documentation note and touches no code. The exist
 
 ## Checklist
 
-- [ ] 1. Add step 7 (restore the visitor IP behind Cloudflare) to the one-time server set-up in `docs/deployment.md`.
+- [x] 1. Add step 7 (restore the visitor IP behind Cloudflare) to the one-time server set-up in `docs/deployment.md`.
