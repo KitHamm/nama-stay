@@ -3,6 +3,7 @@
 import { useActionState, useEffect, useRef, useState } from "react";
 import { AlertBanner } from "@/components/ui/AlertBanner";
 import { Button } from "@/components/ui/Button";
+import { Checkbox } from "@/components/ui/Checkbox";
 import { ErrorSummary } from "@/components/ui/ErrorSummary";
 import { Field } from "@/components/ui/Field";
 import { TextArea } from "@/components/ui/TextArea";
@@ -151,17 +152,13 @@ export function ClassTypeForm({ classType, onDone }: ClassTypeFormProps) {
 						error={fields?.capacity}
 					/>
 				</div>
-				<label className="flex min-h-11 cursor-pointer items-center gap-3 font-medium">
-					<input
-						id="class-owner-attends"
-						type="checkbox"
-						name="ownerAttends"
-						checked={values.ownerAttends}
-						onChange={(event) => update("ownerAttends", event.target.checked)}
-						className="size-5 cursor-pointer accent-brand"
-					/>
-					Owner attends (Doga style)
-				</label>
+				<Checkbox
+					id="class-owner-attends"
+					name="ownerAttends"
+					label="Owner attends (Doga style)"
+					checked={values.ownerAttends}
+					onChange={(event) => update("ownerAttends", event.target.checked)}
+				/>
 				<div className="flex flex-wrap items-center gap-3">
 					{classType ? (
 						<Button type="submit" pending={pending} disabled={pending}>
