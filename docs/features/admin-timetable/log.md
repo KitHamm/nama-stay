@@ -31,3 +31,4 @@
 - 2026-12-20 11:25 pr: advisories issue #18
 - 2026-12-20 11:28 kit: requested changes, round 2 (4 requests)
 - 2026-12-20 11:31 build: feedback #12 - the admin timetable week read is cut to the demo's first and last session (weekWithinRange in lib/admin/week.ts) and skipped when the demo has none
+- 2026-12-20 11:31 build: feedback #13 - the admin error boundary's fallback heading is the studio name (SITE_NAME) instead of "Studio admin"
