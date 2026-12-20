@@ -27,3 +27,4 @@
 - 2026-12-20 11:08 gate: ui tokens failed (fail streak 1)
 - 2026-12-20 11:09 fix: ui tokens failed on components/ui/Checkbox.tsx arbitrary value after:content-[''] - dropped the class, the after: variant already gives empty content
 - 2026-12-20 11:17 review: ui failed with 1 blocking (reviews/ui-2.md)
+- 2026-12-20 11:18 fix: ui review failed on disabled Present/Absent hover - added enabled: to the hover variant in AttendanceToggle so a disabled button keeps the sunken fill
