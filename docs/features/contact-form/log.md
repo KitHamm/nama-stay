@@ -58,3 +58,4 @@
 - 2026-12-20 00:20 build: feedback #11 done by plan step 12
 - 2026-12-20 00:21 build: npm run test:silent after the changes: 3 failures, all in __tests__/unit/lib/contact/contact-form.test.ts (the control-character cases "Ada\nLovelace", "Ada\r\nLovelace", "Ada\tLovelace" expect "Enter your name.")
 - 2026-12-20 00:21 tests needed: feedback #10 - in __tests__/unit/lib/contact/contact-form.test.ts, the three control-character name cases should expect "Your name can't contain line breaks or hidden characters." instead of "Enter your name." (the test update Kit asked for)
+- 2026-12-20 00:22 tests: tests needed about feedback #10 control-character name cases expecting the new message - done

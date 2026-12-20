@@ -1,4 +1,4 @@
-Tests written up to: e9412c1e96d087cfcbdc613943de5cba6b434647
+Tests written up to: d0340a88a2778a7582fb0bf3d4e65e0f13f705d2
 
 ## Covered
 - Nav lists (guest, owner, footer Studio: Contact after FAQ; not in admin nav) - `__tests__/unit/lib/site/navigation.test.ts`, `__tests__/unit/components/SiteHeader.test.tsx`, `__tests__/unit/components/SiteFooter.test.tsx` (unit, updated: Contact no longer an "unbuilt page")
@@ -15,6 +15,9 @@ Tests written up to: e9412c1e96d087cfcbdc613943de5cba6b434647
 - Round 1: name with line break or tab refused, ordinary spaces accepted - `__tests__/unit/lib/contact/contact-form.test.ts` (unit)
 - Round 1: signed-in account actions only in the drawer, menu button always shown; guest header unchanged; `MobileMenu wide` - `__tests__/unit/components/SiteHeader.test.tsx` (name tests updated to "Signed in as ..."), `__tests__/unit/components/MobileMenu.test.tsx` (unit)
 - Round 1: admin role switch opens the drawer at every width - `__tests__/a11y/signed-in.spec.ts` (updated, not run here)
+
+- Round 2: control-character name shows its own message "Your name can't contain line breaks or hidden characters." (existing three cases updated, as feedback #10 asks) - `__tests__/unit/lib/contact/contact-form.test.ts` (unit)
+- Round 2 #11 is a description note only, no test.
 
 ## Not covered
 - Sign-in return to /contact after the prompt's button - e2e journey not built; only the link target is unit tested.

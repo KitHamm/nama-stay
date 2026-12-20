@@ -20,7 +20,7 @@ describe("contactFormSchema", () => {
 		expect(errorsFor({ ...valid, name })?.name).toEqual(["Enter your name."]);
 	});
 	it.each(["Ada\nLovelace", "Ada\r\nLovelace", "Ada\tLovelace"])("rejects a name with a control character %j", (name) => {
-		expect(errorsFor({ ...valid, name })?.name).toEqual(["Enter your name."]);
+		expect(errorsFor({ ...valid, name })?.name).toEqual(["Your name can't contain line breaks or hidden characters."]);
 	});
 	it("accepts a name with ordinary spaces", () => {
 		expect(errorsFor({ ...valid, name: "Ada King Lovelace" })).toBeNull();
