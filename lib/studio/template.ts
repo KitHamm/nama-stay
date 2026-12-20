@@ -37,12 +37,17 @@ export type TemplateRegular = {
 /** A dog every new demo session's owner login starts with. The field names are the Dog model's. */
 export type TemplateStarterDog = { name: string; breed: string; ageYears: number; notes: string | null; avatar: number };
 
+/** A regular marked absent in the past-week seed. Every other past-week dog is marked present. */
+export type TemplateAbsence = { slotSlug: string; ownerName: string };
+
 export type StudioTemplate = {
 	classTypes: readonly StudioClassType[];
 	instructors: readonly StudioInstructor[];
 	weeklySlots: readonly TemplateWeeklySlot[];
 	regulars: readonly TemplateRegular[];
 	starterDogs: readonly TemplateStarterDog[];
+	// Regulars marked absent in the past-week seed; every other past-week dog is marked present.
+	pastWeekAbsences: readonly TemplateAbsence[];
 };
 
 /** A template slot with its class type and instructor looked up, ready for generateOccurrences. */
@@ -292,6 +297,13 @@ export const STUDIO_TEMPLATE: StudioTemplate = {
 			avatar: 0,
 		},
 		{ name: "Juniper", breed: "Border Collie", ageYears: 1, notes: "Keen. Rolls over early and often.", avatar: 3 },
+	],
+	// Each regular is one the fill plan books into that slot, so each matches exactly one past-week booking.
+	pastWeekAbsences: [
+		{ slotSlug: "mon-puppy", ownerName: "Sofia Reyes" },
+		{ slotSlug: "tue-senior", ownerName: "Eli Moss" },
+		{ slotSlug: "wed-anxious", ownerName: "Hana Ito" },
+		{ slotSlug: "fri-doga", ownerName: "Greta Holm" },
 	],
 };
 

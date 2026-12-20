@@ -1,7 +1,7 @@
 import { randomBytes } from "node:crypto";
 import bcrypt from "bcryptjs";
 import { prisma } from "@/lib/prisma";
-import { cloneStudioTemplate, createRegularsAndBookings, createStarterDogs } from "@/lib/studio/clone-template";
+import { cloneStudioTemplate, createRegularsAndBookings, createStarterDogs, markPastWeekAttendance } from "@/lib/studio/clone-template";
 
 export const DEMO_LIFETIME_MS = 24 * 60 * 60 * 1000;
 export const MAX_LIVE_DEMO_SESSIONS = 200;
@@ -47,8 +47,8 @@ async function refusalFor(db: DemoSessionDb, ipHash: string, now: Date): Promise
  * Creates a demo session with its owner and admin logins: two emails, one random password shared by both (less to
  * forget), stored only as a bcrypt hash. Its studio is copied from the template in the same transaction. Refuses when
  * this IP created MAX_DEMO_SESSIONS_PER_IP_PER_HOUR in the last hour, or MAX_LIVE_DEMO_SESSIONS are live. The plain
- * password is returned once, for the visitor to save. The studio, the owner's starter dogs and the regulars' bookings
- * are all created in the same transaction.
+ * password is returned once, for the visitor to save. The studio (including the past week's sessions), the owner's
+ * starter dogs, the regulars' bookings and the past week's attendance are all created in the same transaction.
  */
 export async function createDemoSession(ipHash: string, now: Date = new Date()): Promise<CreateDemoSessionResult> {
 	// Lock-free pre-check: a refused visitor gets the answer without any bcrypt work. Not authoritative; see below.
@@ -88,6 +88,8 @@ export async function createDemoSession(ipHash: string, now: Date = new Date()):
 		await createStarterDogs(tx, demoSession.id, ownerUserId, now);
 		// The studio regulars and their bookings, so a fresh timetable shows the fill plan.
 		await createRegularsAndBookings(tx, demoSession.id, now);
+		// The past week's attendance, so the admin's session pages show marks straight away.
+		await markPastWeekAttendance(tx, demoSession.id, now);
 		return { status: "created", demoSessionId: demoSession.id, credentials: { ownerEmail, adminEmail, password } };
 	});
 }

@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import type { prisma } from "@/lib/prisma";
-import { generateOccurrences } from "@/lib/studio/generate-sessions";
+import { generateOccurrences, generatePastWeekOccurrences } from "@/lib/studio/generate-sessions";
 import { fillCount, regularsForSlot } from "@/lib/studio/fill-plan";
 import { resolveTemplateSlots, STUDIO_TEMPLATE } from "@/lib/studio/template";
 
@@ -20,7 +20,7 @@ function idFor(ids: Map<string, string>, slug: string): string {
 
 /**
  * Copies the studio template into `demoSessionId`: its class types, instructors and weekly slots, and every session
- * from `now` to 28 days ahead. Runs inside createDemoSession's transaction and advisory lock, so a failure leaves no
+ * from 7 days before `now` to 28 days ahead. Runs inside createDemoSession's transaction and advisory lock, so a failure leaves no
  * demo session behind. One bulk insert per model keeps the lock short.
  */
 export async function cloneStudioTemplate(db: StudioDb, demoSessionId: string, now: Date): Promise<void> {
@@ -48,7 +48,7 @@ export async function cloneStudioTemplate(db: StudioDb, demoSessionId: string, n
 	});
 	const weeklySlotIds = idsBySlug(weeklySlots);
 	await db.classSession.createMany({
-		data: generateOccurrences(slots, now).map(({ slot, startsAt, endsAt }) => ({
+		data: [...generatePastWeekOccurrences(slots, now), ...generateOccurrences(slots, now)].map(({ slot, startsAt, endsAt }) => ({
 			demoSessionId,
 			weeklySlotId: idFor(weeklySlotIds, slot.slug),
 			classTypeId: idFor(classTypeIds, slot.classType.slug),
@@ -120,4 +120,29 @@ export async function createRegularsAndBookings(db: RegularsDb, demoSessionId: s
 	}
 	await db.booking.createMany({ data: bookings });
 	await db.bookingDog.createMany({ data: bookingDogs });
+}
+
+type AttendanceDb = Pick<typeof prisma, "bookingDog">;
+
+/**
+ * Marks the past-week seed's attendance: every dog in a session that has started is present, except the template's
+ * fixed absences. Runs in createDemoSession's transaction, after createRegularsAndBookings. Throws when an absence
+ * doesn't match exactly one booked dog, so a broken template fails demo creation loudly.
+ */
+export async function markPastWeekAttendance(db: AttendanceDb, demoSessionId: string, now: Date): Promise<void> {
+	await db.bookingDog.updateMany({
+		where: { demoSessionId, classSession: { startsAt: { lte: now } } },
+		data: { attendance: "PRESENT", attendanceMarkedAt: now },
+	});
+	for (const absence of STUDIO_TEMPLATE.pastWeekAbsences) {
+		const { count } = await db.bookingDog.updateMany({
+			where: {
+				demoSessionId,
+				dog: { ownerName: absence.ownerName },
+				classSession: { startsAt: { lte: now }, weeklySlot: { slug: absence.slotSlug } },
+			},
+			data: { attendance: "ABSENT", attendanceMarkedAt: now },
+		});
+		if (count !== 1) throw new Error(`Past-week absence ${absence.slotSlug}/${absence.ownerName} matched ${count} booked dogs`);
+	}
 }
