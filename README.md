@@ -54,7 +54,7 @@ Detail in [docs/feature-list.md](docs/feature-list.md).
 | demo-inbox                | MVP   | merged    | In-app inbox for emails                                      |
 | contact-form              | MVP   | merged    | Rate-limited form to the inbox                               |
 | admin-timetable           | MVP   | merged    | Admin schedule and attendance                                |
-| demo-maintenance          | MVP   | planned   | Scheduled purge and reseed                                   |
+| demo-maintenance          | MVP   | merged    | Scheduled purge and reseed                                   |
 | waitlist                  | v1    | planned   | Waitlist for full sessions                                   |
 | admin-cancel-session      | v1    | planned   | Admin cancels a session                                      |
 | special-sessions          | v1    | planned   | One-off dated sessions                                       |

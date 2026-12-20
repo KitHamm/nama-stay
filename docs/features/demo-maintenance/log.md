@@ -1,0 +1,10 @@
+- 2026-12-20 14:42 kit: description agreed
+- 2026-12-20 14:46 spec: plan written
+- 2026-12-20 14:51 build: proxy.ts comment continuation line re-indented to the comment's level, as prettier requires (step 3 had it one tab too deep)
+- 2026-12-20 14:52 build: format:check still flags lib/auth/client-ip.ts, README.md and __tests__/unit/lib/admin/week.test.ts, none of them changed by this feature's commits; left alone (the step's format:check needs them fixed separately)
+- 2026-12-20 14:58 pr: advisories issue #20
+- 2026-12-20 16:14 kit: requested changes, round 1 (2 requests)
+- 2026-12-20 16:15 build: feedback #1 - deploy/demo-maintenance.md: manual loop stops on remaining false or deleted 0, explains that remaining true with deleted 0 means a failing demo, points to the pm2 log line
+- 2026-12-20 16:16 build: feedback #2 - lib/demo/purge-expired-demos.ts: a failed demo is skipped for the rest of the run and the batch is topped up from newer expired demos, at most PURGE_MAX_ROUNDS (5) reads; remaining stays true while a demo failed
+- 2026-12-20 16:16 build: tests needed: feedback #2 - integration tests in __tests__/integration/lib/demo/purge-expired-demos.test.ts: make one of more than 50 expired demos fail persistently (say 50 oldest), then check that the run still deletes newer expired demos behind them, reports remaining true, and that the rounds cap stops the run
+- 2026-12-20 16:20 tests: tests needed about feedback #2 persistently failing demos, newer expired demos still deleted, remaining true, rounds cap - done

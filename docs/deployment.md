@@ -5,10 +5,11 @@ Postgres on the same box.
 
 - Public hostname: `nama-stay.kitmakesthings.com` (a subdomain app: no `www` block).
 - No uploads, so no `UPLOADS_DIR` or nginx `/uploads/` location.
-- Needs a periodic cleanup of expired demo sandboxes (24 hours). Per the standards there is no in-process timer:
-  the `demo-maintenance` feature adds a route called from system `cron`, or a small PM2 worker.
+- Expired demo sessions are purged hourly by system `cron` calling `POST /api/maintenance/purge-demos` on localhost with
+  a bearer secret (`MAINTENANCE_SECRET`). The nginx vhost refuses that path to anything but localhost. Set-up, the cron
+  line and the manual purge: `deploy/demo-maintenance.md`.
 - Production values come from the PM2 ecosystem file's `env_production` block (never in the repo): `DATABASE_URL`,
-  `AUTH_SECRET`, `AUTH_URL`, `NEXT_PUBLIC_SITE_URL`, `PORT`, `HOSTNAME=127.0.0.1`.
+  `AUTH_SECRET`, `AUTH_URL`, `NEXT_PUBLIC_SITE_URL`, `PORT`, `HOSTNAME=127.0.0.1`, `MAINTENANCE_SECRET`.
 - `NEXT_PUBLIC_SITE_URL` is baked in at build and is listed in `REQUIRED_BUILD_ENV` in `scripts/.deploy.env`.
 - `SOURCE_CODE_URL` (optional, `env_production`) is the public source repository (https). It is read per request, so
   setting it needs no rebuild. Set it once the repository is public; while it is unset, the source links stay hidden.
@@ -22,3 +23,4 @@ Postgres on the same box.
    `certbot -d nama-stay.kitmakesthings.com`.
 4. Create the Postgres role and database, then fill `scripts/.deploy.env` (`REMOTE`, `KEY`, `PROD_DATABASE_URL`).
 5. DNS: an A record for `nama-stay` on `kitmakesthings.com`.
+6. Set up the demo purge: the secret, the cron entry and the nginx localhost-only location (`deploy/demo-maintenance.md`).
