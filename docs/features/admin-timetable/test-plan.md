@@ -1,4 +1,4 @@
-Tests written up to: aef36e42e9ef7ef1b8593d2277a4495b223e0eb6
+Tests written up to: 9ae300ecd7059bce8685586152b3bfd9a696bac4
 
 ## Covered
 - Week maths: parseWeekKey, resolveAdminWeek (range, fallbacks, no links without sessions), weekBounds, Monday-to-Sunday grouping in London time across clock changes, labels - `__tests__/unit/lib/admin/week.test.ts` (unit)
