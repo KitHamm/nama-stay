@@ -5,3 +5,5 @@
 - 2026-12-20 14:58 pr: advisories issue #20
 - 2026-12-20 16:14 kit: requested changes, round 1 (2 requests)
 - 2026-12-20 16:15 build: feedback #1 - deploy/demo-maintenance.md: manual loop stops on remaining false or deleted 0, explains that remaining true with deleted 0 means a failing demo, points to the pm2 log line
+- 2026-12-20 16:16 build: feedback #2 - lib/demo/purge-expired-demos.ts: a failed demo is skipped for the rest of the run and the batch is topped up from newer expired demos, at most PURGE_MAX_ROUNDS (5) reads; remaining stays true while a demo failed
+- 2026-12-20 16:16 build: tests needed: feedback #2 - integration tests in __tests__/integration/lib/demo/purge-expired-demos.test.ts: make one of more than 50 expired demos fail persistently (say 50 oldest), then check that the run still deletes newer expired demos behind them, reports remaining true, and that the rounds cap stops the run
