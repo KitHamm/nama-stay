@@ -54,3 +54,5 @@
 - 2026-12-20 00:00 kit: requested changes, round 2 (2 requests)
 - 2026-12-20 00:00 plan problem: Kit asked in review for recording the signed-in header decision in description.md under "Differs from the design" (feedback.md #11)
 - 2026-12-20 00:17 spec: plan updated for the plan problem about recording the signed-in header decision in description.md (feedback.md #11): no build step, step 12 stands; the description.md line is for Kit to add in /new-feature
+- 2026-12-20 00:20 build: feedback #10 - control-character error in the name now has its own message "Your name can't contain line breaks or hidden characters." (lib/contact/contact-form.ts); the wording is not Kit's example, which would be wrong for names with apostrophes and punctuation
+- 2026-12-20 00:20 build: feedback #11 done by plan step 12

@@ -12,6 +12,7 @@ export const HONEYPOT_FIELD = "company_website";
 
 const NAME_REQUIRED = "Enter your name.";
 const NAME_TOO_LONG = `Keep your name under ${CONTACT_NAME_MAX} characters.`;
+const NAME_HAS_CONTROL = "Your name can't contain line breaks or hidden characters.";
 const EMAIL_INVALID = "Enter an email address in the form name@example.com.";
 const MESSAGE_TOO_SHORT = `Write a message of at least ${CONTACT_MESSAGE_MIN} characters.`;
 const MESSAGE_TOO_LONG = `Keep your message under ${CONTACT_MESSAGE_MAX} characters.`;
@@ -30,7 +31,7 @@ export const contactFormSchema = z.object({
 		.min(1, { error: NAME_REQUIRED, abort: true })
 		.max(CONTACT_NAME_MAX, { error: NAME_TOO_LONG })
 		// A line break in the name would break the studio copy's From header, so control characters are refused.
-		.regex(/^[^\p{Cc}]*$/u, { error: NAME_REQUIRED }),
+		.regex(/^[^\p{Cc}]*$/u, { error: NAME_HAS_CONTROL }),
 	email: z
 		.string({ error: EMAIL_INVALID })
 		.trim()
