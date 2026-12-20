@@ -11,3 +11,5 @@
 - 2026-12-20 10:38 plan problem: Kit asked in review for slot Remove inside the slot dialog, not the table row (feedback.md #3)
 - 2026-12-20 10:41 spec: plan updated for the plan problem about a total-row ceiling counting archived rows (feedback.md #1, step 17)
 - 2026-12-20 10:41 spec: plan updated for the plan problem about slot Remove inside the slot dialog (feedback.md #3, step 18)
+- 2026-12-20 10:56 build: feedback #1 done by plan step 17
+- 2026-12-20 10:56 build: feedback #3 done by plan step 18
