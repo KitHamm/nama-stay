@@ -1,7 +1,7 @@
 - [x] 1. Data model and migration
 - [x] 2. Weekdays, paths, studio rules and slugs
 - [x] 3. Past-week seed at demo creation
-- [ ] 4. Public reads list live class types only
+- [x] 4. Public reads list live class types only
 - [ ] 5. Admin reads (DAL)
 - [ ] 6. Form schemas
 - [ ] 7. Studio locks and class type actions
