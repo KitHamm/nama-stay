@@ -7,7 +7,7 @@
 - [x] 7. Studio locks and class type actions
 - [x] 8. Slot actions
 - [x] 9. Attendance action
-- [ ] 10. UI kit additions
+- [x] 10. UI kit additions
 - [ ] 11. Admin shell: layout, header and error boundary
 - [ ] 12. Classes and schedule page: class types tab
 - [ ] 13. Classes and schedule page: weekly schedule tab

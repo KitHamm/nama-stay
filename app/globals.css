@@ -125,6 +125,30 @@
 	}
 }
 
+/* The admin timetable's booked meter: a native <progress> drawn as the design's thin bar. The fill is currentColor,
+   so text-accent marks a full session. */
+@utility booked-meter {
+	display: block;
+	width: 100%;
+	height: calc(var(--spacing) * 1.5);
+	appearance: none;
+	border: 0;
+	border-radius: var(--radius-full);
+	overflow: hidden;
+	background: var(--color-surface-sunken);
+	box-shadow: inset 0 0 0 1px var(--color-border);
+	color: var(--color-brand);
+	&::-webkit-progress-bar {
+		background: transparent;
+	}
+	&::-webkit-progress-value {
+		background: currentColor;
+	}
+	&::-moz-progress-bar {
+		background: currentColor;
+	}
+}
+
 @layer base {
 	body {
 		background: var(--color-surface);
