@@ -8,7 +8,7 @@
 - [x] 8. Slot actions
 - [x] 9. Attendance action
 - [x] 10. UI kit additions
-- [ ] 11. Admin shell: layout, header and error boundary
+- [x] 11. Admin shell: layout, header and error boundary
 - [ ] 12. Classes and schedule page: class types tab
 - [ ] 13. Classes and schedule page: weekly schedule tab
 - [ ] 14. Session page with attendance
