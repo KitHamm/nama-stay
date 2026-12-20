@@ -1,16 +1,16 @@
 {
     "code": {
-        "passes": 1,
+        "passes": 2,
         "fails": 0,
         "failStreak": 0,
-        "currentlyPassed": false,
-        "lastReviewedCommit": "4f9af9008e4314b7259ff4768e744c842f59b473"
+        "currentlyPassed": true,
+        "lastReviewedCommit": "5fafd6b6ce256ea8370f3d0ca4fe352a9df2e1dc"
     },
     "security": {
-        "passes": 1,
+        "passes": 2,
         "fails": 0,
         "failStreak": 0,
-        "currentlyPassed": false,
-        "lastReviewedCommit": "4f9af9008e4314b7259ff4768e744c842f59b473"
+        "currentlyPassed": true,
+        "lastReviewedCommit": "5fafd6b6ce256ea8370f3d0ca4fe352a9df2e1dc"
     }
 }
