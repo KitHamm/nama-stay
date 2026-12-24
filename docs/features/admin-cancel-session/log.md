@@ -1,2 +1,3 @@
 - 2026-12-24 20:50 kit: description agreed
 - 2026-12-24 20:56 spec: plan written
+- 2026-12-24 21:00 build: step 1 migration SQL is Prisma's own formatting of the planned ALTER TABLE (same statement, extra spaces)

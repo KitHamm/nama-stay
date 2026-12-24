@@ -206,6 +206,9 @@ model ClassSession {
   startsAt      DateTime
   endsAt        DateTime
   capacity      Int
+  // When the studio cancelled the whole session (admin-cancel-session). Null while it runs. The row is never deleted: the
+  // next edit to its slot would generate the session again. Its bookings stay as a record and count as cancelled.
+  cancelledAt   DateTime?
   createdAt     DateTime     @default(now())
   updatedAt     DateTime     @updatedAt
   bookings      Booking[]
@@ -254,7 +257,8 @@ model Dog {
 }
 
 // One booking of a class session for one or more dogs: a visitor's owner login's, or a studio regular's (no login).
-// Cancelling deletes it and its dog rows. There is no cancelled history, so book and cancel loops can't grow the table.
+// Cancelling it deletes it and its dog rows, so book and cancel loops can't grow the table. When its whole session is
+// cancelled it is kept, and is cancelled because ClassSession.cancelledAt is set.
 model Booking {
   id             String       @id @default(cuid())
   demoSessionId  String
@@ -301,8 +305,8 @@ model BookingDog {
 }
 
 // One dog waiting for a spot in a full session (class-waitlist), or, once holdExpiresAt is set, a freed spot held for
-// that dog. A held spot counts as taken everywhere. Rows are deleted when claimed, declined, left or lapsed: there is no
-// history. Only the visitor's owner login waits, never a studio regular, because a regular could never claim a spot.
+// that dog. A held spot counts as taken everywhere. Rows are deleted when claimed, declined, left or lapsed, or when the
+// session is cancelled: there is no history. Only the visitor's owner login waits, never a studio regular, because a regular could never claim a spot.
 model WaitlistEntry {
   id             String       @id @default(cuid())
   demoSessionId  String
