@@ -10,7 +10,12 @@ demo inbox.
 ### In
 - The admin can cancel a booking from the admin session page (a new action), as a studio would when an owner phones.
   This is what lets a visitor see a full session free up.
+- **Timetable:** a full session's button is "Join waitlist" and opens its booking page.
+- **Booking page:** a full session shows the dog checklist for joining the waitlist. When a spot is held for the owner,
+  it shows the hold with Book and Decline.
+- **My bookings:** a Waitlist table with each waiting dog's place in line or hold deadline, and Leave.
 ### Out
+- A separate waitlist page or nav link.
 
 ## User journeys
 
@@ -33,6 +38,28 @@ demo inbox.
   holds first, so it never acts on stale state.
 - The job is a second maintenance route with the same bearer secret and localhost-only rule as the purge, called by the
   droplet's cron.
+- **Joining:** only when the session has no spots on sale (held spots count as taken) and hasn't started. An owner whose
+  dogs don't all fit books the ones that do, which fills the session, and can then put the rest on the waitlist. So a
+  session never has dogs waiting without an offer while spots are on sale.
+- **Admin cancelling:** any upcoming booking in the demo, a regular's or the visitor's own, always whole (every dog on
+  it). Refused once the session has started. The confirm dialog names the owner and the dogs. If the booking was the
+  visitor's, their inbox gets a cancellation email; regulars have no login, so nothing is sent for theirs.
+- **Emails:** an offer email when spots are held (one per owner per event, naming every dog and the deadline) and an
+  email when a hold lapses unclaimed. Claiming sends the existing booking confirmation. Joining, leaving and declining
+  send nothing. All are sent after the write commits, best effort, as booking emails are.
+- **After a lapsed or declined hold** the dog leaves the waitlist. The owner can join again if the session is still
+  full, at the back of the line.
+- **Claiming:** the owner's held dogs show as ticked checkboxes with one Book button. The ticked dogs become one booking
+  with one confirmation email. An unticked dog keeps its hold until the deadline. Decline gives up all the owner's holds
+  in that session at once.
+- **Mixed states:** the held-spot form comes first on the booking page. Below it the owner's other dogs get the usual
+  form: booking if spots are on sale, joining the waitlist if not.
+- **Admin edits:** a session with any waiting or held dog counts as booked: slot edits and removals keep it with its old
+  details, and a class type's duration change skips it. A capacity can't go below booked plus held dogs in any upcoming
+  session. Edits take the same session locks, so they can't interleave with an offer or a claim.
+- **Removing a dog** deletes its waitlist places, and a spot held for it passes to the next in line at once.
+- **When the session starts** its waitlist and holds are over: nothing can be joined, claimed or offered, and they stop
+  showing.
 
 ## Data
 
@@ -47,12 +74,8 @@ the timetable card and "This session is full." on the booking page.
 ## Done when
 
 ## Open questions
-- Can the admin cancel the visitor's own bookings as well as the regulars', and is the owner emailed?
-- How close to the start can a hold be made?
-- When several spots free up at once for the same owner, is that one email or several?
-- Can an owner with some spots left but too few for their dogs join the waitlist?
-- Where does the owner see and leave the waitlist, and what does the admin see?
-- What happens to entries when the dog is removed, the session is edited, removed or starts, or the dog gets booked?
-- Which emails are sent, and what do they say?
+- What does the cancellation email say when the studio, not the owner, cancelled?
+- What does the admin see of the waitlist?
+- What do the emails say?
 - What do signed-out visitors see on a full session?
 - Limits on waitlist size and join/leave loops.
