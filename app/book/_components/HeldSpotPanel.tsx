@@ -67,8 +67,8 @@ export function HeldSpotPanel({
 		if (declineState && !declineState.ok) alertRef.current?.focus();
 	}, [declineState]);
 
-	// A claim that finds the session started has nothing else to offer: the started state is the whole answer.
-	// It leaves out children on purpose, or the notice would show twice.
+	// A claim that finds the session cancelled or started has nothing else to offer: that notice is the whole answer.
+	// Both leave out children on purpose (the cancelled one too), or the notice would show twice.
 	if (problemOf(claimState)?.kind === "cancelled") {
 		return <CancelledAlert ref={alertRef} className={className} alternatives={alternatives} />;
 	}
