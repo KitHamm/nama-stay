@@ -338,7 +338,7 @@ describe("freeing a spot", () => {
 			const result = await save(1);
 
 			expect(result).toMatchObject({ ok: false });
-			expect(JSON.stringify(result)).toContain("has 2 dogs booked or held a spot; capacity can't go below 2.");
+			expect(JSON.stringify(result)).toContain("has 2 spots booked or held; capacity can't go below 2.");
 			expect((await prisma.classSession.findUniqueOrThrow({ where: { id: first.id } })).capacity).toBe(2);
 		});
 

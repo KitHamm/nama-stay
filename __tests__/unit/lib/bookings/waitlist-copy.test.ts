@@ -78,10 +78,8 @@ describe("admin wording", () => {
 	it("words the capacity refusal with and without held spots", () => {
 		const startsAt = new Date("2026-12-25T18:00:00Z");
 		expect(capacityBelowBookedMessage(startsAt, 5)).toBe("Fri 25 Dec, 18:00 has 5 dogs booked; capacity can't go below 5.");
-		expect(capacityBelowBookedMessage(startsAt, 4, 2)).toBe(
-			"Fri 25 Dec, 18:00 has 6 dogs booked or held a spot; capacity can't go below 6.",
-		);
-		expect(capacityBelowBookedMessage(startsAt, 0, 1)).toContain("has 1 dog booked or held a spot");
+		expect(capacityBelowBookedMessage(startsAt, 4, 2)).toBe("Fri 25 Dec, 18:00 has 6 spots booked or held; capacity can't go below 6.");
+		expect(capacityBelowBookedMessage(startsAt, 0, 1)).toBe("Fri 25 Dec, 18:00 has 1 spot booked or held; capacity can't go below 1.");
 	});
 
 	it("counts a session with only a waitlist as booked", () => {

@@ -1,4 +1,4 @@
-Tests written up to: 3abd40485888833997f8396fa5d75f0235b4404f
+Tests written up to: e5ca8ffba44c4ae1f45d995a40ea343325cc4621
 
 Shared integration helpers: `__tests__/utils/waitlist.ts`.
 
@@ -10,7 +10,7 @@ Shared integration helpers: `__tests__/utils/waitlist.ts`.
 - Join, claim, decline, leave: refusals, scoping, double submits, parallel claims, held spots against booking, failed email, no names in logs - `__tests__/integration/app/actions/waitlist.test.ts` (integration)
 - Offers from admin cancel, owner cancel, raised capacity and dog removal; admin cancel authorization and refusals; capacity against booked plus held; removal racing a claim - `__tests__/integration/app/actions/waitlist-offers.test.ts` (integration)
 - Slot removal and edit, and duration change, with only a waitlist - `__tests__/integration/app/actions/studio/waitlist-edits.test.ts` (integration)
-- The job: lapsed email, move on, started and expired skipped, batch bound, one failure, second run, claim racing the job, purge of a demo with a waitlist - `__tests__/integration/lib/waitlist/expire-holds.test.ts` (integration)
+- The job: lapsed email, move on, started and expired skipped, batch bound, one failure, second run, claim racing the job, purge of a demo with a waitlist, each session judged at the time its lock is held (full two hours, a session started since the run's time left alone) - `__tests__/integration/lib/waitlist/expire-holds.test.ts` (integration)
 - The job's route: secret, POST only, 500 - `__tests__/unit/app/api/maintenance/expire-holds.test.ts` (unit)
 - Spots left and owner places in reads, My bookings data, the admin session page's table and Held count - `__tests__/integration/lib/dal/waitlist-reads.test.ts` (integration)
 - Timetable buttons and names - `__tests__/unit/app/timetable/` (unit) and `__tests__/integration/app/timetable/page.test.ts` (integration)
@@ -20,7 +20,9 @@ Shared integration helpers: `__tests__/utils/waitlist.ts`.
 - FAQ entry - `__tests__/unit/app/pages.test.tsx` (unit)
 - Accessibility of the full booking page, My bookings with a waitlist, the admin session page and its cancel dialog, on desktop and phone (passed) - `__tests__/a11y/admin.spec.ts` (Playwright)
 
-Existing tests changed, all listed in the plan: cancel-failed now fails `prisma.$transaction`; the Full button tests (timetable page, SessionCard, timetable integration) now expect "Join waitlist"; the FAQ has eight questions; the account and book page tests mock the new actions and reads.
+Existing tests changed, all listed in the plan: cancel-failed now fails `prisma.$transaction`; the Full button tests (timetable page, SessionCard, timetable integration) now expect "Join waitlist"; the FAQ has eight questions; the account and book page tests mock the new actions and reads; the two capacity refusal tests expect "spots booked or held" (feedback request 13, plan step 17).
+
+Feedback round 1: requests 2 and 13 are built and tested. The other requests are not in the code yet, so they have no tests from this pass.
 
 ## Not covered
 
@@ -30,4 +32,4 @@ Existing tests changed, all listed in the plan: cancel-failed now fails `prisma.
 
 ## Failing on purpose
 
-- `__tests__/integration/app/actions/waitlist.test.ts`, the three "refuses the whole join when a ticked dog is ... saying it can no longer join this waitlist" - `joinWaitlist` returns `unbookable` where plan.md step 8 says `unjoinable`, so an owner joining a waitlist is told the dogs "can no longer be booked". The `unjoinable` copy exists and is never used
+- none

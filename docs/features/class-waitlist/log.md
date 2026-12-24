@@ -20,3 +20,5 @@
 - 2026-12-24 16:32 build: steps 16 and 17 done; `npm run checks` passes
 - 2026-12-24 16:32 tests needed: `__tests__/unit/lib/bookings/waitlist-copy.test.ts` "words the capacity refusal with and without held spots" expects the old "has 6 dogs booked or held a spot" wording; it should expect "has 6 spots booked or held; capacity can't go below 6." (step 17, plan's existing-tests table)
 - 2026-12-24 16:32 tests needed: `__tests__/integration/app/actions/waitlist-offers.test.ts` "refuses a capacity below booked plus held, naming the total" expects the old wording; it should expect "has 2 spots booked or held; capacity can't go below 2." (step 17, plan's existing-tests table; not run here)
+- 2026-12-24 16:57 tests: tests needed about the unit test "words the capacity refusal with and without held spots" expecting the old wording - done
+- 2026-12-24 16:57 tests: tests needed about the integration test "refuses a capacity below booked plus held, naming the total" expecting the old wording - done

@@ -1,7 +1,22 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-const { auth, logCalls } = vi.hoisted(() => ({ auth: vi.fn(), logCalls: [] as unknown[][] }));
+const { auth, logCalls, lock } = vi.hoisted(() => ({
+	auth: vi.fn(),
+	logCalls: [] as unknown[][],
+	// Runs once the real session lock is held, to move the clock as a long wait would.
+	lock: { afterAcquired: undefined as (() => void) | undefined },
+}));
 vi.mock("server-only", () => ({}));
+vi.mock("@/lib/bookings/session-locks", async (importOriginal) => {
+	const actual = await importOriginal<typeof import("@/lib/bookings/session-locks")>();
+	return {
+		...actual,
+		lockSessions: async (...args: Parameters<typeof actual.lockSessions>) => {
+			await actual.lockSessions(...args);
+			lock.afterAcquired?.();
+		},
+	};
+});
 vi.mock("@/auth", () => ({ auth }));
 vi.mock("next-auth", () => ({ CredentialsSignin: class CredentialsSignin extends Error {} }));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
@@ -33,6 +48,7 @@ describe("ending lapsed holds", () => {
 		vi.restoreAllMocks();
 		vi.clearAllMocks();
 		logCalls.length = 0;
+		lock.afterAcquired = undefined;
 		await resetDatabase();
 		vi.useFakeTimers({ toFake: ["Date"] });
 		vi.setSystemTime(NOW);
@@ -88,6 +104,35 @@ describe("ending lapsed holds", () => {
 		const session = await lapsedSession(0);
 		expect(await expireHolds()).toMatchObject({ settled: 0 });
 		expect(await entriesOf(session.id)).toHaveLength(2);
+		expect(await inbox(studio)).toEqual([]);
+	});
+
+	it("offers a full two hours from the real time when the run started earlier", async () => {
+		const session = await lapsedSession();
+
+		await expireHolds(at(-0.5));
+
+		expect(await entriesOf(session.id)).toEqual([{ dogId: studio.juniper, until: at(2) }]);
+	});
+
+	it("counts the two hours from when the session lock is held, not from before the wait", async () => {
+		const session = await lapsedSession();
+		lock.afterAcquired = () => vi.setSystemTime(at(0.5));
+
+		await expireHolds();
+
+		expect(await entriesOf(session.id)).toEqual([{ dogId: studio.juniper, until: at(2.5) }]);
+	});
+
+	it("leaves alone a session that has started since the run's time", async () => {
+		const session = await lapsedSession(-1, at(-3));
+
+		expect(await expireHolds(at(-2))).toEqual({ settled: 1, failed: 0, remaining: false });
+
+		expect(await entriesOf(session.id)).toEqual([
+			{ dogId: studio.biscuit, until: at(-3) },
+			{ dogId: studio.juniper, until: null },
+		]);
 		expect(await inbox(studio)).toEqual([]);
 	});
 
