@@ -46,3 +46,4 @@
 - 2026-12-24 18:22 tests: tests needed about feedback #6, the `bookSession` versus `cancelBooking` race and the `removeDog` retry and give-up cases - done
 - 2026-12-24 18:22 tests: tests needed about feedback #9, the `DogForm` remove dialog text naming waitlist places - done
 - 2026-12-24 18:22 tests: tests needed about feedback #10 and #16, the `BookingPanel` `hasHold` banner and the "Your other dogs" heading on the booking page - done
+- 2026-12-24 18:37 review: ux failed with 1 blocking (reviews/ux-3.md)
