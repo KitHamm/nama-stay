@@ -47,3 +47,5 @@
 - 2026-12-24 18:22 tests: tests needed about feedback #9, the `DogForm` remove dialog text naming waitlist places - done
 - 2026-12-24 18:22 tests: tests needed about feedback #10 and #16, the `BookingPanel` `hasHold` banner and the "Your other dogs" heading on the booking page - done
 - 2026-12-24 18:37 review: ux failed with 1 blocking (reviews/ux-3.md)
+- 2026-12-24 18:38 fix: ux blocking "Leave twice" second "has left the waitlist" not announced - `BookingFlash` sets the live text 100 ms after mount (own timer, cleared on unmount), so a repeated identical flash is a real change in the region
+- 2026-12-24 18:38 tests needed: `__tests__/unit/app/account/page.test.tsx` "shows and announces a second identical flash afresh" (line 229) and the flash test at line 200 read the `aria-live` text synchronously; the announcement now arrives 100 ms after mount, so they should wait for it (fake timers or `waitFor`), and the second-flash test should check the region goes empty, then holds the message again (ux-3 request)
