@@ -1,37 +1,37 @@
 {
     "lint and types": {
-        "passes": 6,
+        "passes": 7,
         "fails": 0,
         "failStreak": 0,
         "currentlyPassed": true,
-        "lastCheckedCommit": "70907278a6265202be42def55a021df9b5693da8"
+        "lastCheckedCommit": "047ec258a99dd7b98f07bd8ca67fb87ba69bbd95"
     },
     "ui tokens": {
-        "passes": 6,
+        "passes": 7,
         "fails": 0,
         "failStreak": 0,
         "currentlyPassed": true,
-        "lastCheckedCommit": "70907278a6265202be42def55a021df9b5693da8"
+        "lastCheckedCommit": "047ec258a99dd7b98f07bd8ca67fb87ba69bbd95"
     },
     "unit tests": {
-        "passes": 6,
+        "passes": 7,
         "fails": 0,
         "failStreak": 0,
         "currentlyPassed": true,
-        "lastCheckedCommit": "70907278a6265202be42def55a021df9b5693da8"
+        "lastCheckedCommit": "047ec258a99dd7b98f07bd8ca67fb87ba69bbd95"
     },
     "integration tests": {
-        "passes": 4,
+        "passes": 5,
         "fails": 2,
-        "failStreak": 1,
-        "currentlyPassed": false,
-        "lastCheckedCommit": "70907278a6265202be42def55a021df9b5693da8"
+        "failStreak": 0,
+        "currentlyPassed": true,
+        "lastCheckedCommit": "047ec258a99dd7b98f07bd8ca67fb87ba69bbd95"
     },
     "accessibility": {
         "passes": 5,
-        "fails": 1,
-        "failStreak": 1,
+        "fails": 2,
+        "failStreak": 2,
         "currentlyPassed": false,
-        "lastCheckedCommit": "70907278a6265202be42def55a021df9b5693da8"
+        "lastCheckedCommit": "047ec258a99dd7b98f07bd8ca67fb87ba69bbd95"
     }
 }
