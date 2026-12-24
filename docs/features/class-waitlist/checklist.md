@@ -2,7 +2,7 @@
 - [x] 2. Rules, copy and flashes
 - [x] 3. Locks, settling and emails
 - [x] 4. Spots left and waitlist reads
-- [ ] 5. Booking and owner cancelling
+- [x] 5. Booking and owner cancelling
 - [ ] 6. Removing a dog
 - [ ] 7. Class type and slot edits
 - [ ] 8. Waitlist actions
