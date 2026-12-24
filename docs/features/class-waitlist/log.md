@@ -15,3 +15,5 @@
 - 2026-12-24 16:24 kit: requested changes, round 1 (16 requests)
 - 2026-12-24 16:24 plan problem: Kit asked in review for the expiry job to read a fresh time after each session lock (feedback.md #2)
 - 2026-12-24 16:24 plan problem: Kit asked in review for a grammatical capacity message with held spots (feedback.md #13)
+- 2026-12-24 16:29 spec: plan updated for the plan problem about the expiry job reading a fresh time after each session lock (feedback.md #2), step 16
+- 2026-12-24 16:29 spec: plan updated for the plan problem about the capacity message with held spots (feedback.md #13), step 17

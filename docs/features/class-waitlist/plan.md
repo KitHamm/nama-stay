@@ -216,7 +216,8 @@ success `You have given up the spot.` (`the spots.` when more than one); `left` 
 `lib/admin/studio-rules.ts`:
 
 - `capacityBelowBookedMessage(startsAt: Date, booked: number, held = 0)`: with `held` 0 the text is unchanged. Otherwise,
-  with `total = booked + held`: `${when} has ${total} ${total === 1 ? "dog" : "dogs"} booked or held a spot; capacity can't go below ${total}.`
+  with `total = booked + held`: `${when} has ${total} ${total === 1 ? "spot" : "spots"} booked or held; capacity can't go below ${total}.`
+  (Reworded in review: step 17 changes the code.)
 - Add:
 
   ```ts
@@ -577,7 +578,8 @@ export async function expireHolds(now: Date = new Date()): Promise<ExpireHoldsRe
 Read `take: EXPIRE_BATCH_SIZE + 1` sessions (`id`, `demoSessionId`) with `startsAt: { gt: now }`,
 `demoSession: { expiresAt: { gt: now } }` and `waitlistEntries: { some: { holdExpiresAt: { lte: now } } }`, ordered by
 `startsAt`, then `id`. For each of the first `EXPIRE_BATCH_SIZE`: its own `try` and `$transaction` (`lockSessions`, then
-`settleSession` with the run's `now`), then `sendWaitlistEmails`. A failure is logged with `sessionId`, counted, and the loop
+`settleSession` with a fresh `new Date()` read after the lock; the run's `now` only chooses the candidates, see step 16),
+then `sendWaitlistEmails`. A failure is logged with `sessionId`, counted, and the loop
 goes on; the next run retries it. `remaining` is true when there were more candidates or any failed. End with
 `log.info("Ended lapsed holds", { settled, failed, remaining })` (logger `holdExpiry`). An overlapping run is harmless: the
 lock makes it wait, and it then finds nothing lapsed.
@@ -783,6 +785,42 @@ Files: `lib/content/faq.tsx`, `docs/data-model.md`, `docs/deployment.md`, `docs/
 
 Done when: `npm run checks` and `npm run format:check` pass.
 
+### 16. The job reads the time after each lock (feedback request 2)
+Files: `lib/waitlist/expire-holds.ts` (change)
+
+A run can wait for locks and emails, so its start time goes stale. The candidate query, the batch and the `now` parameter
+stay as they are. Only the transaction changes:
+
+```ts
+const events = await prisma.$transaction(async (tx) => {
+	await lockSessions(tx, session.demoSessionId, [session.id]);
+	// Read after the lock, not at the run's start: a slow run would otherwise offer less than two hours, or offer a spot
+	// in a session that has started since.
+	return settleSession(tx, { demoSessionId: session.demoSessionId, sessionId: session.id, now: new Date() });
+});
+```
+
+Add to the function's doc comment: `` `now` only chooses the sessions; each is settled at the time its lock is held. ``
+A session that has started since the query needs no code: `settleSession` leaves it alone and returns no events. It still
+counts in `settled`.
+
+Done when: `npm run checks` passes and the existing `expire-holds` integration tests still pass.
+
+### 17. Capacity message with held spots (feedback request 13)
+Files: `lib/admin/studio-rules.ts` (change)
+
+In `capacityBelowBookedMessage`, change only the last `return`, used when `held` is above 0:
+
+```ts
+return `${when} has ${total} ${total === 1 ? "spot" : "spots"} booked or held; capacity can't go below ${total}.`;
+```
+
+The message with no held spots ("has 5 dogs booked") and the signature stay. In the doc comment, replace the sentence about
+held spots with: `Held spots count too, so once there are any it counts spots: "has 8 spots booked or held".`
+
+Done when: `npm run checks` passes, and `capacityBelowBookedMessage(new Date("2026-12-25T18:00:00Z"), 6, 2)` returns
+`Fri 25 Dec, 18:00 has 8 spots booked or held; capacity can't go below 8.`
+
 ## Behaviour the tests must cover
 
 **Rules (unit).** Hold deadline: 2 hours, or the start if sooner. Settling: lapsed out, live holds counted, offers in line
@@ -801,7 +839,8 @@ ticked dogs as one booking with one confirmation; an unticked dog keeps its hold
 
 **Lapsing.** A hold can't be claimed at or after its deadline, before or after the job has run ("This hold has ended." both
 times; after the job it relies on the form's `until:<dogId>` field). The job sends the lapsed email and moves the spot on, skips
-started sessions and expired demos, is bounded, carries on after one failure, and does nothing on a second run. The route: 401 without
+started sessions and expired demos, is bounded, judges each session at the time it holds the lock (called with an earlier
+`now`, it offers a full two hours from the real time, and leaves alone a session that has started since that `now`), carries on after one failure, and does nothing on a second run. The route: 401 without
 the secret, POST only.
 
 **Leaving, declining, removing.** Already gone, started, another owner's entry. Decline touches only the dogs named. Leaving
@@ -828,6 +867,8 @@ Accessibility runs of the full booking page, My bookings with a waitlist, and th
 | `__tests__/unit/app/timetable/_components/SessionCard.test.tsx`, `__tests__/unit/app/timetable/page.test.tsx` | 13 | The disabled Full button is now a "Join waitlist" link |
 | `__tests__/integration/app/timetable/page.test.ts`, "shows Full with the sunken style" | 13 | "Full" shows once per card, not twice |
 | `__tests__/unit/app/pages.test.tsx`, FAQ | 15 | Eight questions, not seven |
+| `__tests__/unit/lib/bookings/waitlist-copy.test.ts`, "words the capacity refusal with and without held spots" | 17 | New wording with held spots: "has 6 spots booked or held", "has 1 spot booked or held" |
+| `__tests__/integration/app/actions/waitlist-offers.test.ts`, "refuses a capacity below booked plus held, naming the total" | 17 | New wording: "has 2 spots booked or held; capacity can't go below 2." |
 
 ## Out of scope
 
@@ -845,5 +886,5 @@ link, automatic booking, a choice of hold length, waitlisted regulars, cancellin
 - **A lapsed hold the job hasn't reached** isn't shown to the owner, but the admin still sees it as held, since it still
   takes a spot.
 - **The admin's Waitlist table shows only when it has rows**, and it and the Held figure go once the session starts.
-- **Small wording the description doesn't give** is mine: the join form's hint, the decline dialog, the admin's refusals and
-  the capacity message with held spots.
+- **Small wording the description doesn't give** is mine: the join form's hint, the decline dialog and the admin's
+  refusals. Kit gave the capacity message with held spots in review.
