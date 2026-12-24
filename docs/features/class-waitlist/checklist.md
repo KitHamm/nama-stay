@@ -3,7 +3,7 @@
 - [x] 3. Locks, settling and emails
 - [x] 4. Spots left and waitlist reads
 - [x] 5. Booking and owner cancelling
-- [ ] 6. Removing a dog
+- [x] 6. Removing a dog
 - [ ] 7. Class type and slot edits
 - [ ] 8. Waitlist actions
 - [ ] 9. Admin cancels a booking
