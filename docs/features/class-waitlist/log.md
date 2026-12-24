@@ -1,2 +1,3 @@
 - 2026-12-24 15:09 kit: description agreed
 - 2026-12-24 15:16 spec: plan written
+- 2026-12-24 15:22 build: migration named by prisma as 20261224152228_class_waitlist
