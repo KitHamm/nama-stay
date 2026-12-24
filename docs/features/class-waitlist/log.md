@@ -37,3 +37,6 @@
 - 2026-12-24 18:15 build: feedback #15 - the attendees table's caption is no longer hidden, so both captions show
 - 2026-12-24 18:15 build: feedback #9 - the remove-dog dialog's body names waitlist places, with the wording Kit gave
 - 2026-12-24 18:15 tests needed: feedback #9 - `__tests__/unit/app/dogs/_components/DogForm.test.tsx` (line 166) expects the old dialog text; it should expect "Upcoming bookings and waitlist places for this dog will be cancelled. Past bookings stay in your history."
+- 2026-12-24 18:16 build: feedback #10 - `BookingPanel` takes `hasHold`; with a hold its full banner is `tone="info"` reading "No other spots are free." (the focus target is kept), and the booking page passes it
+- 2026-12-24 18:16 build: feedback #16 - the booking page wraps the lower form in one `div` with or without a hold, and with a hold and other dogs it has a "Your other dogs" heading above the form
+- 2026-12-24 18:16 tests needed: feedback #10 and #16 - `BookingPanel` test with `hasHold`: the banner is info, reads "No other spots are free.", and keeps the focus; `app/book/[id]` page test: with a hold and another dog, the heading "Your other dogs" shows above the form, and without a hold it does not

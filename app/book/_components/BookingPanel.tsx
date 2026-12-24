@@ -30,6 +30,8 @@ type BookingPanelProps = {
 	bookAction: (previous: BookingFormResponse | undefined, formData: FormData) => Promise<BookingFormResponse>;
 	/** Joins the waitlist. Without it the full state offers no waitlist form. */
 	joinAction?: (previous: BookingFormResponse | undefined, formData: FormData) => Promise<BookingFormResponse>;
+	/** The owner has a spot held on this session. The full banner then says the spots left are not free for them. */
+	hasHold?: boolean;
 };
 
 /** The dog ids a refused response echoes back, so a re-render keeps the ticks. */
@@ -53,6 +55,7 @@ export function BookingPanel({
 	alternatives,
 	bookAction,
 	joinAction,
+	hasHold = false,
 }: BookingPanelProps) {
 	const [state, formAction, pending] = useActionState(bookAction, undefined);
 	const [joinState, joinFormAction, joining] = useActionState(joinAction ?? bookAction, undefined);
@@ -110,7 +113,13 @@ export function BookingPanel({
 		const joinable = dogs.filter((dog) => dogUnavailableReason(dog) === undefined);
 		return (
 			<>
-				<AlertBanner ref={joinFailure ? undefined : alertRef} focusable live={false} tone="error" title="This session is full.">
+				<AlertBanner
+					ref={joinFailure ? undefined : alertRef}
+					focusable
+					live={false}
+					tone={hasHold ? "info" : "error"}
+					title={hasHold ? "No other spots are free." : "This session is full."}
+				>
 					<p>There are no spots left. Another time may suit you.</p>
 				</AlertBanner>
 				{joinAction ? (

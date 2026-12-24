@@ -43,23 +43,28 @@ export default async function BookSessionPage({ params }: PageProps<"/book/[id]"
 				claimAction={claimSpots.bind(null, session.id)}
 				declineAction={declineSpots.bind(null, session.id)}
 			>
-				{holds.length > 0 && others.length === 0 && status !== "started" ? null : (
-					<BookingPanel
-						status={status}
-						classSlug={session.classType.slug}
-						className={session.classType.name}
-						ownerAttends={session.classType.ownerAttends}
-						spotsLeft={session.spotsLeft}
-						dogs={others}
-						alternatives={alternatives.map((s) => ({
-							id: s.id,
-							label: dayTimeLabel(s.startsAt),
-							context: sessionContext(session.classType.name, s.startsAt),
-						}))}
-						bookAction={bookSession.bind(null, session.id)}
-						joinAction={joinWaitlist.bind(null, session.id)}
-					/>
-				)}
+				{/* One wrapper with or without a hold, so the panel isn't remounted when a hold comes or goes. */}
+				<div>
+					{holds.length > 0 && others.length > 0 && status !== "started" ? <h2 className="text-2xl">Your other dogs</h2> : null}
+					{holds.length > 0 && others.length === 0 && status !== "started" ? null : (
+						<BookingPanel
+							hasHold={holds.length > 0}
+							status={status}
+							classSlug={session.classType.slug}
+							className={session.classType.name}
+							ownerAttends={session.classType.ownerAttends}
+							spotsLeft={session.spotsLeft}
+							dogs={others}
+							alternatives={alternatives.map((s) => ({
+								id: s.id,
+								label: dayTimeLabel(s.startsAt),
+								context: sessionContext(session.classType.name, s.startsAt),
+							}))}
+							bookAction={bookSession.bind(null, session.id)}
+							joinAction={joinWaitlist.bind(null, session.id)}
+						/>
+					)}
+				</div>
 			</HeldSpotPanel>
 		</BookPageFrame>
 	);
