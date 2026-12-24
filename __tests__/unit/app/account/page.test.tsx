@@ -1,5 +1,5 @@
-import { render, screen, within } from "@testing-library/react";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { act, render, screen, within } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const { requireOwnerPage, listOwnerBookings, listOwnerWaitlist, cookieGet } = vi.hoisted(() => ({
 	requireOwnerPage: vi.fn(),
@@ -57,6 +57,18 @@ describe("My bookings page", () => {
 		listOwnerWaitlist.mockResolvedValue([]);
 		cookieGet.mockReturnValue(undefined);
 	});
+
+	afterEach(() => {
+		vi.useRealTimers();
+	});
+
+	// The flash reaches the live region a moment after it shows, so these tests control that moment.
+	const fakeAnnouncementTimers = () => {
+		vi.useFakeTimers({ toFake: ["Date", "setTimeout", "clearTimeout"] });
+		vi.setSystemTime(NOW);
+	};
+	const announce = () => act(() => vi.runOnlyPendingTimers());
+	const liveText = (container: HTMLElement) => container.querySelector("[aria-live='polite']")?.textContent;
 
 	const entry = (id: string, startsAt: string, dogName: string, place: unknown) => ({
 		id,
@@ -186,6 +198,7 @@ describe("My bookings page", () => {
 	});
 
 	it("shows the flash once from its cookie, announced through the live region", async () => {
+		fakeAnnouncementTimers();
 		cookieGet.mockReturnValue({
 			value: encodeBookingFlash({
 				kind: "booked",
@@ -197,7 +210,10 @@ describe("My bookings page", () => {
 		const { container } = await renderPage();
 		expect(screen.getByText("Booking confirmed.")).toBeInTheDocument();
 		expect(screen.getAllByText(/Biscuit and Juniper are booked into Doga on Sun 20 Dec at 10:00/).length).toBeGreaterThan(0);
-		expect(container.querySelector("[aria-live='polite']")).toHaveTextContent("Booking confirmed.");
+		// The region is there empty first: screen readers announce a change to it, not text it arrives with.
+		expect(liveText(container)).toBe("");
+		announce();
+		expect(liveText(container)).toMatch(/^Booking confirmed\. Biscuit and Juniper are booked into Doga on Sun 20 Dec at 10:00/);
 	});
 
 	it("deletes the flash cookie when it shows", async () => {
@@ -209,6 +225,7 @@ describe("My bookings page", () => {
 	});
 
 	it("shows and announces a second identical flash afresh", async () => {
+		fakeAnnouncementTimers();
 		const write = vi.spyOn(document, "cookie", "set");
 		const left = () => ({ value: encodeBookingFlash({ kind: "left", dog: "Biscuit" }) });
 		const first = left();
@@ -216,6 +233,8 @@ describe("My bookings page", () => {
 		const view = await renderPage();
 		const title = () => screen.getByText("Biscuit has left the waitlist.", { selector: "p.font-semibold" });
 		const shown = title();
+		announce();
+		expect(liveText(view.container)).toBe("Biscuit has left the waitlist.");
 
 		// The same cookie on a re-render is the same notice.
 		view.rerender(<LiveStatusRegion>{await AccountPage()}</LiveStatusRegion>);
@@ -226,7 +245,10 @@ describe("My bookings page", () => {
 		view.rerender(<LiveStatusRegion>{await AccountPage()}</LiveStatusRegion>);
 		expect(title()).not.toBe(shown);
 		expect(write).toHaveBeenCalledTimes(2);
-		expect(view.container.querySelector("[aria-live='polite']")).toHaveTextContent("Biscuit has left the waitlist.");
+		// The region empties before it holds the same message again, so there is a change to announce.
+		expect(liveText(view.container)).toBe("");
+		announce();
+		expect(liveText(view.container)).toBe("Biscuit has left the waitlist.");
 		write.mockRestore();
 	});
 

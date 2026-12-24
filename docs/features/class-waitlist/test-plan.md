@@ -1,4 +1,4 @@
-Tests written up to: 892c8d5f526713a1ceacb46f53a5f166f0060c11
+Tests written up to: 0a465afed9bc5827ec030c07bc6bb87a90df47b6
 
 Shared integration helpers: `__tests__/utils/waitlist.ts`.
 
@@ -33,10 +33,15 @@ Feedback round 1:
 - 14 and 15: status badges and both captions visible on the admin session page - `__tests__/integration/lib/dal/waitlist-reads.test.ts` (integration)
 - 3, 4, 5 and 7: refactors and comments with no behaviour change, covered by the existing tests
 
+UX review round 3:
+
+- The My bookings flash reaches the live region after it shows: the region is empty first, then holds the message, and a second identical flash empties it and fills it again, so there is a change to announce (request 12) - `__tests__/unit/app/account/page.test.tsx` (unit)
+
 ## Not covered
 
 - Where the admin notice banner sits (feedback request 8) - layout only; no unit or integration test measures it
 
+- What a screen reader actually says for the flash - the tests check the live region's text changes; speech output is not testable here
 - The forms working without JavaScript - they post to server actions; no journey runs with JavaScript off
 - The cron line and the nginx localhost-only rule - deployment configuration
 - A deadlock between an owner cancel and a booking, or between a booking and a dog removal, as a forced interleaving - the parallel tests cover the outcome, not every ordering
