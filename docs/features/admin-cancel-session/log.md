@@ -27,3 +27,5 @@
 - 2026-12-24 22:06 tests needed: feedback #4 and #8 - __tests__/unit/app/account/cancelled.test.tsx line 59 expects getByText("None") on a cancelled row; it should expect the visible "No actions" text instead
 - 2026-12-24 22:06 build: feedback #8 - same change as #4: the cancelled row's Actions cell reads "No actions" in muted visible text
 - 2026-12-24 22:06 build: feedback #5 done by plan step 12
+- 2026-12-24 22:06 build: feedback #6 - the admin week card's cancelled session is sunken, and the doc comment says so
+- 2026-12-24 22:06 build: feedback #7 - CancelledBadge uses the muted tone, and Badge's comment says a cancelled session uses muted
