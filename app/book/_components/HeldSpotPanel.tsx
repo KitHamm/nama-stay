@@ -26,7 +26,7 @@ type HeldSpotPanelProps = {
 };
 
 /**
- * The spots held for the owner's dogs: the dogs ticked, Book and Decline. It is always rendered, even with no holds, so its
+ * The spots held for the owner's dogs: the dogs ticked, Claim spot and Decline. It is always rendered, even with no holds, so its
  * message survives when the hold it was about has gone.
  */
 export function HeldSpotPanel({ holds, context, claimAction, declineAction, children }: HeldSpotPanelProps) {
@@ -108,7 +108,7 @@ export function HeldSpotPanel({ holds, context, claimAction, declineAction, chil
 					{failure ? <ResponseAlert response={failure} id="hold-error" ref={alertRef} /> : null}
 					<div className="flex flex-wrap items-center gap-3">
 						<Button type="submit" size="lg" pending={claiming}>
-							{claiming ? "Booking…" : "Book"}
+							{claiming ? "Claiming…" : "Claim spot"}
 							{claiming ? null : <span className="sr-only"> {context}</span>}
 						</Button>
 						<ConfirmDialog
