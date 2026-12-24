@@ -31,4 +31,4 @@
 - 2026-12-24 22:06 build: feedback #7 - CancelledBadge uses the muted tone, and Badge's comment says a cancelled session uses muted
 - 2026-12-24 22:18 gate: unit tests failed (fail streak 1)
 - 2026-12-24 22:20 tests: tests needed about feedback #4 and #8, cancelled.test.tsx expecting "None" on a cancelled row - done, it now expects the visible "No actions" text
-- 2026-12-24 22:30 decision: the UI round 2 advisory "Cancelled badge now shares the grey of Past and Full" is not planned (Kit); once /create-pr files the advisories issue, close it as not planned
+- 2026-12-24 22:30 decision: removed the UI round 2 advisory "Cancelled badge now shares the grey of Past and Full" from reviews/ui-2.md (Kit): overridden by feedback.md #7, which chose the muted tone
