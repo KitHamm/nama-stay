@@ -3,14 +3,14 @@
         "passes": 3,
         "fails": 0,
         "failStreak": 0,
-        "currentlyPassed": true,
+        "currentlyPassed": false,
         "lastReviewedCommit": "b10b22305b42fc2b30182bc9423c78724225814d"
     },
     "security": {
         "passes": 3,
         "fails": 0,
         "failStreak": 0,
-        "currentlyPassed": true,
+        "currentlyPassed": false,
         "lastReviewedCommit": "b10b22305b42fc2b30182bc9423c78724225814d"
     },
     "ux": {
@@ -24,7 +24,7 @@
         "passes": 3,
         "fails": 0,
         "failStreak": 0,
-        "currentlyPassed": true,
+        "currentlyPassed": false,
         "lastReviewedCommit": "b10b22305b42fc2b30182bc9423c78724225814d"
     }
 }
