@@ -18,7 +18,7 @@ demo inbox.
 - **Timetable:** a full session's button is "Join waitlist", or "On waitlist" when one of the owner's dogs is waiting there.
   Any session where a spot is held for them says "Claim spot". All open the booking page.
 - **Booking page:** a full session shows the dog checklist for joining the waitlist. When a spot is held for the owner,
-  it shows the hold with Book and Decline.
+  it shows the hold with Claim spot and Decline.
 - **My bookings:** a Waitlist table with each waiting dog's place in line or hold deadline, and Leave.
 - **Admin session page:** a read-only Waitlist table under the attendees (place, owner, dog, "Waiting" or "Held until
   16:30") and a Held count beside Capacity, Booked and Present.
@@ -49,8 +49,8 @@ demo inbox.
 **Owner claims.**
 1. The inbox has "A spot is held for Biscuit: ...", with the deadline and a link to the booking page. The timetable card
    says "Claim spot" and My bookings shows "Held until 16:30" with "Claim spot".
-2. The booking page shows the held dogs ticked, the deadline, Book and Decline. Book goes to My bookings with the usual
-   "Booking confirmed." flash and email.
+2. The booking page shows the held dogs ticked, the deadline, Claim spot and Decline. Claim spot goes to My
+   bookings with the usual "Booking confirmed." flash and email.
 3. Decline asks first, then returns to My bookings with "You have given up the spot."
 
 **Nobody claims.** Within 5 minutes of the deadline the hold ends, the owner gets the lapsed email, and the spot goes to
@@ -60,7 +60,7 @@ the next dog in line or back on sale.
 - No dog ticked: the existing "Choose at least one dog."
 - A spot opened before they pressed Join: nothing is joined and the page re-renders with the normal booking form and
   "A spot is available. You can book now."
-- Book pressed after the deadline: "This hold has ended." Nothing is booked, and the page shows the session's current
+- Claim spot pressed after the deadline: "This hold has ended." Nothing is booked, and the page shows the session's current
   state.
 - A ticked dog was removed, booked, joined or declined in another tab: the existing "no longer" style of error, nothing
   is changed, and the page shows the current state.
@@ -98,7 +98,7 @@ the next dog in line or back on sale.
   send nothing. All are sent after the write commits, best effort, as booking emails are.
 - **After a lapsed or declined hold** the dog leaves the waitlist. The owner can join again if the session is still
   full, at the back of the line.
-- **Claiming:** the owner's held dogs show as ticked checkboxes with one Book button. The ticked dogs become one booking
+- **Claiming:** the owner's held dogs show as ticked checkboxes with one Claim spot button. The ticked dogs become one booking
   with one confirmation email. An unticked dog keeps its hold until the deadline. Decline gives up all the owner's holds
   in that session at once.
 - **Mixed states:** the held-spot form comes first on the booking page. Below it the owner's other dogs get the usual
@@ -165,7 +165,7 @@ Differs from the design: the disabled "Full" button becomes "Join waitlist", "On
 ## Done when
 - In a fresh demo, Kit joins the waitlist for a Wednesday Anxious Dog Calm session with Biscuit, switches to admin, cancels
   a regular's booking there, switches back, and finds the email, "Claim spot" on the timetable and the hold on My
-  bookings. Book confirms it.
+  bookings. Claim spot confirms it.
 - With both dogs waiting and one spot freed, only the first is offered it. Declining offers it to the second.
 - While a spot is held, the timetable says "Full" and nobody can book it.
 - A hold past its deadline can't be claimed. Running the job ends it, sends the lapsed email, and moves the spot on.
