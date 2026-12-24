@@ -689,8 +689,8 @@ It is always rendered, even with no holds, so its message survives when the hold
 - With holds: a `Card as="section" emphasis` labelled by its `h2` (`text-2xl`): `heldForLabel(names)`. Inside, the form: a fieldset with
   legend `Which dogs are taking their spot?`; per hold a `DogCheckbox` with note `Held until ${untilLabel}` and a hidden input
   `until:${dog.id}` with `until`; a muted line `If you do nothing, the spot passes to the next dog in line.` (`the spots pass`
-  for more); the alert (id `hold-error`); then `Button` submit `lg` `Book` with sr-only ` ${context}` (`Booking…` while
-  pending), and a `ConfirmDialog`: trigger `Decline` (`danger-quiet`, `lg`, `triggerContext={context}`, `Declining…` while
+  for more); the alert (id `hold-error`); then `Button` submit `lg` `Claim spot` with sr-only ` ${context}` (`Claiming…` while
+  pending; reworded in review from `Book`, step 18 changes the code), and a `ConfirmDialog`: trigger `Decline` (`danger-quiet`, `lg`, `triggerContext={context}`, `Declining…` while
   pending), title `Give up this spot?` (`these spots?`), confirm `Give up spot` (`spots`), cancel `Keep spot` (`spots`), body
   `declineDialogBody(context, names)`.
 - Boxes start ticked. Track the **unticked** ids in state, so a spot offered later starts ticked; the first value is the
@@ -821,6 +821,26 @@ held spots with: `Held spots count too, so once there are any it counts spots: "
 Done when: `npm run checks` passes, and `capacityBelowBookedMessage(new Date("2026-12-25T18:00:00Z"), 6, 2)` returns
 `Fri 25 Dec, 18:00 has 8 spots booked or held; capacity can't go below 8.`
 
+### 18. The held spot's button reads "Claim spot" (feedback request 19)
+Files: `app/book/_components/HeldSpotPanel.tsx` (change)
+
+The timetable card and My bookings already say "Claim spot" for this action. Change only the submit button's text:
+
+```tsx
+<Button type="submit" size="lg" pending={claiming}>
+	{claiming ? "Claiming…" : "Claim spot"}
+	{claiming ? null : <span className="sr-only"> {context}</span>}
+</Button>
+```
+
+It stays "Claim spot" when several dogs are held. In the component's doc comment, "the dogs ticked, Book and Decline" becomes
+"the dogs ticked, Claim spot and Decline". Everything else keeps its wording: `BookingPanel`'s "Confirm booking" and
+"Booking…", the timetable's "Book", the spot-held email, and the "Booking confirmed." flash.
+
+Done when: `npm run checks` passes, and the held panel's button is named "Claim spot" plus the session's context, as in
+"Claim spot Doga, Sun 20 Dec at 10:00", and reads "Claiming…" while pending. The unit tests listed for step 18 below fail
+until the test writer updates them.
+
 ## Behaviour the tests must cover
 
 **Rules (unit).** Hold deadline: 2 hours, or the start if sooner. Settling: lapsed out, live holds counted, offers in line
@@ -853,7 +873,8 @@ capacity below booked plus held is refused, and lapsed holds don't count.
 **Races.** Two claims at once; a claim against the job; a booking against an owner cancel; removing a dog while it is being
 booked. Never over capacity, no deadlock. **Emails:** a failed send never undoes the write; no names in logs.
 
-**UI.** The four card buttons and their names. The booking page's states: full with the form, held alone, held with booking,
+**UI.** The four card buttons and their names. The held panel's button: "Claim spot" with the session's context, "Claiming…"
+while pending. The booking page's states: full with the form, held alone, held with booking,
 held with joining, no dog left to tick. Swapping forms keeps the ticks and focuses the message. The My bookings and admin tables.
 Accessibility runs of the full booking page, My bookings with a waitlist, and the admin session page.
 
@@ -869,6 +890,8 @@ Accessibility runs of the full booking page, My bookings with a waitlist, and th
 | `__tests__/unit/app/pages.test.tsx`, FAQ | 15 | Eight questions, not seven |
 | `__tests__/unit/lib/bookings/waitlist-copy.test.ts`, "words the capacity refusal with and without held spots" | 17 | New wording with held spots: "has 6 spots booked or held", "has 1 spot booked or held" |
 | `__tests__/integration/app/actions/waitlist-offers.test.ts`, "refuses a capacity below booked plus held, naming the total" | 17 | New wording: "has 2 spots booked or held; capacity can't go below 2." |
+| `__tests__/unit/app/book/_components/HeldSpotPanel.test.tsx`, every query for the claim button | 18 | "Book" is now "Claim spot". Change the query that expects the button to be gone too, or it passes without checking anything |
+| `__tests__/unit/app/book/page.test.tsx`, "shows only the hold when every dog is held: ticked, with the deadline, Book and Decline" | 18 | The button is now "Claim spot"; the title follows |
 
 ## Out of scope
 
@@ -888,3 +911,5 @@ link, automatic booking, a choice of hold length, waitlisted regulars, cancellin
 - **The admin's Waitlist table shows only when it has rows**, and it and the Held figure go once the session starts.
 - **Small wording the description doesn't give** is mine: the join form's hint, the decline dialog and the admin's
   refusals. Kit gave the capacity message with held spots in review.
+- **"Claim spot" stays singular for several held dogs**, as on the timetable card, and the spot-held email keeps "Book or
+  decline it here": request 19 names only the button.

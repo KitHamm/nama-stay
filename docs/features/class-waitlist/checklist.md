@@ -15,3 +15,4 @@
 - [x] 15. FAQ and docs
 - [x] 16. The job reads the time after each lock (feedback request 2)
 - [x] 17. Capacity message with held spots (feedback request 13)
+- [ ] 18. The held spot's button reads "Claim spot" (feedback request 19)

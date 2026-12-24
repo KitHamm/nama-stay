@@ -52,3 +52,4 @@
 - 2026-12-24 18:39 tests: tests needed about the My bookings flash tests waiting for the delayed live-region announcement, and the second identical flash emptying the region before filling it again - done
 - 2026-12-24 18:54 kit: requested changes, round 2 (4 requests)
 - 2026-12-24 18:54 plan problem: Kit asked in review for the held panel button to read "Claim spot" (feedback.md #19)
+- 2026-12-24 18:56 spec: plan updated for the plan problem about the held panel button reading "Claim spot" (feedback.md #19), step 18
