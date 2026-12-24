@@ -6,6 +6,7 @@ import { AdminNoticeProvider } from "@/app/admin/_components/AdminNotice";
 import { AdminHeader } from "@/app/admin/_components/AdminHeader";
 import { AttendanceToggle } from "@/app/admin/sessions/[id]/_components/AttendanceToggle";
 import { CancelBookingButton } from "@/app/admin/sessions/[id]/_components/CancelBookingButton";
+import { Badge } from "@/components/ui/Badge";
 import { DataCell, DataRow, DataTable } from "@/components/ui/DataTable";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { BackIcon, PawIcon } from "@/components/ui/icons";
@@ -80,8 +81,8 @@ export default async function AdminSessionPage({ params }: PageProps<"/admin/ses
 					</div>
 				</dl>
 			</AdminHeader>
-			<AdminNoticeProvider>
-				<div className="mx-auto w-full max-w-6xl px-5 pb-16">
+			<div className="mx-auto w-full max-w-6xl px-5 pb-16">
+				<AdminNoticeProvider>
 					{session.attendees.length === 0 ? (
 						<EmptyState icon={<PawIcon className="size-14 text-brand" />} title="No attendees">
 							Nobody has booked this session.
@@ -95,7 +96,6 @@ export default async function AdminSessionPage({ params }: PageProps<"/admin/ses
 							)}
 							<DataTable
 								caption="Attendees"
-								captionHidden
 								columns={[
 									{ label: "Owner" },
 									{ label: "Dog" },
@@ -166,15 +166,17 @@ export default async function AdminSessionPage({ params }: PageProps<"/admin/ses
 											<strong>{row.dogName}</strong>
 										</DataCell>
 										<DataCell label="Status">
-											{row.heldUntil === null ? "Waiting" : `Held until ${deadlineLabel(row.heldUntil, now)}`}
+											<Badge tone={row.heldUntil === null ? "muted" : "warning"}>
+												{row.heldUntil === null ? "Waiting" : `Held until ${deadlineLabel(row.heldUntil, now)}`}
+											</Badge>
 										</DataCell>
 									</DataRow>
 								))}
 							</DataTable>
 						</div>
 					) : null}
-				</div>
-			</AdminNoticeProvider>
+				</AdminNoticeProvider>
+			</div>
 		</>
 	);
 }

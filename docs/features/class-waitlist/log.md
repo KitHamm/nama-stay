@@ -32,3 +32,6 @@
 - 2026-12-24 18:13 tests needed: feedback #6 - `__tests__/integration/app/actions/waitlist-offers.test.ts`: add a `bookSession` versus `cancelBooking` race on one full session with a dog waiting, and `removeDog` tests for the retry when the dog is booked into or joins a session the first read did not see, and for the failure after `MAX_REMOVE_ATTEMPTS`, asserting no booking or place of the dog is left
 - 2026-12-24 18:14 build: feedback #3 - `removeDogWithRetries` returns the finished outcomes only (type `RemoveResult`, narrowed by the `isFinished` type guard), and the unreachable retry branch in `removeDog` is gone
 - 2026-12-24 18:15 build: feedback #7 - the two `aria-disabled` comments say it once, and the `Button.tsx` comment is rewrapped under 140 columns
+- 2026-12-24 18:15 build: feedback #8 - `AdminNoticeProvider` moved inside the `max-w-6xl` wrapper on the admin session page
+- 2026-12-24 18:15 build: feedback #14 - the admin waitlist status is a `Badge`, `warning` when held and `muted` when waiting
+- 2026-12-24 18:15 build: feedback #15 - the attendees table's caption is no longer hidden, so both captions show
