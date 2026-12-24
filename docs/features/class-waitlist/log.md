@@ -55,3 +55,8 @@
 - 2026-12-24 18:56 spec: plan updated for the plan problem about the held panel button reading "Claim spot" (feedback.md #19), step 18
 - 2026-12-24 19:01 build: step 18 done - the held panel's submit reads "Claim spot" and "Claiming…" while pending, and its doc comment says "Claim spot and Decline"; `npm run checks` passes
 - 2026-12-24 19:01 tests needed: `npm run test:silent` fails 7 tests in `__tests__/unit/app/book/_components/HeldSpotPanel.test.tsx` (six) and `__tests__/unit/app/book/page.test.tsx` "shows only the hold when every dog is held", all querying the old button name `/^Book/`; step 18 renamed it to "Claim spot" (plan's existing-tests table, step 18)
+- 2026-12-24 19:02 build: feedback #17 - the other-dogs wrapper on `app/book/[id]/page.tsx` is `grid gap-5 empty:hidden`, and the two `mt-5` classes in `BookingPanel.tsx` are gone
+- 2026-12-24 19:02 build: feedback #20 - same change as #17, the "Your other dogs" heading now has the grid gap below it
+- 2026-12-24 19:02 build: feedback #18 - with a hold, the full banner in `BookingPanel.tsx` drops its body and keeps its title "No other spots are free."
+- 2026-12-24 19:02 build: feedback #19 done by plan step 18
+- 2026-12-24 19:02 tests needed: feedback #18 - `BookingPanel` test with `hasHold`: the full banner reads "No other spots are free." with no "There are no spots left" body; without a hold the body still shows

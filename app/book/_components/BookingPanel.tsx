@@ -120,10 +120,10 @@ export function BookingPanel({
 					tone={hasHold ? "info" : "error"}
 					title={hasHold ? "No other spots are free." : "This session is full."}
 				>
-					<p>There are no spots left. Another time may suit you.</p>
+					{hasHold ? null : <p>There are no spots left. Another time may suit you.</p>}
 				</AlertBanner>
 				{joinAction ? (
-					<form action={joinFormAction} noValidate className="mt-5 grid gap-5">
+					<form action={joinFormAction} noValidate className="grid gap-5">
 						<fieldset aria-describedby={joinFailure ? "waitlist-hint waitlist-error" : "waitlist-hint"}>
 							<legend className="mb-3 text-sm font-semibold text-ink">Which dogs should wait?</legend>
 							<div className="grid gap-3 sm:grid-cols-2">
@@ -163,7 +163,7 @@ export function BookingPanel({
 					</form>
 				) : null}
 				{alternatives.length > 0 ? (
-					<Card as="div" flat className="mt-5">
+					<Card as="div" flat>
 						<h3 className="text-lg">Other {className} sessions</h3>
 						<ul className="mt-3 grid gap-2">
 							{alternatives.map((alternative) => (

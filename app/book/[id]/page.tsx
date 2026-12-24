@@ -44,7 +44,7 @@ export default async function BookSessionPage({ params }: PageProps<"/book/[id]"
 				declineAction={declineSpots.bind(null, session.id)}
 			>
 				{/* One wrapper with or without a hold, so the panel isn't remounted when a hold comes or goes. */}
-				<div>
+				<div className="grid gap-5 empty:hidden">
 					{holds.length > 0 && others.length > 0 && status !== "started" ? <h2 className="text-2xl">Your other dogs</h2> : null}
 					{holds.length > 0 && others.length === 0 && status !== "started" ? null : (
 						<BookingPanel
