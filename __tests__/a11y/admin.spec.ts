@@ -35,6 +35,40 @@ test.describe("admin pages", () => {
 		await expectNoViolations(page);
 	});
 
+	test("the waitlist: a full booking page, My bookings, and the admin session page", async ({ page }) => {
+		await createDemo(page);
+		await page.goto("/timetable");
+		await page
+			.getByRole("link", { name: /^Join waitlist/ })
+			.first()
+			.click();
+		await expect(page.getByRole("group", { name: "Which dogs should wait?" })).toBeVisible();
+		const sessionId = new URL(page.url()).pathname.split("/").pop();
+		await expectNoViolations(page);
+		await page.getByRole("checkbox", { name: /Biscuit/ }).check();
+		await page.getByRole("button", { name: "Join waitlist" }).click();
+		await expect(page).toHaveURL(/\/account$/);
+		await expect(page.getByRole("table", { name: "Waitlist" })).toBeVisible();
+		await expectNoViolations(page);
+
+		await page.goto("/");
+		await openDrawer(page);
+		await page.getByRole("dialog", { name: "Menu" }).getByRole("button", { name: "Switch to studio admin" }).click();
+		await expect(page).toHaveURL(/\/admin$/);
+		await page.goto(`/admin/sessions/${sessionId}`);
+		await expect(page.getByRole("table", { name: "Waitlist" })).toBeVisible();
+		await expectNoViolations(page);
+		await page
+			.getByRole("button", { name: /^Cancel booking/ })
+			.first()
+			.click();
+		await expect(page.getByRole("dialog", { name: "Cancel this booking?" })).toBeVisible();
+		await expectNoViolations(page);
+		await page.getByRole("dialog").getByRole("button", { name: "Cancel booking" }).click();
+		await expect(page.getByText(/A spot is held for Biscuit until/).first()).toBeVisible();
+		await expectNoViolations(page);
+	});
+
 	test("a session page", async ({ page }) => {
 		await switchToAdmin(page);
 		await page

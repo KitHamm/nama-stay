@@ -1,14 +1,16 @@
 import { render, screen, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const { requireOwnerPage, listOwnerBookings, cookieGet } = vi.hoisted(() => ({
+const { requireOwnerPage, listOwnerBookings, listOwnerWaitlist, cookieGet } = vi.hoisted(() => ({
 	requireOwnerPage: vi.fn(),
 	listOwnerBookings: vi.fn(),
+	listOwnerWaitlist: vi.fn(),
 	cookieGet: vi.fn(),
 }));
 vi.mock("server-only", () => ({}));
 vi.mock("@/lib/dal", () => ({ requireOwnerPage }));
-vi.mock("@/lib/dal/bookings", () => ({ listOwnerBookings }));
+vi.mock("@/lib/dal/bookings", () => ({ listOwnerBookings, listOwnerWaitlist }));
+vi.mock("@/app/actions/waitlist", () => ({ leaveWaitlist: vi.fn() }));
 vi.mock("@/app/actions/bookings", () => ({ cancelBooking: vi.fn() }));
 vi.mock("next/headers", () => ({ cookies: async () => ({ get: cookieGet }) }));
 
@@ -52,7 +54,57 @@ describe("My bookings page", () => {
 		vi.setSystemTime(NOW);
 		requireOwnerPage.mockResolvedValue({ user: { name: "Kit" } });
 		listOwnerBookings.mockResolvedValue({ upcoming: [], past: [] });
+		listOwnerWaitlist.mockResolvedValue([]);
 		cookieGet.mockReturnValue(undefined);
+	});
+
+	const entry = (id: string, startsAt: string, dogName: string, place: unknown) => ({
+		id,
+		sessionId: `s-${id}`,
+		startsAt: new Date(startsAt),
+		endsAt: new Date(new Date(startsAt).getTime() + 60 * 60_000),
+		className: "Doga",
+		ownerAttends: true,
+		dog: { id: `dog-${id}`, name: dogName, avatar: 0 },
+		place,
+	});
+
+	it("shows the Waitlist table between Upcoming and Past with place or deadline, Leave or Claim spot", async () => {
+		listOwnerBookings.mockResolvedValue({
+			upcoming: [row("b1", "2026-12-20T10:00:00Z")],
+			past: [row("p1", "2026-12-18T09:00:00Z")],
+		});
+		listOwnerWaitlist.mockResolvedValue([
+			entry("w1", "2026-12-20T10:00:00Z", "Biscuit", { kind: "held", until: new Date("2026-12-19T13:30:00Z") }),
+			entry("w2", "2026-12-20T10:00:00Z", "Juniper", { kind: "waiting", number: 1 }),
+		]);
+		await renderPage();
+
+		expect(screen.getAllByRole("table").map((table) => table.querySelector("caption")?.textContent)).toEqual([
+			"Upcoming",
+			"Waitlist",
+			"Past",
+		]);
+		const rows = within(screen.getByRole("table", { name: "Waitlist" }))
+			.getAllByRole("row")
+			.slice(1);
+		expect(rows[0]).toHaveTextContent("Held until 13:30");
+		expect(rows[0]).toHaveTextContent("Sun 20 Dec, 10:00 to 11:00");
+		expect(within(rows[0]).getByRole("link", { name: /^Claim spot\s?Biscuit, Doga, Sun 20 Dec at 10:00$/ })).toHaveAttribute(
+			"href",
+			"/book/s-w1",
+		);
+		expect(within(rows[0]).queryByRole("button")).not.toBeInTheDocument();
+		expect(rows[1]).toHaveTextContent("Number 1 in line");
+		expect(within(rows[1]).getByRole("button", { name: /^Leave\s?the waitlist: Juniper, Doga, Sun 20 Dec at 10:00$/ })).toHaveAttribute(
+			"type",
+			"submit",
+		);
+	});
+
+	it("shows no Waitlist table when there is nothing on it", async () => {
+		await renderPage();
+		expect(screen.queryByRole("table", { name: "Waitlist" })).not.toBeInTheDocument();
 	});
 
 	it("gates on the owner page check for /account and is titled My bookings", async () => {

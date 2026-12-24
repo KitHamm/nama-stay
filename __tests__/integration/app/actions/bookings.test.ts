@@ -485,7 +485,7 @@ describe("booking actions against the database", () => {
 
 		it("returns the cancel-failed message on a database failure and keeps the booking", async () => {
 			const { booking } = await book([studio.biscuit]);
-			const spy = vi.spyOn(prisma.booking, "deleteMany").mockRejectedValueOnce(new Error("db down"));
+			const spy = vi.spyOn(prisma, "$transaction").mockRejectedValueOnce(new Error("db down"));
 			try {
 				expect(await cancelBooking(booking.id)).toMatchObject({
 					ok: false,

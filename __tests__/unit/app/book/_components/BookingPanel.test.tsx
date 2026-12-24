@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { act, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { err, errPayload } from "@kithamm/action-response";
@@ -155,6 +155,85 @@ describe("BookingPanel, open", () => {
 		await userEvent.click(screen.getByRole("button", { name: "Confirm booking" }));
 		expect(await screen.findByText("Choose a later session from the timetable.")).toBeInTheDocument();
 		expect(screen.queryByRole("button", { name: "Confirm booking" })).not.toBeInTheDocument();
+	});
+});
+
+describe("BookingPanel, joining the waitlist", () => {
+	const refused = (problem: BookingProblemPayload["problem"], message: string) =>
+		vi.fn(async () => errPayload(message, { problem, selected: ["d1"] } satisfies BookingProblemPayload, "CONFLICT"));
+	const actions = (join: unknown, book: unknown = vi.fn()) => ({
+		joinAction: join as Props["joinAction"],
+		bookAction: book as Props["bookAction"],
+	});
+
+	function element(over: Partial<Props>) {
+		return (
+			<BookingPanel
+				status="full"
+				classSlug="puppy-flow"
+				className="Puppy Flow"
+				ownerAttends={false}
+				spotsLeft={0}
+				dogs={DOGS}
+				alternatives={[]}
+				bookAction={vi.fn() as unknown as Props["bookAction"]}
+				{...over}
+			/>
+		);
+	}
+
+	it("submits the ticked dogs to the join action", async () => {
+		const join = refused({ kind: "unbookable" }, "x");
+		render(element(actions(join)));
+		await userEvent.click(screen.getByRole("checkbox", { name: /Juniper/ }));
+		await userEvent.click(screen.getByRole("button", { name: "Join waitlist" }));
+		const data = (join.mock.calls[0] as unknown as [unknown, FormData])[1];
+		expect(data.getAll("dog")).toEqual(["d2"]);
+	});
+
+	it("swaps to the booking form when a spot has opened, keeping the ticks and focusing the message", async () => {
+		// The refusal and the re-rendered page arrive together, so the page's new state is applied while the action is pending.
+		let answer!: () => void;
+		const join = vi.fn(
+			() =>
+				new Promise((resolve) => {
+					const payload = { problem: { kind: "spots-open" }, selected: ["d1"] } satisfies BookingProblemPayload;
+					answer = () => resolve(errPayload("A spot is available. You can book now.", payload, "CONFLICT"));
+				}),
+		);
+		const over = actions(join);
+		const { rerender } = render(element(over));
+		await userEvent.click(screen.getByRole("checkbox", { name: /Biscuit/ }));
+		await userEvent.click(screen.getByRole("button", { name: "Join waitlist" }));
+
+		rerender(element({ ...over, status: "open", spotsLeft: 1 }));
+		await act(async () => answer());
+
+		const message = await screen.findByText("A spot is available. You can book now.");
+		expect(message.closest("[tabindex]")).toHaveFocus();
+		expect(screen.getByRole("button", { name: "Confirm booking" })).toBeInTheDocument();
+		expect(screen.getByRole("checkbox", { name: /Biscuit/ })).toBeChecked();
+	});
+
+	it("swaps to the join form when the session filled before booking, keeping the ticks", async () => {
+		const over = actions(vi.fn(), refused({ kind: "full" }, "This session is full."));
+		render(element({ ...over, status: "open", spotsLeft: 1 }));
+		await userEvent.click(screen.getByRole("checkbox", { name: /Biscuit/ }));
+		await userEvent.click(screen.getByRole("button", { name: "Confirm booking" }));
+
+		expect(await screen.findByRole("button", { name: "Join waitlist" })).toBeInTheDocument();
+		expect(screen.getByRole("checkbox", { name: /Biscuit/ })).toBeChecked();
+		expect(screen.getByText("This session is full.").closest("[tabindex]")).toHaveFocus();
+	});
+
+	it("shows a join failure with the form, focused, keeping the selection", async () => {
+		const join = vi.fn(async () => err("We could not add your dogs to the waitlist. Try again in a moment.", "SERVER"));
+		render(element(actions(join)));
+		await userEvent.click(screen.getByRole("checkbox", { name: /Biscuit/ }));
+		await userEvent.click(screen.getByRole("button", { name: "Join waitlist" }));
+		const message = await screen.findByText("We could not add your dogs to the waitlist. Try again in a moment.");
+		expect(message.closest("[tabindex]")).toHaveFocus();
+		expect(screen.getByRole("checkbox", { name: /Biscuit/ })).toBeChecked();
 	});
 });
 

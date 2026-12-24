@@ -21,6 +21,7 @@ vi.mock("next/navigation", () => ({ notFound, redirect }));
 vi.mock("@/lib/dal", () => ({ requireOwnerPage }));
 vi.mock("@/lib/dal/bookings", () => ({ findBookingSession, listBookingDogOptions, listAlternativeSessions, findSessionIdBySlot }));
 vi.mock("@/app/actions/bookings", () => ({ bookSession: vi.fn() }));
+vi.mock("@/app/actions/waitlist", () => ({ joinWaitlist: vi.fn(), claimSpots: vi.fn(), declineSpots: vi.fn() }));
 
 const { default: BookSessionPage } = await import("@/app/book/[id]/page");
 const { default: BookBySlotPage } = await import("@/app/book/page");
@@ -95,6 +96,74 @@ describe("Book a session page", () => {
 		expect(screen.getByText("This session is full.")).toBeInTheDocument();
 		expect(screen.getByText("Tue 22 Dec, 09:00")).toBeInTheDocument();
 		expect(screen.getByRole("link", { name: /^Book/ })).toHaveAttribute("href", "/book/s2");
+	});
+
+	const juniper = { ...dog, id: "d2", name: "Juniper" };
+	const held = { ...dog, place: { kind: "held", until: new Date("2026-12-19T14:00:00Z") } };
+
+	it("shows a full session with the form to join the waitlist", async () => {
+		findBookingSession.mockResolvedValue(session({ spotsLeft: 0 }));
+		listBookingDogOptions.mockResolvedValue([dog, { ...juniper, place: { kind: "waiting" } }]);
+		await renderById();
+		expect(screen.getByText("This session is full.")).toBeInTheDocument();
+		expect(screen.getByRole("group", { name: "Which dogs should wait?" })).toBeInTheDocument();
+		expect(screen.getByRole("checkbox", { name: /Biscuit/ })).toBeEnabled();
+		expect(screen.getByRole("checkbox", { name: /Juniper/ })).toBeDisabled();
+		expect(screen.getByRole("button", { name: "Join waitlist" })).toBeInTheDocument();
+	});
+
+	it("shows a full session with no dog left to tick without the Join button", async () => {
+		findBookingSession.mockResolvedValue(session({ spotsLeft: 0 }));
+		listBookingDogOptions.mockResolvedValue([
+			{ ...dog, alreadyBooked: true },
+			{ ...juniper, place: { kind: "waiting" } },
+		]);
+		await renderById();
+		expect(screen.queryByRole("button", { name: "Join waitlist" })).not.toBeInTheDocument();
+		expect(screen.getByText("Your dogs are already booked or waiting.")).toBeInTheDocument();
+		expect(screen.getByRole("link", { name: "View my bookings" })).toHaveAttribute("href", "/account");
+	});
+
+	it("shows only the hold when every dog is held: ticked, with the deadline, Book and Decline", async () => {
+		findBookingSession.mockResolvedValue(session({ spotsLeft: 0 }));
+		listBookingDogOptions.mockResolvedValue([held]);
+		await renderById();
+		expect(screen.getByRole("heading", { name: "A spot is held for Biscuit" })).toBeInTheDocument();
+		expect(screen.getByRole("checkbox", { name: /Biscuit/ })).toBeChecked();
+		expect(screen.getByText("Held until 14:00")).toBeInTheDocument();
+		expect(screen.getByRole("button", { name: /^Book/ })).toBeInTheDocument();
+		expect(screen.getByRole("button", { name: /^Decline/ })).toBeInTheDocument();
+		expect(screen.queryByText("This session is full.")).not.toBeInTheDocument();
+		expect(screen.queryByRole("button", { name: "Join waitlist" })).not.toBeInTheDocument();
+	});
+
+	it("puts the hold first, then the booking form for the other dogs when spots are on sale", async () => {
+		listBookingDogOptions.mockResolvedValue([held, juniper]);
+		await renderById();
+		const hold = screen.getByRole("group", { name: "Which dogs are taking their spot?" });
+		const booking = screen.getByRole("group", { name: "Which dogs are coming?" });
+		expect(hold.compareDocumentPosition(booking) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+		expect(screen.getAllByRole("checkbox", { name: /Biscuit/ })).toHaveLength(1);
+		expect(booking).toHaveTextContent("Juniper");
+		expect(booking).not.toHaveTextContent("Biscuit");
+	});
+
+	it("puts the hold first, then joining for the other dogs when no spot is on sale", async () => {
+		findBookingSession.mockResolvedValue(session({ spotsLeft: 0 }));
+		listBookingDogOptions.mockResolvedValue([held, juniper]);
+		await renderById();
+		expect(screen.getByRole("group", { name: "Which dogs are taking their spot?" })).toBeInTheDocument();
+		const joining = screen.getByRole("group", { name: "Which dogs should wait?" });
+		expect(joining).toHaveTextContent("Juniper");
+		expect(joining).not.toHaveTextContent("Biscuit");
+	});
+
+	it("shows no hold once the session has started", async () => {
+		findBookingSession.mockResolvedValue(session({ startsAt: new Date("2026-12-19T11:00:00Z"), spotsLeft: 0 }));
+		listBookingDogOptions.mockResolvedValue([held]);
+		await renderById();
+		expect(screen.getByText("This session has already started.")).toBeInTheDocument();
+		expect(screen.queryByRole("checkbox")).not.toBeInTheDocument();
 	});
 });
 

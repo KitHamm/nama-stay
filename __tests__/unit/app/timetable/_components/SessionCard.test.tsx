@@ -72,10 +72,17 @@ describe("SessionCard", () => {
 		expect(screen.getByRole("link", { name: /^Book/ })).toBeInTheDocument();
 	});
 
-	it("shows a disabled Full button, not a link, when full", () => {
-		render(<SessionCard session={session()} dayLabel="Sat 18 Jul" spotsLeft={0} bookHref="/book/s1" />);
-		const button = screen.getByRole("button", { name: "Full: Puppy Flow, Sat 18 Jul at 09:30" });
-		expect(button).toHaveAttribute("aria-disabled", "true");
-		expect(screen.queryByRole("link")).not.toBeInTheDocument();
+	it.each([
+		["Join waitlist when full", 0, undefined, "Join waitlist"],
+		["On waitlist when full with a dog waiting", 0, "waiting", "On waitlist"],
+		["Claim spot when full with a spot held", 0, "held", "Claim spot"],
+		["Claim spot with a spot held and others on sale", 2, "held", "Claim spot"],
+		["Book with a spot on sale and a dog waiting", 2, "waiting", "Book"],
+	] as const)("shows %s, linking to the booking page with the session as context", (_label, spotsLeft, ownerPlace, name) => {
+		render(<SessionCard session={session()} dayLabel="Sat 18 Jul" spotsLeft={spotsLeft} bookHref="/book/s1" ownerPlace={ownerPlace} />);
+		const link = screen.getByRole("link", { name: new RegExp(`^${name}\\s?Puppy Flow, Sat 18 Jul at 09:30$`) });
+		expect(link).toHaveAttribute("href", "/book/s1");
+		expect(screen.getAllByRole("link")).toHaveLength(1);
+		expect(screen.queryByRole("button")).not.toBeInTheDocument();
 	});
 });
