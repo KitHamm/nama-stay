@@ -10,7 +10,7 @@
         "passes": 5,
         "fails": 0,
         "failStreak": 0,
-        "currentlyPassed": true,
+        "currentlyPassed": false,
         "lastReviewedCommit": "69ba6f3668934b566e3d04439a90b6e2022c1831"
     },
     "ux": {
