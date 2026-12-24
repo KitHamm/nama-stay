@@ -5,13 +5,11 @@ import { createLogger } from "@kithamm/logger";
 import { isDalError, requireOwner } from "@/lib/dal";
 import type { BookingFormResponse } from "@/app/actions/bookings";
 import { flashToAccount, readDogIds, refusal } from "@/lib/bookings/action-helpers";
-import { lockOwnerDogs, lockSessions } from "@/lib/bookings/session-locks";
+import { createBooking, sendBookingConfirmation } from "@/lib/bookings/booking-writes";
+import { lockLiveDogs } from "@/lib/bookings/live-dogs";
+import { lockSessions } from "@/lib/bookings/session-locks";
 import { BOOKING_SAVE_FAILED_MESSAGE, BOOKING_SESSION_GONE_MESSAGE, isRecordId, type BookingProblem } from "@/lib/bookings/booking-rules";
-import { ACCOUNT_PATH } from "@/lib/bookings/flash";
-import { bookingConfirmationEmail } from "@/lib/email/booking-emails";
-import { sendOwnerEmail } from "@/lib/email/send-owner-email";
 import { isPrismaError, prisma } from "@/lib/prisma";
-import { siteUrl } from "@/lib/site/site-url";
 import { spotsLeft } from "@/lib/studio/timetable";
 import { toError } from "@/lib/to-error";
 import { sendWaitlistEmails } from "@/lib/waitlist/send-waitlist-emails";
@@ -82,12 +80,7 @@ export async function joinWaitlist(
 			if (!classSession) return { kind: "missing" };
 			if (classSession.startsAt.getTime() <= now.getTime()) return { kind: "refused", problem: { kind: "started" } };
 			events = await settleSession(tx, { demoSessionId, sessionId, now });
-			await lockOwnerDogs(tx, { demoSessionId, ownerUserId }, dogIds);
-			const dogs = await tx.dog.findMany({
-				where: { id: { in: dogIds }, demoSessionId, ownerUserId, removedAt: null },
-				orderBy: [{ createdAt: "asc" }, { id: "asc" }],
-				select: { id: true, name: true },
-			});
+			const dogs = await lockLiveDogs(tx, { demoSessionId, ownerUserId }, dogIds);
 			if (dogs.length !== dogIds.length) return { kind: "refused", problem: { kind: "unjoinable" } };
 			// A dog already booked in, or already waiting, can't take another place.
 			const booked = await tx.bookingDog.count({ where: { classSessionId: sessionId, dogId: { in: dogIds } } });
@@ -182,12 +175,7 @@ export async function claimSpots(
 			});
 			const lapsedIds = lapsed.map((entry) => entry.dogId);
 			events = await settleSession(tx, { demoSessionId, sessionId, now });
-			await lockOwnerDogs(tx, { demoSessionId, ownerUserId }, dogIds);
-			const dogs = await tx.dog.findMany({
-				where: { id: { in: dogIds }, demoSessionId, ownerUserId, removedAt: null },
-				orderBy: [{ createdAt: "asc" }, { id: "asc" }],
-				select: { id: true, name: true },
-			});
+			const dogs = await lockLiveDogs(tx, { demoSessionId, ownerUserId }, dogIds);
 			if (dogs.length !== dogIds.length) return { kind: "refused", problem: { kind: "unbookable" } };
 			// Only the holds still live can be claimed.
 			const holds = await tx.waitlistEntry.findMany({
@@ -206,15 +194,7 @@ export async function claimSpots(
 			const already = await tx.bookingDog.count({ where: { classSessionId: sessionId, dogId: { in: dogIds } } });
 			if (already > 0) return { kind: "refused", problem: { kind: "unbookable" } };
 			// Each held spot was already counted as taken, so booking it changes no count.
-			await tx.booking.create({
-				data: {
-					demoSessionId,
-					classSessionId: sessionId,
-					ownerUserId,
-					dogs: { create: dogIds.map((dogId) => ({ dogId, demoSessionId, classSessionId: sessionId })) },
-				},
-				select: { id: true },
-			});
+			await createBooking(tx, { demoSessionId, classSessionId: sessionId, ownerUserId }, dogIds);
 			await tx.waitlistEntry.deleteMany({ where: { classSessionId: sessionId, ownerUserId, dogId: { in: dogIds } } });
 			return {
 				kind: "booked",
@@ -239,19 +219,7 @@ export async function claimSpots(
 	}
 	if (outcome.kind === "refused") return refuse(outcome.problem, dogIds);
 	log.info("Claimed a spot", { userId: ownerUserId, sessionId, dogs: dogIds.length });
-	await sendOwnerEmail(
-		{ demoSessionId, ownerUserId },
-		bookingConfirmationEmail({
-			dogNames: outcome.dogNames,
-			className: outcome.className,
-			ownerAttends: outcome.ownerAttends,
-			instructorName: outcome.instructorName,
-			startsAt: outcome.startsAt,
-			endsAt: outcome.endsAt,
-			accountUrl: new URL(ACCOUNT_PATH, siteUrl()).href,
-		}),
-		{ sessionId },
-	);
+	await sendBookingConfirmation({ demoSessionId, ownerUserId, sessionId }, outcome);
 	return flashToAccount({
 		kind: "booked",
 		dogs: outcome.dogNames,

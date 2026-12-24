@@ -4,7 +4,9 @@ import { err, type ActionResponse, type ResponseError, type ResponseErrorPayload
 import { createLogger } from "@kithamm/logger";
 import { isDalError, requireOwner } from "@/lib/dal";
 import { refusal, flashToAccount, readDogIds } from "@/lib/bookings/action-helpers";
-import { lockOwnerDogs, lockSessions } from "@/lib/bookings/session-locks";
+import { lockLiveDogs } from "@/lib/bookings/live-dogs";
+import { lockSessions } from "@/lib/bookings/session-locks";
+import { createBooking, sendBookingConfirmation } from "@/lib/bookings/booking-writes";
 import {
 	BOOKING_CANCEL_FAILED_MESSAGE,
 	BOOKING_SAVE_FAILED_MESSAGE,
@@ -13,11 +15,9 @@ import {
 	type BookingProblem,
 	type BookingProblemPayload,
 } from "@/lib/bookings/booking-rules";
-import { ACCOUNT_PATH } from "@/lib/bookings/flash";
-import { bookingCancellationEmail, bookingConfirmationEmail } from "@/lib/email/booking-emails";
+import { bookingCancellationEmail } from "@/lib/email/booking-emails";
 import { sendOwnerEmail } from "@/lib/email/send-owner-email";
 import { isPrismaError, prisma } from "@/lib/prisma";
-import { siteUrl } from "@/lib/site/site-url";
 import { spotsLeft } from "@/lib/studio/timetable";
 import { toError } from "@/lib/to-error";
 import { HELD_SPOT_WHERE } from "@/lib/waitlist/waitlist-rules";
@@ -87,13 +87,7 @@ export async function bookSession(
 			if (classSession.startsAt.getTime() <= now.getTime()) return { kind: "refused", problem: { kind: "started" } };
 			// Ends lapsed holds first, so the spots counted below are the live ones.
 			events = await settleSession(tx, { demoSessionId, sessionId, now });
-			// Locked too, so a removal in another tab can't soft-delete a dog between this check and the insert.
-			await lockOwnerDogs(tx, { demoSessionId, ownerUserId }, dogIds);
-			const dogs = await tx.dog.findMany({
-				where: { id: { in: dogIds }, demoSessionId, ownerUserId, removedAt: null },
-				orderBy: [{ createdAt: "asc" }, { id: "asc" }],
-				select: { name: true },
-			});
+			const dogs = await lockLiveDogs(tx, { demoSessionId, ownerUserId }, dogIds);
 			if (dogs.length !== dogIds.length) return { kind: "refused", problem: { kind: "unbookable" } };
 			// Already-booked before full, so a double-click's second submit says "already booked", not "full". A dog on the
 			// waitlist here is taken too: its place is joined, not booked.
@@ -107,15 +101,7 @@ export async function bookSession(
 			if (dogIds.length > left) {
 				return { kind: "refused", problem: { kind: "too-many", requested: dogIds.length, spotsLeft: left } };
 			}
-			await tx.booking.create({
-				data: {
-					demoSessionId,
-					classSessionId: sessionId,
-					ownerUserId,
-					dogs: { create: dogIds.map((dogId) => ({ dogId, demoSessionId, classSessionId: sessionId })) },
-				},
-				select: { id: true },
-			});
+			await createBooking(tx, { demoSessionId, classSessionId: sessionId, ownerUserId }, dogIds);
 			return {
 				kind: "booked",
 				dogNames: dogs.map((dog) => dog.name),
@@ -142,19 +128,7 @@ export async function bookSession(
 	if (outcome.kind === "refused") return refuse(outcome.problem, dogIds);
 	log.info("Booked a session", { userId: ownerUserId, sessionId, dogs: dogIds.length });
 	// After the commit, best effort: a failed send is logged inside and the booking stands.
-	await sendOwnerEmail(
-		{ demoSessionId, ownerUserId },
-		bookingConfirmationEmail({
-			dogNames: outcome.dogNames,
-			className: outcome.className,
-			ownerAttends: outcome.ownerAttends,
-			instructorName: outcome.instructorName,
-			startsAt: outcome.startsAt,
-			endsAt: outcome.endsAt,
-			accountUrl: new URL(ACCOUNT_PATH, siteUrl()).href,
-		}),
-		{ sessionId },
-	);
+	await sendBookingConfirmation({ demoSessionId, ownerUserId, sessionId }, outcome);
 	return flashToAccount({
 		kind: "booked",
 		dogs: outcome.dogNames,
