@@ -893,6 +893,7 @@ Accessibility runs of the full booking page, My bookings with a waitlist, and th
 | `__tests__/unit/app/book/_components/HeldSpotPanel.test.tsx`, every query for the claim button | 18 | "Book" is now "Claim spot". Change the query that expects the button to be gone too, or it passes without checking anything |
 | `__tests__/unit/app/book/page.test.tsx`, "shows only the hold when every dog is held: ticked, with the deadline, Book and Decline" | 18 | The button is now "Claim spot"; the title follows |
 | `__tests__/integration/app/actions/contact.test.ts`, the `inbox()` helper | none | Not caused by a build step: an intermittent failure at the gate, already fixed in `047ec25`. Two sends can share a `sentAt` millisecond, so the helper orders by `sentAt` then `id`. No assertion changes |
+| `__tests__/a11y/helpers.ts`, `expectNoViolations` | none | Not caused by a build step: an intermittent `document-title` failure at the gate, already changed in `9e36629`. Next drops `<title>` for a few milliseconds during client navigations, so the helper waits for a title and an unchanged `<head>` before each scan. No axe rule or assertion changes |
 
 ## Out of scope
 
