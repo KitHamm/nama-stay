@@ -41,7 +41,8 @@ type, instructor or slot that sessions still use fails (`NO ACTION`); deleting t
 - Writes go through `app/actions/studio/` (class types, slots) and `app/actions/attendance.ts`. Each studio write first
   takes a per-demo advisory lock (`studio:<demoSessionId>`), so caps, the live name and the instructor clash are checked
   under it, then takes `FOR UPDATE` on the sessions it touches, the same locks booking takes.
-- Upcoming means starting after now; booked means at least one `BookingDog`. Past sessions are never changed.
+- Upcoming means starting after now; booked means at least one `BookingDog` or `WaitlistEntry` (waiting or held). Past
+  sessions are never changed.
 - Slot edits and removals delete the upcoming unbooked sessions and regenerate them in the demo's own 28-day window
   (`upcomingOccurrences`). Booked sessions keep their snapshot and stay on the slot; an occurrence at a kept booked
   session's start is skipped. A slot is archived when sessions remain after a removal, else deleted.
@@ -72,8 +73,9 @@ type, instructor or slot that sessions still use fails (`NO ACTION`); deleting t
   at most once across all bookings.
 - Booking runs in one transaction that locks the session row and the chosen dogs, re-checks each dog is the owner's
   live dog, the session hasn't started, no dog is already in it and every dog fits; otherwise nothing is booked.
-- Spots left everywhere is capacity minus `BookingDog` rows.
-- Cancelling deletes the booking and its dog rows. Booking and cancelling close when the session starts.
+- Spots left everywhere is capacity minus `BookingDog` rows minus held `WaitlistEntry` rows (see Waitlist).
+- Cancelling (by the owner or the studio) deletes the booking and its dog rows, then settles the session's waitlist.
+  Booking and cancelling close when the session starts.
 - **Attendance**: `BookingDog.attendance` (`PRESENT`, `ABSENT`, or null for unmarked) and `attendanceMarkedAt`, set only
   once the session has started. Clearing a mark sets both back to null. Deleted with the booking, as the dog row is.
 - Every new demo session gets the template's twelve regulars' dogs (`ownerName`, no login) and their bookings: every
@@ -82,6 +84,24 @@ type, instructor or slot that sessions still use fails (`NO ACTION`); deleting t
   Signed out, the timetable computes the same numbers from the template without a database read.
 - Removing a dog deletes its upcoming rows (and any booking left empty), then soft-deletes it if past rows still
   reference it, otherwise deletes it.
+
+### Waitlist
+
+- **`WaitlistEntry`**: one row per waiting dog in a full session: demo session, class session, owner login, dog,
+  `joinedAt` and `holdExpiresAt`. Unique on (session, dog). A row with `holdExpiresAt` set is a held spot, and a held
+  spot counts as taken everywhere. Only the visitor's owner login waits, never a studio regular.
+- Entries are deleted when claimed, declined, left or lapsed, and when the dog is removed. No history is kept. Existing
+  demos start with empty waitlists.
+- What frees a spot: an admin cancelling a booking, an admin raising a class type's capacity, an owner cancelling a
+  booking, and removing a dog that is booked. Each does its own change, then `settleSession` in the same transaction,
+  under the session's row lock: lapsed holds end, and the free spots (capacity minus booked dogs minus live holds) are
+  held for the first waiting dogs for two hours, or until the session starts if sooner. The emails go out after the
+  commit.
+- Locks are taken in one order: the studio advisory lock (admin edits only), then session rows by id, then dog rows.
+- A job every five minutes (`POST /api/maintenance/expire-holds`, see `deployment.md`) ends lapsed holds and offers each
+  spot on. Until it runs, a lapsed hold still counts as taken, so nothing is sold past the line, and any write that
+  touches the session ends its lapsed holds first.
+- A started session's entries are ignored by settling and go with the demo's purge.
 
 ### Demo inbox
 

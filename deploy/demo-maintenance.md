@@ -5,6 +5,11 @@ they own, and answers `200 {"deleted": N, "remaining": true|false}`. A bad or mi
 gets 500 and the next run tries again. Correctness never depends on cron firing: a missed run only leaves dead rows for
 longer.
 
+`POST /api/maintenance/expire-holds` is the second route, run every five minutes. It ends the lapsed waitlist holds in live
+demos' upcoming sessions and offers each freed spot to the next dog in line (or puts it back on sale), and answers
+`200 {"settled": N, "remaining": true|false}`. It takes the same secret, the same localhost rule, and answers the same 401
+and 500. A missed run only delays passing spots on, and the next run catches up.
+
 ## The secret
 
 Generate it with `openssl rand -base64 32` (at least 32 characters, or the route refuses every call). Put it in the
@@ -34,6 +39,8 @@ localhost (PM2 binds it to 127.0.0.1, so it never leaves the box):
 ```
 # Purge demo sessions expired over an hour ago (docs: deploy/demo-maintenance.md in the repo).
 17 * * * * deploy curl -fsS --max-time 120 -X POST -H @/etc/nama-stay/maintenance.header http://127.0.0.1:<port>/api/maintenance/purge-demos > /dev/null 2>&1
+# End lapsed waitlist holds and offer each spot to the next dog.
+*/5 * * * * deploy curl -fsS --max-time 120 -X POST -H @/etc/nama-stay/maintenance.header http://127.0.0.1:<port>/api/maintenance/expire-holds > /dev/null 2>&1
 ```
 
 Read the results with `pm2 logs <pm2-process>`: each run logs one `Purged expired demo sessions` line with `deleted`,

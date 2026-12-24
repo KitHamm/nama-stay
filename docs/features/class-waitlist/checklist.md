@@ -12,4 +12,4 @@
 - [x] 12. Booking page
 - [x] 13. Timetable card
 - [x] 14. Admin session page
-- [ ] 15. FAQ and docs
+- [x] 15. FAQ and docs
