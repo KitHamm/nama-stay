@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cancelSessionDialogBody, keptBySlotEdit, MAX_CANCELLED_SESSIONS } from "@/lib/admin/studio-rules";
+import { cancelSessionDialogBody, keptBySlotEdit, MAX_CANCELLED_SESSIONS, splitForSlotEdit } from "@/lib/admin/studio-rules";
 import { problemCopy } from "@/lib/bookings/booking-copy";
 import { bookingStatus } from "@/lib/bookings/booking-rules";
 import { bookingFlashMessage, encodeBookingFlash } from "@/lib/bookings/flash";
@@ -41,6 +41,32 @@ describe("keptBySlotEdit", () => {
 
 	it("limits a demo to 200 cancelled sessions", () => {
 		expect(MAX_CANCELLED_SESSIONS).toBe(200);
+	});
+});
+
+describe("splitForSlotEdit", () => {
+	const session = (id: string, cancelledAt: Date | null, bookingDogs = 0, waitlistEntries = 0) => ({
+		id,
+		cancelledAt,
+		_count: { bookingDogs, waitlistEntries },
+	});
+
+	it("keeps cancelled, booked and waitlisted sessions, replaces the rest, and counts only running ones as booked", () => {
+		const sessions = [
+			session("empty", null),
+			session("cancelled-empty", START),
+			session("cancelled-booked", START, 2),
+			session("booked", null, 1),
+			session("waitlisted", null, 0, 1),
+		];
+		const split = splitForSlotEdit(sessions);
+		expect(split.kept).toEqual(sessions.slice(1));
+		expect(split.replaceableIds).toEqual(["empty"]);
+		expect(split.bookedKept).toBe(2);
+	});
+
+	it("gives nothing for no upcoming sessions", () => {
+		expect(splitForSlotEdit([])).toEqual({ kept: [], replaceableIds: [], bookedKept: 0 });
 	});
 });
 

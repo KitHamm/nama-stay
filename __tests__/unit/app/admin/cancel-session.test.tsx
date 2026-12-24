@@ -159,4 +159,21 @@ describe("AdminSessionLink, cancelled", () => {
 		expect(container.querySelector("progress")).toBeNull();
 		expect(screen.queryByText("Past") !== null).toBe(past);
 	});
+
+	it("sinks an upcoming cancelled session, and leaves an upcoming running one raised", () => {
+		const { rerender } = render(<AdminSessionLink session={session} past={false} />);
+		expect(screen.getByRole("link")).toHaveClass("bg-surface-sunken");
+		expect(screen.getByRole("link")).not.toHaveClass("bg-surface-raised");
+
+		rerender(<AdminSessionLink session={{ ...session, cancelled: false }} past={false} />);
+		expect(screen.getByRole("link")).toHaveClass("bg-surface-raised");
+		expect(screen.getByRole("link")).not.toHaveClass("bg-surface-sunken");
+	});
+
+	it("marks it with the muted badge, not the warning tone that means almost full", () => {
+		render(<AdminSessionLink session={session} past={false} />);
+		const badge = screen.getByText("Cancelled");
+		expect(badge).toHaveClass("bg-surface-sunken", "text-ink-muted");
+		expect(badge).not.toHaveClass("bg-warning-soft", "text-warning");
+	});
 });

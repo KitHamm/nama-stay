@@ -56,10 +56,27 @@ describe("My bookings, cancelled sessions", () => {
 		const cancelled = within(rowOf("Doga"));
 		expect(cancelled.getByText("Cancelled")).toBeInTheDocument();
 		expect(cancelled.queryByRole("button")).not.toBeInTheDocument();
-		expect(cancelled.getByText("None")).toBeInTheDocument();
+		const noActions = cancelled.getByText("No actions");
+		expect(noActions).toHaveClass("text-ink-muted");
+		expect(noActions).not.toHaveClass("sr-only");
+		expect(cancelled.queryByText(/^(–|None)$/)).not.toBeInTheDocument();
 		const running = within(rowOf("Puppy Flow"));
 		expect(running.queryByText("Cancelled")).not.toBeInTheDocument();
 		expect(running.getByRole("button", { name: /^Cancel/ })).toBeInTheDocument();
+	});
+
+	it("keeps the class name and both badges together in one element that wraps with a gap", async () => {
+		listOwnerBookings.mockResolvedValue({
+			upcoming: [{ ...row("b1", "2026-12-20T10:00:00Z", true, "Doga"), ownerAttends: true }],
+			past: [],
+		});
+		await renderAccount();
+
+		const group = screen.getByText("Doga").parentElement!;
+		expect(group).toHaveClass("flex", "flex-wrap");
+		expect(group.className).toMatch(/\bgap-/);
+		expect(within(group).getByText("Owner joins")).toBeInTheDocument();
+		expect(within(group).getByText("Cancelled")).toBeInTheDocument();
 	});
 
 	it.each([

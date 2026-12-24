@@ -30,3 +30,4 @@
 - 2026-12-24 22:06 build: feedback #6 - the admin week card's cancelled session is sunken, and the doc comment says so
 - 2026-12-24 22:06 build: feedback #7 - CancelledBadge uses the muted tone, and Badge's comment says a cancelled session uses muted
 - 2026-12-24 22:18 gate: unit tests failed (fail streak 1)
+- 2026-12-24 22:20 tests: tests needed about feedback #4 and #8, cancelled.test.tsx expecting "None" on a cancelled row - done, it now expects the visible "No actions" text
