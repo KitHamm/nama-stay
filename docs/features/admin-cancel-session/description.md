@@ -17,6 +17,23 @@ demo inbox. Until now the admin could only cancel one booking at a time, or edit
 - A reason for cancelling, stored or emailed.
 
 ## User journeys
+**Admin cancels a session.**
+1. On an upcoming session's page, "Cancel session" sits in the header beside the counts. It opens a confirmation dialog.
+2. The dialog says how many dogs are booked and waiting, and that it can't be undone. "Keep session" closes it.
+3. "Cancel session" cancels it. The page shows "Session cancelled." and then the session as cancelled: a notice, Capacity
+   and Booked, and the attendees read-only (owner, dog, breed, notes). There are no attendance or cancel buttons, no Held
+   or Present counts, and no waitlist. With no bookings it shows the existing "No attendees" state under the notice.
+4. The week view marks the session's card Cancelled. It still links to the page.
+
+**Owner finds out.** The inbox has one email. The timetable card says Cancelled and has no button. My bookings shows the
+booking in Upcoming with a Cancelled badge; waiting and held dogs have left its Waitlist table.
+
+**When something goes wrong:**
+- The session has started, or was already cancelled (another tab): a message says so and nothing changes.
+- The limit is reached: a message says so and nothing changes.
+- An unknown id, or another demo's: treated as missing.
+- Any other failure: "We could not cancel this session. Try again in a moment." Nothing is cancelled and no email is sent.
+- The email fails: the cancel stands and the failure is logged, as for booking emails.
 
 ## Rules and edge cases
 - **A cancelled session stays visible, marked Cancelled**, on the owner's timetable and the admin week view, with no Book
@@ -53,16 +70,55 @@ demo inbox. Until now the admin could only cancel one booking at a time, or edit
 - The flashes after these edits don't count cancelled sessions as booked sessions kept.
 
 ## Data
+- A session gains a cancelled time (null while it runs). Existing sessions and demos need no backfill. Cancelled sessions
+  go with the demo's purge.
+- The cancel sets that time and deletes the session's waitlist places in one transaction. Bookings and their dog rows are
+  untouched: a booking is cancelled when its session is.
+- The template, the seeded past week and the signed-out timetable don't change: no session starts out cancelled.
+- `docs/data-model.md` is updated.
 
 ## Security and privacy
+- The action needs the ADMIN login, checked at the DAL, and is filtered by the session's `demoSessionId`. Another demo's id
+  behaves as missing.
+- Whether the session is upcoming, already cancelled or past the limit is checked in the write, under the lock, never
+  taken from the page.
+- No new personal data. Logs hold ids only. No rate limit: each session can be cancelled once, the limit bounds the total,
+  and the inbox keeps only the newest 100 messages.
 
 ## UI and content
+- Existing UI kit only: ConfirmDialog, Badge, AlertBanner, DataTable. Cancelled is always written, never colour alone.
+  The result message takes focus, as it does after cancelling a booking.
+- **Dialog:** "Cancel this session?" / "<Class>, <day> at <time>. 5 dogs are booked and 2 are on the waitlist. This cannot be
+  undone." Zero counts are left out ("Nobody is booked."); held dogs count as on the waitlist. Buttons: "Cancel session",
+  "Keep session".
+- **Messages:** "This session was cancelled." (admin notice), "This session was already cancelled.", "This session has
+  already started, so it can't be cancelled.", "This demo has reached its limit of cancelled sessions."
+- **Owner's booking page:** "This session has been cancelled." with the other sessions of the class, or the timetable link
+  when there are none. The same sentence answers a refused booking, join, claim, decline or cancel.
+- **Timetable card:** a Cancelled badge in place of the spots left. **Admin week card:** a Cancelled badge in place of the
+  booked count, meter and Full.
+- **Email.** Subject: "Session cancelled: Doga, Sun 20 Dec at 10:00". Body: "Hello," / "The studio has cancelled Doga on
+  Sunday 20 December at 10:00, so your booking for Biscuit is cancelled." / "Juniper has been taken off the waitlist."
+  ("have" for more than one; only when a dog was waiting or held) / "You are welcome to book another session at any time."
+  With only waiting dogs, the first sentence ends after the time.
 
 ## Design
+Screens: None (follows the admin session page, the admin week view, the timetable card, the booking page and My bookings)
+Differs from the design: nothing; the design has no cancelled session.
 
 ## Done when
+- In a fresh demo, Kit books Biscuit into a session, switches to admin, cancels it from the session page, and sees it
+  marked Cancelled there and on the week view, with the attendees still listed.
+- Back as the owner: one email, a Cancelled card with no button on the timetable, and a Cancelled row in Upcoming with no
+  Cancel button. The old booking link shows the notice and other sessions.
+- A session with booked, held and waiting dogs of the owner's sends one email naming them all, and its waitlist is empty.
+- Cancelling an empty session, then editing its slot, doesn't bring it back; moving the slot makes a new session.
+- A capacity below a cancelled session's booked dogs is accepted if no running session blocks it.
+- A booking racing the cancel is either cancelled with the session or refused, and a double cancel sends one email
+  (integration tests).
+- Owners, signed-out visitors and other demos' admins can't cancel a session (integration tests).
+- Started sessions and the 201st cancel are refused (integration tests).
+- All the gate's checks pass.
 
 ## Open questions
-- What do the emails say?
-- What does the admin session page show once it is cancelled?
-- Where is the cancel button, and what does the confirmation say?
+- None.
