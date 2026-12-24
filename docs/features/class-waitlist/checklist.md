@@ -1,0 +1,15 @@
+- [ ] 1. Data model and migration
+- [ ] 2. Rules, copy and flashes
+- [ ] 3. Locks, settling and emails
+- [ ] 4. Spots left and waitlist reads
+- [ ] 5. Booking and owner cancelling
+- [ ] 6. Removing a dog
+- [ ] 7. Class type and slot edits
+- [ ] 8. Waitlist actions
+- [ ] 9. Admin cancels a booking
+- [ ] 10. The 5-minute job
+- [ ] 11. My bookings: the Waitlist table
+- [ ] 12. Booking page
+- [ ] 13. Timetable card
+- [ ] 14. Admin session page
+- [ ] 15. FAQ and docs
