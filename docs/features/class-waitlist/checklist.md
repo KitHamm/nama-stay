@@ -5,7 +5,7 @@
 - [x] 5. Booking and owner cancelling
 - [x] 6. Removing a dog
 - [x] 7. Class type and slot edits
-- [ ] 8. Waitlist actions
+- [x] 8. Waitlist actions
 - [ ] 9. Admin cancels a booking
 - [ ] 10. The 5-minute job
 - [ ] 11. My bookings: the Waitlist table
