@@ -182,10 +182,17 @@ async function removeDogOnce(tx: RemoveDb, scope: RemoveScope): Promise<RemoveAt
 	return { outcome: { kind: "removed", name: dog.name }, events };
 }
 
-async function removeDogWithRetries(scope: RemoveScope): Promise<RemoveAttempt> {
+/** An attempt that finished: removed or gone, not a retry. */
+type RemoveResult = { outcome: Exclude<RemoveOutcome, { kind: "retry" }>; events: WaitlistEvents };
+
+function isFinished(attempt: RemoveAttempt): attempt is RemoveResult {
+	return attempt.outcome.kind !== "retry";
+}
+
+async function removeDogWithRetries(scope: RemoveScope): Promise<RemoveResult> {
 	for (let tries = 0; tries < MAX_REMOVE_ATTEMPTS; tries++) {
 		const attempt = await prisma.$transaction((tx) => removeDogOnce(tx, scope));
-		if (attempt.outcome.kind !== "retry") return attempt;
+		if (isFinished(attempt)) return attempt;
 	}
 	throw new Error("The dog's sessions kept changing");
 }
@@ -199,7 +206,7 @@ export async function removeDog(dogId: string): Promise<ActionResponse> {
 		return err(DOG_GONE_MESSAGE, "NOT_FOUND");
 	}
 
-	let attempt: RemoveAttempt;
+	let attempt: RemoveResult;
 	try {
 		attempt = await removeDogWithRetries({ demoSessionId, ownerUserId, dogId });
 	} catch (error) {
@@ -211,9 +218,6 @@ export async function removeDog(dogId: string): Promise<ActionResponse> {
 	if (attempt.outcome.kind === "gone") {
 		log.warn("Refused dog removal, not on this account", { userId: ownerUserId, dogId });
 		return err(DOG_GONE_MESSAGE, "NOT_FOUND");
-	}
-	if (attempt.outcome.kind === "retry") {
-		throw new Error("removeDogWithRetries returned a retry");
 	}
 
 	log.info("Removed a dog", { userId: ownerUserId, dogId });
