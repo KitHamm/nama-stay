@@ -35,3 +35,5 @@
 - 2026-12-24 18:15 build: feedback #8 - `AdminNoticeProvider` moved inside the `max-w-6xl` wrapper on the admin session page
 - 2026-12-24 18:15 build: feedback #14 - the admin waitlist status is a `Badge`, `warning` when held and `muted` when waiting
 - 2026-12-24 18:15 build: feedback #15 - the attendees table's caption is no longer hidden, so both captions show
+- 2026-12-24 18:15 build: feedback #9 - the remove-dog dialog's body names waitlist places, with the wording Kit gave
+- 2026-12-24 18:15 tests needed: feedback #9 - `__tests__/unit/app/dogs/_components/DogForm.test.tsx` (line 166) expects the old dialog text; it should expect "Upcoming bookings and waitlist places for this dog will be cancelled. Past bookings stay in your history."
