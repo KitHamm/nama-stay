@@ -50,3 +50,5 @@
 - 2026-12-24 18:38 fix: ux blocking "Leave twice" second "has left the waitlist" not announced - `BookingFlash` sets the live text 100 ms after mount (own timer, cleared on unmount), so a repeated identical flash is a real change in the region
 - 2026-12-24 18:38 tests needed: `__tests__/unit/app/account/page.test.tsx` "shows and announces a second identical flash afresh" (line 229) and the flash test at line 200 read the `aria-live` text synchronously; the announcement now arrives 100 ms after mount, so they should wait for it (fake timers or `waitFor`), and the second-flash test should check the region goes empty, then holds the message again (ux-3 request)
 - 2026-12-24 18:39 tests: tests needed about the My bookings flash tests waiting for the delayed live-region announcement, and the second identical flash emptying the region before filling it again - done
+- 2026-12-24 18:54 kit: requested changes, round 2 (4 requests)
+- 2026-12-24 18:54 plan problem: Kit asked in review for the held panel button to read "Claim spot" (feedback.md #19)
