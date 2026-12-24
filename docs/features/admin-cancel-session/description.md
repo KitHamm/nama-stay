@@ -14,6 +14,7 @@ demo inbox. Until now the admin could only cancel one booking at a time, or edit
 ### Out
 - Cancelling several sessions at once, or a slot's whole run (removing a slot already covers the schedule).
 - Reinstating a cancelled session.
+- A reason for cancelling, stored or emailed.
 
 ## User journeys
 
@@ -27,6 +28,22 @@ demo inbox. Until now the admin could only cancel one booking at a time, or edit
 - **My bookings:** the booking stays in Upcoming with a Cancelled badge and no Cancel button until its start time, then
   shows in Past with the status "Cancelled". The owner can't cancel or dismiss it. A Cancel pressed from a stale page is
   refused with a message that the studio has cancelled the session; nothing changes and no email is sent.
+- **Waitlist:** its waiting and held places are deleted with the cancel. Nothing is offered to anyone, no hold-lapsed email
+  is sent, and nobody can join, claim or decline afterwards.
+- **Emails:** the visitor's owner login gets at most one email per cancelled session, if any of its dogs were booked,
+  held or waiting there. It names the booked dogs and says any waiting or held dogs are off the waitlist. Regulars have no
+  login, so nothing is sent for theirs. It is sent after the write commits, best effort, as booking emails are.
+- **Old links:** the booking page of a cancelled session shows the session summary, a cancelled notice and up to three
+  other sessions of the class with spots (never cancelled ones), with no booking, waitlist or claim form. Booking,
+  joining, claiming or declining from a stale page is refused with the same message and changes nothing.
+- **When it can be cancelled:** any upcoming session, full, empty or with a waitlist, including one kept from an archived
+  slot. A started session is refused, as is one already cancelled (no second email).
+- **Races:** the cancel takes the same session lock as booking, so a booking made just before is cancelled with it and
+  one just after is refused. The cancel covers whatever is booked at that moment, even if the dialog's numbers are older.
+- **Afterwards:** single bookings in it can't be cancelled by the studio, attendance can't be marked, and the 5-minute
+  hold job ignores it. Removing a dog treats its row there as it treats any other: gone if upcoming, kept if past.
+- **Limit:** at most 200 cancelled sessions per demo, held under parallel cancels too. Past it a cancel is refused with a
+  message, because cancelled rows are never deleted and slot edits can always make new sessions to cancel.
 - **Schedule edits:** a cancelled session always keeps its row and details, booked or empty. A slot edit never deletes,
   changes or replaces it, and skips a regenerated session at exactly the same start, as it does for booked ones. Moving
   the slot does create a new, bookable session at the new time on that date. Removing the slot archives it while a
@@ -46,10 +63,6 @@ demo inbox. Until now the admin could only cancel one booking at a time, or edit
 ## Done when
 
 ## Open questions
-- What happens to its waitlist places and held spots?
-- Can attendance be marked on it, and what do its counts show?
-- Can an empty session be cancelled?
-- Does the admin give a reason, and does it reach the email?
-- What do the emails say, and do waiting dogs get one?
-- What does an old link to a cancelled session's booking page show?
+- What do the emails say?
+- What does the admin session page show once it is cancelled?
 - Where is the cancel button, and what does the confirmation say?
