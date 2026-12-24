@@ -72,3 +72,5 @@
 - 2026-12-24 19:43 review: code failed with 1 blocking (reviews/code-5.md)
 - 2026-12-24 19:44 spec: plan updated for the `inbox()` ordering change in `contact.test.ts` (`047ec25`), added to the existing-tests table (reviews/code-5.md, blocking finding)
 - 2026-12-24 19:53 gate: accessibility failed (fail streak 1)
+- 2026-12-24 19:54 build: accessibility failure is `document-title` on `html` again, in `__tests__/a11y/admin.spec.ts` "the waitlist" (phone) at line 69, after the cancel notice shows; the page's `generateMetadata` returns the class name, so the title is set, and the scan runs while Next updates the head after the server action's refresh. No code change made: no app cause is visible, and the test passed alone in earlier runs
+- 2026-12-24 19:54 test dispute: `__tests__/a11y/admin.spec.ts` "the waitlist: a full booking page, My bookings, and the admin session page" (phone) runs `expectNoViolations` at line 69 as soon as the notice text shows, while the head may still be updating after the cancel's refresh; a test that waits for the page to settle (for example the title or a network idle) before the scan should pass. Left failing
