@@ -17,3 +17,6 @@
 - 2026-12-24 16:24 plan problem: Kit asked in review for a grammatical capacity message with held spots (feedback.md #13)
 - 2026-12-24 16:29 spec: plan updated for the plan problem about the expiry job reading a fresh time after each session lock (feedback.md #2), step 16
 - 2026-12-24 16:29 spec: plan updated for the plan problem about the capacity message with held spots (feedback.md #13), step 17
+- 2026-12-24 16:32 build: steps 16 and 17 done; `npm run checks` passes
+- 2026-12-24 16:32 tests needed: `__tests__/unit/lib/bookings/waitlist-copy.test.ts` "words the capacity refusal with and without held spots" expects the old "has 6 dogs booked or held a spot" wording; it should expect "has 6 spots booked or held; capacity can't go below 6." (step 17, plan's existing-tests table)
+- 2026-12-24 16:32 tests needed: `__tests__/integration/app/actions/waitlist-offers.test.ts` "refuses a capacity below booked plus held, naming the total" expects the old wording; it should expect "has 2 spots booked or held; capacity can't go below 2." (step 17, plan's existing-tests table; not run here)
