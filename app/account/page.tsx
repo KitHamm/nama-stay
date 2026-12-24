@@ -21,7 +21,8 @@ export default async function AccountPage() {
 	const session = await requireOwnerPage("/account");
 	const now = new Date();
 	const [{ upcoming, past }, waitlist, cookieStore] = await Promise.all([listOwnerBookings(now), listOwnerWaitlist(now), cookies()]);
-	const flash = bookingFlashMessage(cookieStore.get(BOOKING_FLASH_COOKIE)?.value);
+	const flashValue = cookieStore.get(BOOKING_FLASH_COOKIE)?.value;
+	const flash = bookingFlashMessage(flashValue);
 	const upcomingRows: UpcomingRow[] = upcoming.map((booking) => ({
 		id: booking.id,
 		className: booking.className,
@@ -74,7 +75,7 @@ export default async function AccountPage() {
 				}
 			/>
 			<div className="mx-auto w-full max-w-6xl px-5 pb-16">
-				{flash ? <BookingFlash key={`${flash.title}${flash.body ?? ""}`} message={flash} /> : null}
+				{flash ? <BookingFlash key={flashValue} message={flash} /> : null}
 				<div className="grid gap-12">
 					{upcomingRows.length > 0 ? (
 						<UpcomingBookings bookings={upcomingRows} />

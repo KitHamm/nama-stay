@@ -40,3 +40,4 @@
 - 2026-12-24 18:16 build: feedback #10 - `BookingPanel` takes `hasHold`; with a hold its full banner is `tone="info"` reading "No other spots are free." (the focus target is kept), and the booking page passes it
 - 2026-12-24 18:16 build: feedback #16 - the booking page wraps the lower form in one `div` with or without a hold, and with a hold and other dogs it has a "Your other dogs" heading above the form
 - 2026-12-24 18:16 tests needed: feedback #10 and #16 - `BookingPanel` test with `hasHold`: the banner is info, reads "No other spots are free.", and keeps the focus; `app/book/[id]` page test: with a hold and another dog, the heading "Your other dogs" shows above the form, and without a hold it does not
+- 2026-12-24 18:16 build: feedback #12 - each flash cookie value carries a random `nonce` (the parser strips it), so `app/account/page.tsx` keys `BookingFlash` on the raw cookie value and a repeated flash is announced again; no body is added

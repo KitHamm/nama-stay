@@ -32,8 +32,12 @@ const flashSchema = z.discriminatedUnion("kind", [
 export type BookingFlash = z.infer<typeof flashSchema>;
 export type BookingFlashMessage = { tone: "success" | "info"; title: string; body?: string };
 
+/**
+ * The cookie value. The nonce makes each flash's value unique, so the page can key its notice on the raw value and a second
+ * identical flash (leaving two waitlists in a row) is announced and shown again. The parser strips it.
+ */
 export function encodeBookingFlash(flash: BookingFlash): string {
-	return JSON.stringify(flash);
+	return JSON.stringify({ ...flash, nonce: crypto.randomUUID() });
 }
 
 /** The flash for a cookie value, or null when there is none or it isn't one the booking actions wrote. */
