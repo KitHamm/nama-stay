@@ -5,7 +5,7 @@ export type ButtonSize = "sm" | "md" | "lg";
 export type ButtonStyle = { variant?: ButtonVariant; size?: ButtonSize; block?: boolean; className?: string };
 
 // Controls use border-2: Tailwind has no 1.5px border width, and rounding up keeps the edge clearly visible.
-// aria-disabled: a control that stays focusable for screen readers but does nothing (the timetable's Full).
+// aria-disabled: a control that stays focusable for screen readers but does nothing (a control that stays visible but can't be used).
 const BASE =
 	"inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center gap-2 rounded-sm border-2 font-semibold leading-tight no-underline transition-colors duration-360 ease-calm disabled:cursor-not-allowed disabled:border-border disabled:bg-surface-sunken disabled:text-ink-muted aria-busy:cursor-progress aria-disabled:cursor-not-allowed aria-disabled:border-border aria-disabled:bg-surface-sunken aria-disabled:text-ink-muted aria-disabled:hover:border-border aria-disabled:hover:bg-surface-sunken aria-disabled:hover:text-ink-muted aria-disabled:hover:shadow-none";
 const VARIANTS: Record<ButtonVariant, string> = {

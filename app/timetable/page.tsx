@@ -75,6 +75,7 @@ export default async function TimetablePage({ searchParams }: PageProps<"/timeta
 											dayLabel={day.shortLabel}
 											spotsLeft={spotsLeft(session.capacity, session.bookedDogs)}
 											bookHref={bookHref(session, user !== null)}
+											ownerPlace={session.ownerPlace}
 										/>
 									))}
 								</div>

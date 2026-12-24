@@ -5,7 +5,7 @@ export type ButtonProps = ComponentProps<"button"> & ButtonStyle & { pending?: b
 
 /** A button. While `pending` it is disabled and marked busy; the caller changes the label. */
 export function Button({ variant, size, block, className, pending, disabled, type, onClick, ...rest }: ButtonProps) {
-	// aria-disabled keeps the control focusable (the timetable's Full), so it must not act on a click either: a submit
+	// aria-disabled keeps the control focusable (a control that stays visible but can't be used), so it must not act on a click either: a submit
 	// button would otherwise still submit its form, and a handler would still run.
 	const ariaDisabled = rest["aria-disabled"] === true || rest["aria-disabled"] === "true";
 	return (
