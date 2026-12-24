@@ -29,4 +29,5 @@
 - 2026-12-24 18:13 build: feedback #2 done by plan step 16
 - 2026-12-24 18:13 build: feedback #13 done by plan step 17
 - 2026-12-24 18:13 tests needed: feedback #2 - `expire-holds` test where the run's `now` is earlier than the time the lock is taken: a spot offered then gets a full two hours from the real time, and a session that has started since that `now` gets no offer
+- 2026-12-24 18:13 tests needed: feedback #6 - `__tests__/integration/app/actions/waitlist-offers.test.ts`: add a `bookSession` versus `cancelBooking` race on one full session with a dog waiting, and `removeDog` tests for the retry when the dog is booked into or joins a session the first read did not see, and for the failure after `MAX_REMOVE_ATTEMPTS`, asserting no booking or place of the dog is left
 - 2026-12-24 18:14 build: feedback #3 - `removeDogWithRetries` returns the finished outcomes only (type `RemoveResult`, narrowed by the `isFinished` type guard), and the unreachable retry branch in `removeDog` is gone
