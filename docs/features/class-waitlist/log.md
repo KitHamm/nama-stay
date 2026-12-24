@@ -64,3 +64,5 @@
 - 2026-12-24 19:03 tests: tests needed about feedback #18, the `BookingPanel` `hasHold` full banner having no "There are no spots left" body, while without a hold it still shows - done
 - 2026-12-24 19:17 gate: integration tests failed (fail streak 1)
 - 2026-12-24 19:17 gate: accessibility failed (fail streak 1)
+- 2026-12-24 19:21 test dispute: `__tests__/integration/app/actions/contact.test.ts` "adds the studio copy and then the auto-reply, both unread, in the sender's inbox only" reads the inbox with `inbox()`, which orders by `sentAt` only; the copy and the reply are two sequential sends whose `sentAt` can share a millisecond, so the auto-reply came back first. It passes when run alone (16 of 16). The helper should order by `sentAt` then `id`, as `lib/dal/inbox.ts` does. Left failing.
+- 2026-12-24 19:21 fix: accessibility `__tests__/a11y/admin.spec.ts` "the waitlist" failed `document-title` after the cancel - no code change: the test passes when run alone (1 of 1), so this looks like a race with the revalidated admin session page, and the gate reruns it
