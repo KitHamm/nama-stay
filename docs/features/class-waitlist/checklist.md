@@ -1,7 +1,7 @@
 - [x] 1. Data model and migration
 - [x] 2. Rules, copy and flashes
 - [x] 3. Locks, settling and emails
-- [ ] 4. Spots left and waitlist reads
+- [x] 4. Spots left and waitlist reads
 - [ ] 5. Booking and owner cancelling
 - [ ] 6. Removing a dog
 - [ ] 7. Class type and slot edits
