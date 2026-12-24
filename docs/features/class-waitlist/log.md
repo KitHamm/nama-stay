@@ -71,3 +71,4 @@
 - 2026-12-24 19:34 build: accessibility failure again is `document-title` on `html` in `__tests__/a11y/signed-in.spec.ts` "/dogs empty state" (phone), the same rule as the admin test at 19:21. The test removes both dogs, which ends in the remove-dog action's `redirect` to `/dogs`, and the scan runs with no `<title>` yet. No code change made: no code cause is visible (`/dogs` sets `metadata.title`, and the failing run's page rendered), and the earlier run of the same test passed alone. Left for the next gate run, which is the escalation point at three fails
 - 2026-12-24 19:43 review: code failed with 1 blocking (reviews/code-5.md)
 - 2026-12-24 19:44 spec: plan updated for the `inbox()` ordering change in `contact.test.ts` (`047ec25`), added to the existing-tests table (reviews/code-5.md, blocking finding)
+- 2026-12-24 19:53 gate: accessibility failed (fail streak 1)
