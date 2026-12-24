@@ -4,7 +4,7 @@
 - [x] 2. Rules, messages and the email
 - [x] 3. Refuse every other write to a cancelled session
 - [x] 4. Slot and class type edits leave cancelled sessions alone
-- [ ] 5. The cancel action
+- [x] 5. The cancel action
 - [ ] 6. Reads
 - [ ] 7. The Cancelled badge, the timetable card and the admin week card
 - [ ] 8. My bookings
