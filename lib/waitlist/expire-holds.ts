@@ -14,7 +14,8 @@ export type ExpireHoldsResult = { settled: number; failed: number; remaining: bo
 
 /**
  * Ends lapsed holds in live demos' upcoming sessions and passes each spot on. A failed read throws. An overlapping run is
- * harmless: the session lock makes it wait, and it then finds nothing lapsed.
+ * harmless: the session lock makes it wait, and it then finds nothing lapsed. `now` only chooses the sessions; each is
+ * settled at the time its lock is held.
  */
 export async function expireHolds(now: Date = new Date()): Promise<ExpireHoldsResult> {
 	// One more than the batch, to tell whether more remain without a second query.
@@ -34,7 +35,9 @@ export async function expireHolds(now: Date = new Date()): Promise<ExpireHoldsRe
 		try {
 			const events = await prisma.$transaction(async (tx) => {
 				await lockSessions(tx, session.demoSessionId, [session.id]);
-				return settleSession(tx, { demoSessionId: session.demoSessionId, sessionId: session.id, now });
+				// Read after the lock, not at the run's start: a slow run would otherwise offer less than two hours, or offer a spot
+				// in a session that has started since.
+				return settleSession(tx, { demoSessionId: session.demoSessionId, sessionId: session.id, now: new Date() });
 			});
 			await sendWaitlistEmails(session.demoSessionId, events);
 			settled += 1;
