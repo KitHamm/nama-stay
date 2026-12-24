@@ -14,4 +14,4 @@
 - [x] 14. Admin session page
 - [x] 15. FAQ and docs
 - [x] 16. The job reads the time after each lock (feedback request 2)
-- [ ] 17. Capacity message with held spots (feedback request 13)
+- [x] 17. Capacity message with held spots (feedback request 13)

@@ -78,14 +78,14 @@ export function duplicateClassNameMessage(name: string): string {
 }
 
 /**
- * "Fri 25 Dec, 18:00 has 5 dogs booked; capacity can't go below 5." ("1 dog" when 1). Held spots count too, so the
- * sentence says "booked or held" once there are any.
+ * "Fri 25 Dec, 18:00 has 5 dogs booked; capacity can't go below 5." ("1 dog" when 1). Held spots count too, so once
+ * there are any it counts spots: "has 8 spots booked or held".
  */
 export function capacityBelowBookedMessage(startsAt: Date, booked: number, held = 0): string {
 	const when = `${shortDateLabel(londonDateOf(startsAt))}, ${formatLondonTime(startsAt)}`;
 	if (held === 0) return `${when} has ${booked} ${booked === 1 ? "dog" : "dogs"} booked; capacity can't go below ${booked}.`;
 	const total = booked + held;
-	return `${when} has ${total} ${total === 1 ? "dog" : "dogs"} booked or held a spot; capacity can't go below ${total}.`;
+	return `${when} has ${total} ${total === 1 ? "spot" : "spots"} booked or held; capacity can't go below ${total}.`;
 }
 
 export function durationPastMidnightMessage(weekday: Weekday, startTime: string): string {
