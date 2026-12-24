@@ -41,6 +41,9 @@ export function HeldSpotPanel({ holds, context, claimAction, declineAction, chil
 			? holds.filter((hold) => !claimState.payload.selected.includes(hold.dog.id)).map((hold) => hold.dog.id)
 			: [],
 	);
+	// Set by the handlers, not an effect, so the last action is known the moment it is pressed. Claim is the default, so a
+	// claim without JavaScript still shows its failure.
+	const [lastAction, setLastAction] = useState<"claim" | "decline">("claim");
 	const alertRef = useRef<HTMLDivElement>(null);
 	// Every failure moves focus to its alert, so keyboard and screen reader users land on what went wrong.
 	useEffect(() => {
@@ -53,7 +56,9 @@ export function HeldSpotPanel({ holds, context, claimAction, declineAction, chil
 	// A claim that finds the session started has nothing else to offer: the started state is the whole answer.
 	if (problemOf(claimState)?.kind === "started") return <StartedAlert ref={alertRef} />;
 
-	const failure = claimState && !claimState.ok ? claimState : declineState && !declineState.ok ? declineState : undefined;
+	// Show the failure of whichever action answered last, so a failed decline is not hidden by an older claim error.
+	const lastResponse = lastAction === "decline" ? declineState : claimState;
+	const failure = lastResponse && !lastResponse.ok ? lastResponse : undefined;
 
 	function toggle(id: string, checked: boolean) {
 		setUnticked((current) => {
@@ -79,7 +84,7 @@ export function HeldSpotPanel({ holds, context, claimAction, declineAction, chil
 				<h2 id="held-heading" className="text-2xl">
 					{heldForLabel(names)}
 				</h2>
-				<form action={claimFormAction} noValidate className="mt-5 grid gap-5">
+				<form action={claimFormAction} onSubmit={() => setLastAction("claim")} noValidate className="mt-5 grid gap-5">
 					<fieldset aria-describedby={failure ? "held-note hold-error" : "held-note"}>
 						<legend className="mb-3 text-sm font-semibold text-ink">Which dogs are taking their spot?</legend>
 						<div className="grid gap-3 sm:grid-cols-2">
@@ -115,7 +120,10 @@ export function HeldSpotPanel({ holds, context, claimAction, declineAction, chil
 							title={many ? "Give up these spots?" : "Give up this spot?"}
 							confirmLabel={many ? "Give up spots" : "Give up spot"}
 							cancelLabel={many ? "Keep spots" : "Keep spot"}
-							onConfirm={() => startTransition(() => declineDispatch(holds.map((hold) => hold.dog.id)))}
+							onConfirm={() => {
+								setLastAction("decline");
+								startTransition(() => declineDispatch(holds.map((hold) => hold.dog.id)));
+							}}
 						>
 							{declineDialogBody(context, names)}
 						</ConfirmDialog>

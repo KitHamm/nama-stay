@@ -22,3 +22,6 @@
 - 2026-12-24 16:32 tests needed: `__tests__/integration/app/actions/waitlist-offers.test.ts` "refuses a capacity below booked plus held, naming the total" expects the old wording; it should expect "has 2 spots booked or held; capacity can't go below 2." (step 17, plan's existing-tests table; not run here)
 - 2026-12-24 16:57 tests: tests needed about the unit test "words the capacity refusal with and without held spots" expecting the old wording - done
 - 2026-12-24 16:57 tests: tests needed about the integration test "refuses a capacity below booked plus held, naming the total" expecting the old wording - done
+- 2026-12-24 18:13 build: feedback #1 - HeldSpotPanel shows the failure of whichever action answered last (claim by default, decline once its dialog is confirmed); the test part is for the test writer
+- 2026-12-24 18:13 build: feedback #11 - same change as #1, the decline failure now shows after a failed claim
+- 2026-12-24 18:13 tests needed: feedback #1 - `HeldSpotPanel` test: after a failed claim, a failed decline shows the decline's message, and a failed claim after a failed decline shows the claim's
