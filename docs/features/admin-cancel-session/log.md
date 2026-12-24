@@ -29,3 +29,4 @@
 - 2026-12-24 22:06 build: feedback #5 done by plan step 12
 - 2026-12-24 22:06 build: feedback #6 - the admin week card's cancelled session is sunken, and the doc comment says so
 - 2026-12-24 22:06 build: feedback #7 - CancelledBadge uses the muted tone, and Badge's comment says a cancelled session uses muted
+- 2026-12-24 22:18 gate: unit tests failed (fail streak 1)
