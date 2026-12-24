@@ -15,7 +15,8 @@ demo inbox.
 ### In
 - The admin can cancel a booking from the admin session page (a new action), as a studio would when an owner phones.
   This is what lets a visitor see a full session free up.
-- **Timetable:** a full session's button is "Join waitlist" and opens its booking page.
+- **Timetable:** a full session's button is "Join waitlist", or "On waitlist" when one of the owner's dogs is waiting there.
+  Any session where a spot is held for them says "Claim spot". All open the booking page.
 - **Booking page:** a full session shows the dog checklist for joining the waitlist. When a spot is held for the owner,
   it shows the hold with Book and Decline.
 - **My bookings:** a Waitlist table with each waiting dog's place in line or hold deadline, and Leave.
@@ -72,8 +73,7 @@ the next dog in line or back on sale.
 - **What frees a spot:** the admin cancelling a booking, the admin raising a class type's capacity, an owner cancelling
   a booking, and removing a dog that is booked. All four trigger the waitlist in the same way.
 - **Held, then passed on:** a freed spot is held for the next in line for 2 hours, or until the
-  session starts if that is sooner. The email links to a page where
-  the owner claims it; nobody is booked without agreeing. A held spot counts as taken everywhere (timetable, booking
+  session starts if that is sooner. The email links to the booking page, where the owner claims it; nobody is booked without agreeing. A held spot counts as taken everywhere (timetable, booking
   page, capacity checks). If it isn't claimed in time, it goes to the next in line, or back on general sale if nobody is
   waiting.
 - **Who is in line:** only the visitor's owner login. Regulars never wait, because they could never claim a spot, so
@@ -159,8 +159,8 @@ the next dog in line or back on sale.
 - My bookings shows the Waitlist table between Upcoming and Past, only when it has rows.
 
 ## Design
-Screens: None yet confirmed. The extracted design has no waitlist state; its full states are the disabled Full button on
-the timetable card and "This session is full." on the booking page.
+Screens: None (follows the booking page, My bookings, the timetable session card and the admin session page)
+Differs from the design: the disabled "Full" button becomes "Join waitlist", "On waitlist" or "Claim spot".
 
 ## Done when
 - In a fresh demo, Kit joins the waitlist for a Wednesday Anxious Dog Calm session with Biscuit, switches to admin, cancels
@@ -176,4 +176,4 @@ the timetable card and "This session is full." on the booking page.
 - All the gate's checks pass.
 
 ## Open questions
-- Design: confirm there is no design for the waitlist and which existing screens to follow.
+- None.
