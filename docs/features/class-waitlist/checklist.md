@@ -1,5 +1,5 @@
 - [x] 1. Data model and migration
-- [ ] 2. Rules, copy and flashes
+- [x] 2. Rules, copy and flashes
 - [ ] 3. Locks, settling and emails
 - [ ] 4. Spots left and waitlist reads
 - [ ] 5. Booking and owner cancelling

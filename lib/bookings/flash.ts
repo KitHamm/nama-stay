@@ -24,6 +24,10 @@ const flashSchema = z.discriminatedUnion("kind", [
 	z.object({ kind: z.literal("cancelled"), className: z.string().min(1).max(CLASS_NAME_MAX), startsAt: z.iso.datetime() }),
 	z.object({ kind: z.literal("already-cancelled") }),
 	z.object({ kind: z.literal("started") }),
+	z.object({ kind: z.literal("joined"), dogs: z.array(z.string().min(1).max(DOG_NAME_MAX)).min(1).max(MAX_DOGS) }),
+	z.object({ kind: z.literal("declined"), spots: z.number().int().min(1).max(MAX_DOGS) }),
+	z.object({ kind: z.literal("left"), dog: z.string().min(1).max(DOG_NAME_MAX) }),
+	z.object({ kind: z.literal("not-waiting") }),
 ]);
 export type BookingFlash = z.infer<typeof flashSchema>;
 export type BookingFlashMessage = { tone: "success" | "info"; title: string; body?: string };
@@ -63,5 +67,16 @@ export function bookingFlashMessage(value: string | undefined): BookingFlashMess
 			return { tone: "info", title: "This booking was already cancelled." };
 		case "started":
 			return { tone: "info", title: "This session has already started.", body: "Choose a later session from the timetable." };
+		case "joined":
+			return {
+				tone: "success",
+				title: `${joinNames(flash.dogs)} ${flash.dogs.length > 1 ? "are" : "is"} on the waitlist.`,
+			};
+		case "declined":
+			return { tone: "success", title: `You have given up ${flash.spots > 1 ? "the spots" : "the spot"}.` };
+		case "left":
+			return { tone: "success", title: `${flash.dog} has left the waitlist.` };
+		case "not-waiting":
+			return { tone: "info", title: "This was already removed from the waitlist." };
 	}
 }

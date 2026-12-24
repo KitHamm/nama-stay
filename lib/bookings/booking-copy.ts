@@ -1,5 +1,6 @@
-import { formatLondonTime, londonDateOf } from "@/lib/dates/london-time";
+import { calendarDateKey, formatLondonTime, londonDateOf } from "@/lib/dates/london-time";
 import type { BookingProblem } from "@/lib/bookings/booking-rules";
+import type { OwnerPlace } from "@/lib/waitlist/waitlist-rules";
 import { longDateLabel, shortDateLabel } from "@/lib/studio/timetable";
 
 export function plural(count: number, one: string, many: string): string {
@@ -71,11 +72,41 @@ export function problemCopy(problem: BookingProblem): { tone: "error" | "info"; 
 			};
 		case "unbookable":
 			return { tone: "error", title: "Some of these dogs can no longer be booked into this session." };
+		case "unjoinable":
+			return { tone: "error", title: "Some of these dogs can no longer join this waitlist." };
+		case "spots-open":
+			return { tone: "info", title: "A spot is available. You can book now." };
+		case "hold-ended":
+			return { tone: "error", title: "This hold has ended.", body: "Nothing was booked. This page shows the session as it is now." };
 		case "full":
 			return { tone: "error", title: "This session is full.", body: "There are no spots left. Another time may suit you." };
 		case "started":
 			return { tone: "info", title: "This session has already started.", body: "Choose a later session from the timetable." };
 	}
+}
+
+/** "16:30", or "16:30 on Sun 20 Dec" when it isn't today in London. Reads after "until". */
+export function deadlineLabel(deadline: Date, now: Date): string {
+	const day = londonDateOf(deadline);
+	const time = formatLondonTime(deadline);
+	return calendarDateKey(day) === calendarDateKey(londonDateOf(now)) ? time : `${time} on ${shortDateLabel(day)}`;
+}
+
+/** "A spot is held for Biscuit" or "Spots are held for Biscuit and Juniper". */
+export function heldForLabel(dogNames: readonly string[]): string {
+	return `${dogNames.length > 1 ? "Spots are" : "A spot is"} held for ${joinNames(dogNames)}`;
+}
+
+/** Why a dog can't be ticked in the booking or waitlist form, or undefined when it can. */
+export function dogUnavailableReason(dog: { alreadyBooked: boolean; place?: OwnerPlace }): string | undefined {
+	if (dog.alreadyBooked) return "Already booked in this session";
+	return dog.place ? "Already on the waitlist" : undefined;
+}
+
+/** The decline dialog's body. */
+export function declineDialogBody(context: string, dogNames: readonly string[]): string {
+	const passes = dogNames.length > 1 ? "The spots pass" : "The spot passes";
+	return `${context}, for ${joinNames(dogNames)}. ${passes} to the next dog in line. You can join the waitlist again if the session is still full.`;
 }
 
 /** The cancel dialog's body. */
