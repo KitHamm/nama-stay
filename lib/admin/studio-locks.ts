@@ -7,8 +7,9 @@ type LockDb = Pick<typeof prisma, "$executeRaw" | "$queryRaw">;
 
 /**
  * Serialises one demo's studio writes (class types, slots), so the caps, the unique live name and the instructor clash
- * are checked and written with no other studio write in between (standards §5). Bookings don't take it: they lock
- * session rows, which edits lock next, always in this order (studio, then sessions by id), so the two can't deadlock.
+ * are checked and written with no other studio write in between (standards §5). Bookings and waitlist writes don't take it
+ * either: they lock session rows only (lib/bookings/session-locks.ts). Those rows are the ones edits lock next, always in
+ * this order (studio, then sessions by id), so the two can't deadlock.
  */
 export async function lockStudio(db: LockDb, demoSessionId: string): Promise<void> {
 	await db.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`studio:${demoSessionId}`}))`;
