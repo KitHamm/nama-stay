@@ -12,3 +12,6 @@
 - 2026-12-24 15:49 tests: the 3 "refuses the whole join when a ticked dog is ..." tests in `__tests__/integration/app/actions/waitlist.test.ts` fail - `joinWaitlist` answers `unbookable` ("can no longer be booked into this session"), plan.md step 8 says `unjoinable` ("Some of these dogs can no longer join this waitlist.")
 - 2026-12-24 15:58 gate: integration tests failed (fail streak 1)
 - 2026-12-24 16:02 fix: the three "refuses the whole join" tests failed because `joinWaitlist` refused with `unbookable` - it now refuses `unjoinable` for a null id list, a dog not live, a dog booked in or waiting, and the P2002/P2003 catch, as plan.md step 8 says
+- 2026-12-24 16:24 kit: requested changes, round 1 (16 requests)
+- 2026-12-24 16:24 plan problem: Kit asked in review for the expiry job to read a fresh time after each session lock (feedback.md #2)
+- 2026-12-24 16:24 plan problem: Kit asked in review for a grammatical capacity message with held spots (feedback.md #13)
