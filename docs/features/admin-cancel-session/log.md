@@ -13,3 +13,4 @@
 - 2026-12-24 21:23 build: step 10 done as planned; the page wraps the header and body in one provider (placed) with AdminNoticeArea at the top of the body
 - 2026-12-24 21:23 build: step 11 done as planned, data-model.md and engineering-conventions.md updated
 - 2026-12-24 21:23 tests needed: __tests__/integration/app/admin/pages.test.ts "shows the no-attendees empty state with the buttons absent" expects no button on an upcoming empty session, but the plan adds Cancel session there (button only on an upcoming running session); the test should expect the Cancel session button and still no attendance or booking-cancel buttons
+- 2026-12-24 21:38 tests: tests needed about the pages.test.ts no-attendees empty state expecting no button on an upcoming empty session - done, it now expects only Cancel session, as plan step 10 adds it
