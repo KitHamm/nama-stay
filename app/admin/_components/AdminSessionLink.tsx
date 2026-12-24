@@ -1,10 +1,14 @@
 import Link from "next/link";
+import { CancelledBadge } from "@/components/CancelledBadge";
 import { Badge } from "@/components/ui/Badge";
 import { adminSessionPath } from "@/lib/admin/paths";
 import type { AdminWeekSession } from "@/lib/dal/admin";
 import { formatLondonTime } from "@/lib/dates/london-time";
 
-/** One session on the week view: its time, class, booked count and a meter. Started sessions are sunken and marked Past. */
+/**
+ * One session on the week view: its time, class, booked count and a meter. Started sessions are sunken and marked Past. A
+ * cancelled session shows its badge in place of the count, meter and Full, and still links to its page.
+ */
 export function AdminSessionLink({ session, past }: { session: AdminWeekSession; past: boolean }) {
 	const full = session.bookedDogs >= session.capacity;
 	return (
@@ -14,17 +18,21 @@ export function AdminSessionLink({ session, past }: { session: AdminWeekSession;
 		>
 			<span className="flex flex-wrap items-center gap-x-1.5 gap-y-1">
 				<b className="tabular-nums">{formatLondonTime(session.startsAt)}</b> {session.className}
-				{full ? <Badge tone="accent">Full</Badge> : null}
+				{session.cancelled ? <CancelledBadge /> : full ? <Badge tone="accent">Full</Badge> : null}
 				{past ? <Badge tone="muted">Past</Badge> : null}
 			</span>
-			<span className="text-ink-muted tabular-nums">{`${session.bookedDogs}/${session.capacity} booked`}</span>
-			{/* The text above says the same, so the bar is decorative. */}
-			<progress
-				aria-hidden="true"
-				max={session.capacity}
-				value={session.bookedDogs}
-				className={`booked-meter ${full ? "text-accent" : ""}`}
-			/>
+			{session.cancelled ? null : (
+				<>
+					<span className="text-ink-muted tabular-nums">{`${session.bookedDogs}/${session.capacity} booked`}</span>
+					{/* The text above says the same, so the bar is decorative. */}
+					<progress
+						aria-hidden="true"
+						max={session.capacity}
+						value={session.bookedDogs}
+						className={`booked-meter ${full ? "text-accent" : ""}`}
+					/>
+				</>
+			)}
 		</Link>
 	);
 }

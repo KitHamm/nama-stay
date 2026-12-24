@@ -1,3 +1,4 @@
+import { CancelledBadge } from "@/components/CancelledBadge";
 import { Badge } from "@/components/ui/Badge";
 import { ButtonLink } from "@/components/ui/ButtonLink";
 import type { UpcomingSession } from "@/lib/dal/studio";
@@ -13,13 +14,15 @@ type SessionCardProps = {
 	bookHref?: string;
 	/** The signed-in owner's place in this session: a held spot, or a place on the waitlist. */
 	ownerPlace?: OwnerPlace["kind"];
+	/** The studio cancelled it: the card says so and has no button. */
+	cancelled?: boolean;
 };
 
 /**
  * One session on the timetable: its time, class, instructor, how many spots are left, and its one button. A full session
- * offers the waitlist; a spot held for the owner is claimed.
+ * offers the waitlist; a spot held for the owner is claimed. A cancelled session shows no button.
  */
-export function SessionCard({ session, dayLabel, spotsLeft, bookHref, ownerPlace }: SessionCardProps) {
+export function SessionCard({ session, dayLabel, spotsLeft, bookHref, ownerPlace, cancelled = false }: SessionCardProps) {
 	const start = formatLondonTime(session.startsAt);
 	const end = formatLondonTime(session.endsAt);
 	const spots = spotsStatus(spotsLeft);
@@ -37,7 +40,7 @@ export function SessionCard({ session, dayLabel, spotsLeft, bookHref, ownerPlace
 	return (
 		<article
 			aria-label={context}
-			className={`grid min-w-0 gap-2 rounded-md border border-border p-4 xl:p-3 ${full ? "bg-surface-sunken" : "bg-surface-raised shadow-soft"}`}
+			className={`grid min-w-0 gap-2 rounded-md border border-border p-4 xl:p-3 ${full || cancelled ? "bg-surface-sunken" : "bg-surface-raised shadow-soft"}`}
 		>
 			<p className="font-bold tabular-nums">
 				{start}
@@ -46,10 +49,10 @@ export function SessionCard({ session, dayLabel, spotsLeft, bookHref, ownerPlace
 			<h3 className="text-xl leading-tight xl:text-lg">{session.classType.name}</h3>
 			<p className="text-sm text-ink-muted">with {session.instructor.name}</p>
 			<div className="flex flex-wrap items-center gap-1.5">
-				<Badge tone={SPOTS_TONE[spots.status]}>{spots.label}</Badge>
+				{cancelled ? <CancelledBadge /> : <Badge tone={SPOTS_TONE[spots.status]}>{spots.label}</Badge>}
 				{session.classType.ownerAttends ? <Badge tone="accent">Owner joins</Badge> : null}
 			</div>
-			{bookHref === undefined ? null : (
+			{bookHref === undefined || cancelled ? null : (
 				<ButtonLink
 					href={bookHref}
 					variant={action.secondary ? "secondary" : undefined}

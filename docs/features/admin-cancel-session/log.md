@@ -6,3 +6,4 @@
 - 2026-12-24 21:30 build: step 4 done as planned; the comment above keptStarts now says booked or cancelled
 - 2026-12-24 21:40 build: step 5 done as planned; the comment in the slot action's skip now reads booked or cancelled as well
 - 2026-12-24 21:55 build: step 6 done as planned; the reads pass cancelled through, optional where the plan says optional
+- 2026-12-24 22:05 build: step 7 done as planned; the week card's Past badge and link are unchanged, and the cancelled week card keeps its sunken look only as before

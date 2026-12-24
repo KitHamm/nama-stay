@@ -6,7 +6,7 @@
 - [x] 4. Slot and class type edits leave cancelled sessions alone
 - [x] 5. The cancel action
 - [x] 6. Reads
-- [ ] 7. The Cancelled badge, the timetable card and the admin week card
+- [x] 7. The Cancelled badge, the timetable card and the admin week card
 - [ ] 8. My bookings
 - [ ] 9. The booking page
 - [ ] 10. The admin session page

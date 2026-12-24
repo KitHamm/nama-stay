@@ -13,7 +13,7 @@ const TONES: Record<BadgeTone, string> = {
 
 /**
  * A small label: a class's duration (info), capacity (brand) or "Owner joins" (accent). A session's spots use warning
- * (almost full) and muted (full).
+ * (almost full) and muted (full). A cancelled session uses warning too, so it stands apart from the grey Full and Past badges.
  */
 export function Badge({ tone = "brand", children }: { tone?: BadgeTone; children: ReactNode }) {
 	return (
