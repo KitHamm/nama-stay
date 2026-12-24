@@ -1,4 +1,4 @@
-Tests written up to: 0a465afed9bc5827ec030c07bc6bb87a90df47b6
+Tests written up to: e154c208c7abad91a6abfcf4fe3921a332726aab
 
 Shared integration helpers: `__tests__/utils/waitlist.ts`.
 
@@ -37,10 +37,15 @@ UX review round 3:
 
 - The My bookings flash reaches the live region after it shows: the region is empty first, then holds the message, and a second identical flash empties it and fills it again, so there is a change to announce (request 12) - `__tests__/unit/app/account/page.test.tsx` (unit)
 
+Feedback round 2:
+
+- 18: with a held spot the full banner has its title and no "There are no spots left" body; without a hold the body shows - `__tests__/unit/app/book/_components/BookingPanel.test.tsx` (unit)
+- 19: the held panel's button is "Claim spot" with the session's context, and "Claiming…" while pending - `__tests__/unit/app/book/` (unit). The existing queries for "Book" and one page test title changed with it (plan step 18)
+
 ## Not covered
 
 - Where the admin notice banner sits (feedback request 8) - layout only; no unit or integration test measures it
-
+- The spacing above and below the "Your other dogs" heading and between the panel's blocks (feedback requests 17 and 20) - layout only; the existing remount test covers the wrapper staying in place
 - What a screen reader actually says for the flash - the tests check the live region's text changes; speech output is not testable here
 - The forms working without JavaScript - they post to server actions; no journey runs with JavaScript off
 - The cron line and the nginx localhost-only rule - deployment configuration

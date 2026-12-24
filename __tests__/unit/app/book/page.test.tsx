@@ -124,14 +124,14 @@ describe("Book a session page", () => {
 		expect(screen.getByRole("link", { name: "View my bookings" })).toHaveAttribute("href", "/account");
 	});
 
-	it("shows only the hold when every dog is held: ticked, with the deadline, Book and Decline", async () => {
+	it("shows only the hold when every dog is held: ticked, with the deadline, Claim spot and Decline", async () => {
 		findBookingSession.mockResolvedValue(session({ spotsLeft: 0 }));
 		listBookingDogOptions.mockResolvedValue([held]);
 		await renderById();
 		expect(screen.getByRole("heading", { name: "A spot is held for Biscuit" })).toBeInTheDocument();
 		expect(screen.getByRole("checkbox", { name: /Biscuit/ })).toBeChecked();
 		expect(screen.getByText("Held until 14:00")).toBeInTheDocument();
-		expect(screen.getByRole("button", { name: /^Book/ })).toBeInTheDocument();
+		expect(screen.getByRole("button", { name: /^Claim spot/ })).toBeInTheDocument();
 		expect(screen.getByRole("button", { name: /^Decline/ })).toBeInTheDocument();
 		expect(screen.queryByText("This session is full.")).not.toBeInTheDocument();
 		expect(screen.queryByRole("button", { name: "Join waitlist" })).not.toBeInTheDocument();

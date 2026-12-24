@@ -240,8 +240,16 @@ describe("BookingPanel, joining the waitlist", () => {
 		expect(screen.getByRole("button", { name: "Join waitlist" })).toBeInTheDocument();
 	});
 
-	it("keeps the full banner an error without a held spot", () => {
+	it("says nothing about there being no spots left to an owner with a held spot", () => {
+		render(element({ hasHold: true }));
+		expect(screen.getByText("No other spots are free.")).toBeInTheDocument();
+		expect(screen.queryByText(/There are no spots left/)).not.toBeInTheDocument();
+		expect(screen.queryByText(/Another time may suit you/)).not.toBeInTheDocument();
+	});
+
+	it("keeps the full banner an error, with its body, without a held spot", () => {
 		render(element({}));
+		expect(screen.getByText("There are no spots left. Another time may suit you.")).toBeInTheDocument();
 		expect(screen.getByText("This session is full.").closest("[tabindex]")).toHaveClass("border-danger");
 		expect(screen.queryByText("No other spots are free.")).not.toBeInTheDocument();
 	});

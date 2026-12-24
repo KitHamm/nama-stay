@@ -60,3 +60,5 @@
 - 2026-12-24 19:02 build: feedback #18 - with a hold, the full banner in `BookingPanel.tsx` drops its body and keeps its title "No other spots are free."
 - 2026-12-24 19:02 build: feedback #19 done by plan step 18
 - 2026-12-24 19:02 tests needed: feedback #18 - `BookingPanel` test with `hasHold`: the full banner reads "No other spots are free." with no "There are no spots left" body; without a hold the body still shows
+- 2026-12-24 19:03 tests: tests needed about the 7 unit tests in `HeldSpotPanel` and the booking page still querying the old `/^Book/` button name, now "Claim spot" - done
+- 2026-12-24 19:03 tests: tests needed about feedback #18, the `BookingPanel` `hasHold` full banner having no "There are no spots left" body, while without a hold it still shows - done
