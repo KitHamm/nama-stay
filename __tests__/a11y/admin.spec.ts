@@ -97,10 +97,15 @@ test.describe("admin pages", () => {
 		await page.getByRole("button", { name: "Cancel session" }).click();
 		await dialog.getByRole("button", { name: "Cancel session" }).click();
 
-		// The message survives the page re-rendering as cancelled, and has focus.
-		await expect(page.getByText("This session was cancelled.")).toBeVisible();
+		// The message survives the page re-rendering as cancelled, and has focus. It is the only banner saying so.
 		await expect(page.getByRole("button", { name: "Cancel session" })).toHaveCount(0);
 		await expect(page.locator("[tabindex]:focus")).toContainText("Session cancelled.");
+		await expect(page.getByText("This session was cancelled.")).toHaveCount(0);
+		await expectNoViolations(page);
+		// After a reload the success message is gone, and the page says it was cancelled.
+		await page.reload();
+		await expect(page.getByText("This session was cancelled.")).toBeVisible();
+		await expect(page.getByText("Session cancelled.", { exact: true })).toHaveCount(0);
 		await expectNoViolations(page);
 		await page.getByRole("navigation", { name: "Breadcrumb" }).getByRole("link").click();
 		await expect(page.getByRole("link", { name: /Cancelled/ })).toBeVisible();

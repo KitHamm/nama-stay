@@ -7,8 +7,9 @@ const { cancelSession } = vi.hoisted(() => ({ cancelSession: vi.fn() }));
 vi.mock("@/app/actions/studio/sessions", () => ({ cancelSession }));
 
 const { CancelSessionButton } = await import("@/app/admin/sessions/[id]/_components/CancelSessionButton");
-const { AdminNoticeArea, AdminNoticeProvider } = await import("@/app/admin/_components/AdminNotice");
+const { AdminNoticeArea, AdminNoticeProvider, useAdminNotice } = await import("@/app/admin/_components/AdminNotice");
 const { AdminSessionLink } = await import("@/app/admin/_components/AdminSessionLink");
+const { CancelledSessionNotice } = await import("@/app/admin/sessions/[id]/_components/CancelledSessionNotice");
 
 const BODY = "Doga, Sun 20 Dec at 10:00. 5 dogs are booked and 2 are on the waitlist. This cannot be undone.";
 
@@ -74,6 +75,66 @@ describe("CancelSessionButton", () => {
 		await confirm();
 		expect(screen.getByRole("button", { name: "Cancelling…" })).toBeInTheDocument();
 		await act(async () => answer());
+	});
+});
+
+describe("CancelledSessionNotice", () => {
+	const WAS_CANCELLED = "This session was cancelled.";
+
+	function Notify({ tone, message }: { tone: "success" | "error"; message: string }) {
+		const show = useAdminNotice();
+		return <button onClick={() => show(tone, message)}>notify</button>;
+	}
+
+	const renderWith = (tone: "success" | "error", message: string) =>
+		render(
+			<AdminNoticeProvider placed>
+				<Notify tone={tone} message={message} />
+				<AdminNoticeArea />
+				<CancelledSessionNotice />
+			</AdminNoticeProvider>,
+		);
+
+	it("says the session was cancelled when no notice is showing, as after a reload", () => {
+		renderWith("success", "Session cancelled.");
+		expect(screen.getByText(WAS_CANCELLED)).toBeInTheDocument();
+		expect(screen.queryByText("Session cancelled.")).not.toBeInTheDocument();
+	});
+
+	it("is left out while Session cancelled. is showing", async () => {
+		renderWith("success", "Session cancelled.");
+		await userEvent.click(screen.getByRole("button", { name: "notify" }));
+		expect(screen.getAllByText("Session cancelled.").length).toBeGreaterThan(0);
+		expect(screen.queryByText(WAS_CANCELLED)).not.toBeInTheDocument();
+	});
+
+	it.each([
+		["an error", "error", "This session was already cancelled."],
+		["a success about something else", "success", "Booking cancelled."],
+	] as const)("shows together with %s notice", async (_label, tone, message) => {
+		renderWith(tone, message);
+		await userEvent.click(screen.getByRole("button", { name: "notify" }));
+		expect(screen.getAllByText(message).length).toBeGreaterThan(0);
+		expect(screen.getByText(WAS_CANCELLED)).toBeInTheDocument();
+	});
+
+	// The page as the action leaves it: the button is gone and the cancelled banner is part of the new render.
+	it("leaves only the focused success message once the page re-renders as cancelled", async () => {
+		cancelSession.mockResolvedValue(ok("Session cancelled."));
+		const page = (cancelled: boolean) => (
+			<AdminNoticeProvider placed>
+				{cancelled ? null : <CancelSessionButton sessionId="s1" dialogBody={BODY} />}
+				<AdminNoticeArea />
+				{cancelled ? <CancelledSessionNotice /> : null}
+			</AdminNoticeProvider>
+		);
+		const { rerender } = render(page(false));
+		await open();
+		await confirm();
+		await waitFor(() => expect(banner("Session cancelled.")).toHaveFocus());
+		rerender(page(true));
+		expect(banner("Session cancelled.")).toHaveFocus();
+		expect(screen.queryByText(WAS_CANCELLED)).not.toBeInTheDocument();
 	});
 });
 

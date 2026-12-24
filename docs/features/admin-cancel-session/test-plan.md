@@ -1,4 +1,4 @@
-Tests written up to: 3e095a2cd6c477d3cbaa8c2b312063b043474a83
+Tests written up to: 490c3769758723de0d2b6d78a2ce17b18221472b
 
 ## Covered
 - The cancel: what it writes and keeps, waitlist deleted, nothing offered on, full, empty and archived-slot sessions, ids only in logs - `__tests__/integration/app/actions/studio/sessions.test.ts` (integration)
@@ -14,8 +14,10 @@ Tests written up to: 3e095a2cd6c477d3cbaa8c2b312063b043474a83
 - Booking page of a cancelled session, and stale Confirm booking, Join waitlist and Claim spot - `__tests__/unit/app/book/cancelled.test.tsx` (unit)
 - My bookings rows and the timetable card - `__tests__/unit/app/account/cancelled.test.tsx` (unit)
 - Axe at desktop and 375px on the dialog, cancelled admin page, week view, timetable, My bookings and booking page, with the message keeping focus after the page re-renders - `__tests__/a11y/admin.spec.ts` (e2e)
+- One banner right after cancelling (feedback.md request 5): the cancelled banner is left out while "Session cancelled." shows and keeps focus, and shows with no notice, an error notice or another success notice - `__tests__/unit/app/admin/cancel-session.test.tsx` (unit); after the cancel and again after a reload - `__tests__/a11y/admin.spec.ts` (e2e)
 
 ## Changed existing test
+- `__tests__/a11y/admin.spec.ts`: the cancel journey expected "This session was cancelled." right after the cancel. Request 5 (plan step 12) changes that; it now expects the banner only after a reload.
 - `__tests__/integration/app/admin/pages.test.ts`: "shows the no-attendees empty state with the buttons absent" is now "... with only Cancel session to press". Plan step 10 adds that button to every upcoming running session.
 
 ## Not covered
