@@ -62,3 +62,5 @@
 - 2026-12-24 19:02 tests needed: feedback #18 - `BookingPanel` test with `hasHold`: the full banner reads "No other spots are free." with no "There are no spots left" body; without a hold the body still shows
 - 2026-12-24 19:03 tests: tests needed about the 7 unit tests in `HeldSpotPanel` and the booking page still querying the old `/^Book/` button name, now "Claim spot" - done
 - 2026-12-24 19:03 tests: tests needed about feedback #18, the `BookingPanel` `hasHold` full banner having no "There are no spots left" body, while without a hold it still shows - done
+- 2026-12-24 19:17 gate: integration tests failed (fail streak 1)
+- 2026-12-24 19:17 gate: accessibility failed (fail streak 1)
