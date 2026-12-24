@@ -1,7 +1,7 @@
 # Admin cancel session: checklist
 
 - [x] 1. Data model and migration
-- [ ] 2. Rules, messages and the email
+- [x] 2. Rules, messages and the email
 - [ ] 3. Refuse every other write to a cancelled session
 - [ ] 4. Slot and class type edits leave cancelled sessions alone
 - [ ] 5. The cancel action

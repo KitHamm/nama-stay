@@ -1,6 +1,6 @@
 import type { Weekday } from "@/lib/prisma";
 import { formatLondonTime, londonDateOf } from "@/lib/dates/london-time";
-import { deadlineLabel, heldForLabel, joinNames } from "@/lib/bookings/booking-copy";
+import { deadlineLabel, heldForLabel, joinNames, plural, sessionContext } from "@/lib/bookings/booking-copy";
 import { shortDateLabel } from "@/lib/studio/timetable";
 import { WEEKDAY_LABELS, minutesOfDay } from "@/lib/studio/weekdays";
 
@@ -52,9 +52,43 @@ export const ADMIN_CANCEL_GONE_MESSAGE = "This booking was already cancelled.";
 export const ADMIN_CANCEL_STARTED_MESSAGE = "This session has already started, so its bookings can't be cancelled.";
 export const ADMIN_CANCEL_FAILED_MESSAGE = "We could not cancel this booking. Try again in a moment.";
 
+// Cancelled rows are never deleted, and slot edits can always make new sessions to cancel, so this bounds a demo's rows.
+export const MAX_CANCELLED_SESSIONS = 200;
+
+export const SESSION_CANCEL_DONE_MESSAGE = "Session cancelled.";
+/** The admin page's notice, and the answer to a stale attempt to change a cancelled session's bookings. */
+export const SESSION_WAS_CANCELLED_MESSAGE = "This session was cancelled.";
+export const SESSION_ALREADY_CANCELLED_MESSAGE = "This session was already cancelled.";
+export const SESSION_CANCEL_STARTED_MESSAGE = "This session has already started, so it can't be cancelled.";
+export const SESSION_CANCEL_LIMIT_MESSAGE = "This demo has reached its limit of cancelled sessions.";
+export const SESSION_CANCEL_FAILED_MESSAGE = "We could not cancel this session. Try again in a moment.";
+
 /** A session edits must leave alone: a dog is booked into it, or is on its waitlist (waiting or held). */
 export function countsAsBooked(count: { bookingDogs: number; waitlistEntries: number }): boolean {
 	return count.bookingDogs > 0 || count.waitlistEntries > 0;
+}
+
+/** A session a slot edit must never delete or replace: a booked or waitlisted one, or a cancelled one, even when empty. */
+export function keptBySlotEdit(session: {
+	cancelledAt: Date | null;
+	_count: { bookingDogs: number; waitlistEntries: number };
+}): boolean {
+	return session.cancelledAt !== null || countsAsBooked(session._count);
+}
+
+/** The cancel session dialog. Held dogs count as on the waitlist, and zero counts are left out. */
+export function cancelSessionDialogBody(className: string, startsAt: Date, booked: number, waitlisted: number): string {
+	const verb = (count: number) => (count === 1 ? "is" : "are");
+	const dogs = (count: number) => plural(count, "dog", "dogs");
+	let counts = "Nobody is booked.";
+	if (booked > 0 && waitlisted > 0) {
+		counts = `${dogs(booked)} ${verb(booked)} booked and ${waitlisted} ${verb(waitlisted)} on the waitlist.`;
+	} else if (booked > 0) {
+		counts = `${dogs(booked)} ${verb(booked)} booked.`;
+	} else if (waitlisted > 0) {
+		counts = `${dogs(waitlisted)} ${verb(waitlisted)} on the waitlist.`;
+	}
+	return `${sessionContext(className, startsAt)}. ${counts} This cannot be undone.`;
 }
 
 /** "Booking cancelled. A spot is held for Biscuit until 16:30." The second sentence only when a spot was offered. */

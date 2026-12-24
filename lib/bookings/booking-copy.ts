@@ -1,5 +1,5 @@
 import { calendarDateKey, formatLondonTime, londonDateOf } from "@/lib/dates/london-time";
-import type { BookingProblem } from "@/lib/bookings/booking-rules";
+import { SESSION_CANCELLED_MESSAGE, type BookingProblem } from "@/lib/bookings/booking-rules";
 import type { OwnerPlace } from "@/lib/waitlist/waitlist-rules";
 import { longDateLabel, shortDateLabel } from "@/lib/studio/timetable";
 
@@ -33,10 +33,14 @@ export function dayTimeLabel(startsAt: Date): string {
 	return `${shortDateLabel(londonDateOf(startsAt))}, ${formatLondonTime(startsAt)}`;
 }
 
+/** "6 dogs", or "6 pairs" when the owner joins. */
+export function capacityLabel(capacity: number, ownerAttends: boolean): string {
+	return ownerAttends ? plural(capacity, "pair", "pairs") : plural(capacity, "dog", "dogs");
+}
+
 /** "6 dogs, 2 spots left", or "6 pairs, 2 spots left" when the owner joins. */
 export function capacitySummary(capacity: number, spotsLeft: number, ownerAttends: boolean): string {
-	const places = ownerAttends ? plural(capacity, "pair", "pairs") : plural(capacity, "dog", "dogs");
-	return `${places}, ${plural(spotsLeft, "spot", "spots")} left`;
+	return `${capacityLabel(capacity, ownerAttends)}, ${plural(spotsLeft, "spot", "spots")} left`;
 }
 
 /** The hint under the dog checklist for `selected` dogs. */
@@ -82,6 +86,8 @@ export function problemCopy(problem: BookingProblem): { tone: "error" | "info"; 
 			return { tone: "error", title: "This session is full.", body: "There are no spots left. Another time may suit you." };
 		case "started":
 			return { tone: "info", title: "This session has already started.", body: "Choose a later session from the timetable." };
+		case "cancelled":
+			return { tone: "info", title: SESSION_CANCELLED_MESSAGE };
 	}
 }
 

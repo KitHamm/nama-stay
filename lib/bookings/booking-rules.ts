@@ -11,6 +11,7 @@ export function isRecordId(value: unknown): value is string {
 export const BOOKING_SAVE_FAILED_MESSAGE = "We could not save your booking. Try again in a moment.";
 export const BOOKING_CANCEL_FAILED_MESSAGE = "We could not cancel your booking. Try again in a moment.";
 export const BOOKING_SESSION_GONE_MESSAGE = "This session is no longer on the timetable.";
+export const SESSION_CANCELLED_MESSAGE = "This session has been cancelled.";
 
 /**
  * Why a booking, a waitlist join or a hold claim was refused. The form shows each with its own alert (problemCopy).
@@ -24,7 +25,8 @@ export type BookingProblem =
 	| { kind: "spots-open" }
 	| { kind: "hold-ended" }
 	| { kind: "full" }
-	| { kind: "started" };
+	| { kind: "started" }
+	| { kind: "cancelled" };
 
 /** What bookSession returns with a refusal: the problem and the dog ids that were selected, so a re-render keeps them. */
 export type BookingProblemPayload = { problem: BookingProblem; selected: string[] };
@@ -34,20 +36,23 @@ export function problemOf(response: ResponseError | ResponseErrorPayload<Booking
 	return response && "payload" in response ? response.payload.problem : null;
 }
 
-/** The page's state for a session: started wins, then no live dogs, then full, else the form. */
-export type BookingStatus = "started" | "no-dogs" | "full" | "open";
+/** The page's state for a session: cancelled wins, then started, then no live dogs, then full, else the form. */
+export type BookingStatus = "cancelled" | "started" | "no-dogs" | "full" | "open";
 
 export function bookingStatus({
 	startsAt,
 	spotsLeft,
 	dogCount,
 	now,
+	cancelled = false,
 }: {
 	startsAt: Date;
 	spotsLeft: number;
 	dogCount: number;
 	now: Date;
+	cancelled?: boolean;
 }): BookingStatus {
+	if (cancelled) return "cancelled";
 	if (startsAt.getTime() <= now.getTime()) return "started";
 	if (dogCount === 0) return "no-dogs";
 	if (spotsLeft <= 0) return "full";
