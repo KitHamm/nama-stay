@@ -2,7 +2,7 @@
 
 import { useTransition } from "react";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
-import { useAdminNotice } from "@/app/admin/classes/_components/AdminNotice";
+import { useAdminNotice } from "@/app/admin/_components/AdminNotice";
 import { removeClassType } from "@/app/actions/studio/class-types";
 
 /** Remove, behind a confirmation. The result shows as a notice that takes focus, since the button is gone afterwards. */

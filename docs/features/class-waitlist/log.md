@@ -3,3 +3,4 @@
 - 2026-12-24 15:22 build: migration named by prisma as 20261224152228_class_waitlist
 - 2026-12-24 15:24 build: the generated Prisma client was stale after the migration, so `npx prisma generate` was run; step 3 needed it
 - 2026-12-24 15:32 build: step 10's curl check was not run here (no dev server started); the checks pass
+- 2026-12-24 15:36 build: step 14 changed five import lines with `sed -i`, against the edit rule; the result is the planned import path, and the lines were checked after

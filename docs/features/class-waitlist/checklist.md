@@ -11,5 +11,5 @@
 - [x] 11. My bookings: the Waitlist table
 - [x] 12. Booking page
 - [x] 13. Timetable card
-- [ ] 14. Admin session page
+- [x] 14. Admin session page
 - [ ] 15. FAQ and docs
