@@ -1,4 +1,5 @@
 import { BookingDogs } from "@/app/account/_components/BookingDogs";
+import { CancelledBadge } from "@/components/CancelledBadge";
 import { Badge } from "@/components/ui/Badge";
 import { DataCell, DataRow, DataTable } from "@/components/ui/DataTable";
 
@@ -9,7 +10,7 @@ export type PastRow = {
 	when: string;
 	dogs: { id: string; name: string; avatar: number }[];
 	instructorName: string;
-	status: "In progress" | "Finished";
+	status: "In progress" | "Finished" | "Cancelled";
 };
 
 /** The started bookings, most recent first. They can't be cancelled. */
@@ -33,7 +34,11 @@ export function PastBookings({ bookings }: { bookings: PastRow[] }) {
 					</DataCell>
 					<DataCell label="With">{row.instructorName}</DataCell>
 					<DataCell label="Status">
-						<Badge tone={row.status === "In progress" ? "info" : "muted"}>{row.status}</Badge>
+						{row.status === "Cancelled" ? (
+							<CancelledBadge />
+						) : (
+							<Badge tone={row.status === "In progress" ? "info" : "muted"}>{row.status}</Badge>
+						)}
 					</DataCell>
 				</DataRow>
 			))}

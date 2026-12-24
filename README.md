@@ -56,7 +56,7 @@ Detail in [docs/feature-list.md](docs/feature-list.md).
 | admin-timetable            | MVP   | merged  | Admin schedule and attendance                                |
 | demo-maintenance           | MVP   | merged  | Scheduled purge and reseed                                   |
 | waitlist                   | v1    | merged  | Join, hold, claim and decline spots                          |
-| admin-cancel-session       | v1    | planned | Admin cancels a session                                      |
+| admin-cancel-session       | v1    | merged  | Admin cancels a session, owner notified                      |
 | special-sessions           | v1    | planned | One-off dated sessions                                       |
 | gallery-page               | v1    | planned | Gallery with lightbox                                        |
 | pose-quiz                  | v1    | planned | Shareable dog pose quiz                                      |

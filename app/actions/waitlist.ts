@@ -34,13 +34,13 @@ function shownDeadlinePassed(formData: FormData, dogId: string, now: Date): bool
 	return typeof shown === "string" && Date.parse(shown) <= now.getTime();
 }
 
-type SessionRow = { startsAt: Date; endsAt: Date; capacity: number };
+type SessionRow = { startsAt: Date; endsAt: Date; capacity: number; cancelledAt: Date | null };
 
-/** The session's dates and capacity, read under the session lock. Missing is null; started is for the caller to refuse. */
+/** The session's dates, capacity and cancelled time, read under the session lock. Missing is null; started and cancelled are for the caller to refuse. */
 async function loadSession(tx: Pick<typeof prisma, "classSession">, demoSessionId: string, sessionId: string): Promise<SessionRow | null> {
 	return tx.classSession.findFirst({
 		where: { id: sessionId, demoSessionId },
-		select: { startsAt: true, endsAt: true, capacity: true },
+		select: { startsAt: true, endsAt: true, capacity: true, cancelledAt: true },
 	});
 }
 
@@ -78,6 +78,7 @@ export async function joinWaitlist(
 			const now = new Date();
 			const classSession = await loadSession(tx, demoSessionId, sessionId);
 			if (!classSession) return { kind: "missing" };
+			if (classSession.cancelledAt) return { kind: "refused", problem: { kind: "cancelled" } };
 			if (classSession.startsAt.getTime() <= now.getTime()) return { kind: "refused", problem: { kind: "started" } };
 			events = await settleSession(tx, { demoSessionId, sessionId, now });
 			const dogs = await lockLiveDogs(tx, { demoSessionId, ownerUserId }, dogIds);
@@ -162,11 +163,13 @@ export async function claimSpots(
 					startsAt: true,
 					endsAt: true,
 					capacity: true,
+					cancelledAt: true,
 					classType: { select: { name: true, ownerAttends: true } },
 					instructor: { select: { name: true } },
 				},
 			});
 			if (!classSession) return { kind: "missing" };
+			if (classSession.cancelledAt) return { kind: "refused", problem: { kind: "cancelled" } };
 			if (classSession.startsAt.getTime() <= now.getTime()) return { kind: "refused", problem: { kind: "started" } };
 			// Read before settling: the lapsed holds are about to end, and the answer below needs to know they were held.
 			const lapsed = await tx.waitlistEntry.findMany({
@@ -242,7 +245,8 @@ export async function declineSpots(sessionId: string, dogIds: string[]): Promise
 		return flashToAccount({ kind: "not-waiting" });
 	}
 
-	type DeclineOutcome = { kind: "declined"; spots: number } | { kind: "missing" } | { kind: "started" } | { kind: "none" };
+	type DeclineOutcome =
+		{ kind: "declined"; spots: number } | { kind: "missing" } | { kind: "started" } | { kind: "cancelled" } | { kind: "none" };
 	let outcome: DeclineOutcome;
 	let events: WaitlistEvents = noWaitlistEvents();
 	try {
@@ -251,6 +255,7 @@ export async function declineSpots(sessionId: string, dogIds: string[]): Promise
 			const now = new Date();
 			const classSession = await loadSession(tx, demoSessionId, sessionId);
 			if (!classSession) return { kind: "missing" };
+			if (classSession.cancelledAt) return { kind: "cancelled" };
 			if (classSession.startsAt.getTime() <= now.getTime()) return { kind: "started" };
 			const { count } = await tx.waitlistEntry.deleteMany({
 				where: { classSessionId: sessionId, demoSessionId, ownerUserId, dogId: { in: dogIds }, holdExpiresAt: { gt: now } },
@@ -268,6 +273,10 @@ export async function declineSpots(sessionId: string, dogIds: string[]): Promise
 	if (outcome.kind === "started") {
 		log.warn("Refused decline, session already started", { userId: ownerUserId, sessionId });
 		return flashToAccount({ kind: "started" });
+	}
+	if (outcome.kind === "cancelled") {
+		log.warn("Refused decline, session cancelled", { userId: ownerUserId, sessionId });
+		return flashToAccount({ kind: "session-cancelled" });
 	}
 	if (outcome.kind === "declined") {
 		log.info("Gave up a spot", { userId: ownerUserId, sessionId, spots: outcome.spots });

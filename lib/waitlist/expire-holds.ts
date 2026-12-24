@@ -22,6 +22,7 @@ export async function expireHolds(now: Date = new Date()): Promise<ExpireHoldsRe
 	const candidates = await prisma.classSession.findMany({
 		where: {
 			startsAt: { gt: now },
+			cancelledAt: null,
 			demoSession: { expiresAt: { gt: now } },
 			waitlistEntries: { some: { holdExpiresAt: { lte: now } } },
 		},

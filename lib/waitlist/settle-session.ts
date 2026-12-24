@@ -24,12 +24,12 @@ export function noWaitlistEvents(): WaitlistEvents {
 /**
  * Ends the session's lapsed holds and holds every free spot for the next dogs in line. Call it inside a transaction that
  * already holds the session's lock (lockSessions), after the change that may have freed a spot. Send the returned events'
- * emails only after the commit. A session that has started is left alone: its waitlist is over.
+ * emails only after the commit. A session that has started or been cancelled is left alone: its waitlist is over.
  */
 export async function settleSession(db: SettleDb, scope: { demoSessionId: string; sessionId: string; now: Date }): Promise<WaitlistEvents> {
 	const { demoSessionId, sessionId, now } = scope;
 	const session = await db.classSession.findFirst({
-		where: { id: sessionId, demoSessionId, startsAt: { gt: now } },
+		where: { id: sessionId, demoSessionId, startsAt: { gt: now }, cancelledAt: null },
 		select: {
 			startsAt: true,
 			endsAt: true,

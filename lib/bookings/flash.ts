@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { formatLondonTime, londonDateOf } from "@/lib/dates/london-time";
 import { joinNames, sessionContext } from "@/lib/bookings/booking-copy";
+import { SESSION_CANCELLED_MESSAGE } from "@/lib/bookings/booking-rules";
 import { DOG_NAME_MAX, MAX_DOGS } from "@/lib/dogs/dog-rules";
 import { shortDateLabel } from "@/lib/studio/timetable";
 
@@ -24,6 +25,7 @@ const flashSchema = z.discriminatedUnion("kind", [
 	z.object({ kind: z.literal("cancelled"), className: z.string().min(1).max(CLASS_NAME_MAX), startsAt: z.iso.datetime() }),
 	z.object({ kind: z.literal("already-cancelled") }),
 	z.object({ kind: z.literal("started") }),
+	z.object({ kind: z.literal("session-cancelled") }),
 	z.object({ kind: z.literal("joined"), dogs: z.array(z.string().min(1).max(DOG_NAME_MAX)).min(1).max(MAX_DOGS) }),
 	z.object({ kind: z.literal("declined"), spots: z.number().int().min(1).max(MAX_DOGS) }),
 	z.object({ kind: z.literal("left"), dog: z.string().min(1).max(DOG_NAME_MAX) }),
@@ -71,6 +73,8 @@ export function bookingFlashMessage(value: string | undefined): BookingFlashMess
 			return { tone: "info", title: "This booking was already cancelled." };
 		case "started":
 			return { tone: "info", title: "This session has already started.", body: "Choose a later session from the timetable." };
+		case "session-cancelled":
+			return { tone: "info", title: SESSION_CANCELLED_MESSAGE, body: "The studio cancelled it." };
 		case "joined":
 			return {
 				tone: "success",

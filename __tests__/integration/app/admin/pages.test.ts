@@ -250,15 +250,98 @@ describe("admin pages against the database", () => {
 			expect(page).toContain(dog.name);
 		});
 
-		it("shows the no-attendees empty state with the buttons absent", async () => {
-			const future = await prisma.classSession.findFirstOrThrow({
+		// The trigger of Cancel session is the only button; its dialog holds the confirm and keep buttons.
+		const outsideDialogs = (html: string) => html.replace(/<dialog[\s\S]*?<\/dialog>/g, "");
+		const buttons = (html: string) =>
+			[...outsideDialogs(html).matchAll(/<button[^>]*>([\s\S]*?)<\/button>/g)].map((m) => text(m[1]).trim());
+
+		async function upcomingSession() {
+			const session = await prisma.classSession.findFirstOrThrow({
 				where: { demoSessionId: mine.demoSessionId, startsAt: { gt: NOW } },
+				orderBy: { startsAt: "asc" },
+				include: { classType: true },
 			});
-			await prisma.booking.deleteMany({ where: { classSessionId: future.id } });
+			await prisma.booking.deleteMany({ where: { classSessionId: session.id } });
+			return session;
+		}
+
+		it("shows the no-attendees empty state with only Cancel session to press", async () => {
+			const future = await upcomingSession();
 			const html = await sessionPage(future.id);
 			expect(text(html)).toContain("No attendees");
 			expect(text(html)).toContain("Nobody has booked this session.");
+			expect(buttons(html)).toEqual(["Cancel session"]);
+			expect(text(html)).toContain("Nobody is booked. This cannot be undone.");
+		});
+
+		it("offers Cancel session with a dialog counting booked and waiting or held dogs", async () => {
+			const future = await upcomingSession();
+			await bookDogs(mine, future.id, 2);
+			const owner = await prisma.dog.findMany({ where: { ownerUserId: mine.ownerId }, orderBy: { createdAt: "asc" } });
+			await prisma.waitlistEntry.createMany({
+				data: owner.slice(0, 2).map((dog, i) => ({
+					demoSessionId: mine.demoSessionId,
+					classSessionId: future.id,
+					ownerUserId: mine.ownerId,
+					dogId: dog.id,
+					joinedAt: NOW,
+					holdExpiresAt: i === 0 ? new Date(NOW.getTime() + 3_600_000) : null,
+				})),
+			});
+			const html = await sessionPage(future.id);
+			expect(buttons(html)).toContain("Cancel session");
+			expect(text(html)).toContain("Cancel this session?");
+			expect(text(html)).toContain("2 dogs are booked and 2 are on the waitlist. This cannot be undone.");
+			expect(text(html)).toContain("Keep session");
+		});
+
+		it("has no Cancel session once the session has started", async () => {
+			const html = await sessionPage((await pastSession()).id);
+			expect(text(html)).not.toContain("Cancel session");
+		});
+
+		it.each([
+			["before its start", 0],
+			["after its start", 40 * 24],
+		])("shows a cancelled session read-only %s", async (_label, hoursLater) => {
+			const future = await upcomingSession();
+			await bookDogs(mine, future.id, 2);
+			await prisma.classSession.update({ where: { id: future.id }, data: { cancelledAt: NOW } });
+			vi.setSystemTime(new Date(NOW.getTime() + hoursLater * 3_600_000));
+
+			const html = await sessionPage(future.id);
+			const page = text(html);
+
+			expect(page).toContain("This session was cancelled.");
+			expect(page).toContain("Capacity");
+			expect(page).toContain("Booked");
+			for (const heading of ["Owner", "Dog", "Breed", "Notes"]) expect(page).toContain(heading);
+			expect(page).toContain("Extra Dog 0");
+			expect(page).toContain("Extra Dog 1");
 			expect(html).not.toContain("<button");
+			for (const gone of ["Held", "Present", "Attendance", "Actions", "Waitlist", "Cancel session"]) expect(page).not.toContain(gone);
+		});
+
+		it("shows a cancelled session with no bookings as the notice over No attendees", async () => {
+			const future = await upcomingSession();
+			await prisma.classSession.update({ where: { id: future.id }, data: { cancelledAt: NOW } });
+			const html = await sessionPage(future.id);
+			const page = text(html);
+			expect(page.indexOf("This session was cancelled.")).toBeGreaterThan(-1);
+			expect(page.indexOf("This session was cancelled.")).toBeLessThan(page.indexOf("No attendees"));
+			expect(html).not.toContain("<button");
+		});
+
+		it("marks the cancelled session on the week view, with no count, and keeps its link", async () => {
+			const future = await upcomingSession();
+			await prisma.classSession.update({ where: { id: future.id }, data: { cancelledAt: NOW } });
+			const html = await timetable();
+			const card = html.match(new RegExp(`<a[^>]*href="/admin/sessions/${future.id}"[\\s\\S]*?</a>`))?.[0] ?? "";
+			expect(text(card)).toContain("Cancelled");
+			expect(text(card)).toContain(future.classType.name);
+			expect(card).not.toContain("booked");
+			expect(card).not.toContain("<progress");
+			expect(text(card)).not.toContain("Full");
 		});
 
 		it("is a 404 for a made-up id and for another demo's session", async () => {

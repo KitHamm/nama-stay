@@ -36,6 +36,7 @@ export default async function AccountPage() {
 			booking.startsAt,
 			booking.dogs.map((dog) => dog.name),
 		),
+		cancelled: booking.cancelled,
 	}));
 	const waitlistRows: WaitlistRow[] = waitlist.map((entry) => ({
 		id: entry.id,
@@ -55,7 +56,7 @@ export default async function AccountPage() {
 		when: shortWhenLabel(booking.startsAt, booking.endsAt),
 		dogs: booking.dogs,
 		instructorName: booking.instructorName,
-		status: pastStatus(booking.endsAt, now),
+		status: booking.cancelled ? "Cancelled" : pastStatus(booking.endsAt, now),
 	}));
 	return (
 		<>

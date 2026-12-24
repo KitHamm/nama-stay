@@ -6,7 +6,8 @@ import type { prisma } from "@/lib/prisma";
 type LockDb = Pick<typeof prisma, "$executeRaw" | "$queryRaw">;
 
 /**
- * Serialises one demo's studio writes (class types, slots), so the caps, the unique live name and the instructor clash
+ * Serialises one demo's studio writes (class types, slots, cancelling a session), so the caps, the cancelled-session limit,
+ * the unique live name and the instructor clash
  * are checked and written with no other studio write in between (standards §5). Bookings and waitlist writes don't take it
  * either: they lock session rows only (lib/bookings/session-locks.ts). Those rows are the ones edits lock next, always in
  * this order (studio, then sessions by id), so the two can't deadlock.

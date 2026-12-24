@@ -154,8 +154,9 @@ export async function updateClassType(
 				};
 			}
 			await lockUpcomingClassSessions(tx, demoSessionId, classTypeId, now);
+			// A cancelled session is ignored: it never blocks a lower capacity, and keeps its own capacity and end.
 			const upcoming = await tx.classSession.findMany({
-				where: { demoSessionId, classTypeId, startsAt: { gt: now } },
+				where: { demoSessionId, classTypeId, startsAt: { gt: now }, cancelledAt: null },
 				orderBy: [{ startsAt: "asc" }, { id: "asc" }],
 				select: {
 					id: true,

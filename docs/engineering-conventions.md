@@ -38,3 +38,5 @@ Tooling gotchas and decisions, added as they are found.
 - **Anything that frees a spot settles the waitlist:** it calls `settleSession` (or `settleSessions`) inside its
   transaction, after its own change and under the session lock, and sends the returned emails only after the commit
   (`lib/waitlist/send-waitlist-emails.ts`). A refused action still commits any settling, so it sends its emails too.
+- **A cancelled session (`cancelledAt`) keeps its bookings:** any new code that counts, lists or changes a session's
+  bookings must check it, under the session lock when it writes.

@@ -25,6 +25,8 @@ reach no one else.
 - **`WeeklySlot`**: class type, instructor, weekday, a Europe/London wall-clock start time (`"HH:MM"`) and `archivedAt`.
 - **`ClassSession`**: one dated occurrence of a slot. It snapshots its start and end (UTC), capacity and instructor,
   so later edits to the slot or class type never silently move or shrink a booked session. Unique on slot and start.
+  `cancelledAt` is null while the session runs; once the studio cancels it, the row is kept, never deleted (see Cancelled
+  sessions).
 
 Slugs (`puppy-flow`, `imogen-aldous`, `tue-senior`) are unique per demo session and the same in the template and
 every clone. Creation generates each slot's one occurrence in the 7 days before it (the past week, filled and marked
@@ -38,7 +40,8 @@ type, instructor or slot that sessions still use fails (`NO ACTION`); deleting t
 
 ### Admin edits
 
-- Writes go through `app/actions/studio/` (class types, slots) and `app/actions/attendance.ts`. Each studio write first
+- Writes go through `app/actions/studio/` (class types, slots, cancelling a session or a single booking) and
+  `app/actions/attendance.ts`. Each studio write first
   takes a per-demo advisory lock (`studio:<demoSessionId>`), so caps, the live name and the instructor clash are checked
   under it, then takes `FOR UPDATE` on the sessions it touches, the same locks booking takes.
 - Upcoming means starting after now; booked means at least one `BookingDog` or `WaitlistEntry` (waiting or held). Past
@@ -46,9 +49,13 @@ type, instructor or slot that sessions still use fails (`NO ACTION`); deleting t
 - Slot edits and removals delete the upcoming unbooked sessions and regenerate them in the demo's own 28-day window
   (`upcomingOccurrences`). Booked sessions keep their snapshot and stay on the slot; an occurrence at a kept booked
   session's start is skipped. A slot is archived when sessions remain after a removal, else deleted.
+- A cancelled session is kept by slot edits and removals, booked or empty, as a booked one is: it is never deleted or
+  regenerated, and an occurrence at its start is skipped. A slot is archived while a cancelled session remains. The
+  "booked sessions kept" flashes count running booked sessions only, not cancelled ones.
 - Class type text shows on every session at once. Capacity reaches every upcoming session and is refused as a whole when
   it is below any one's booked dogs. Duration changes the end of upcoming unbooked sessions only. A class type is removed
-  only with no live slot; it is archived if anything references it, else deleted.
+  only with no live slot; it is archived if anything references it, else deleted. A cancelled session is ignored by these
+  class type edits: it never blocks a lower capacity and keeps its own capacity and end.
 - Archived rows are hidden from the admin lists, public lists and new-slot choices, and don't count toward the caps
   (12 live class types, 40 live slots). An instructor can't have two live slots at the same weekday and start time.
 
@@ -74,8 +81,9 @@ type, instructor or slot that sessions still use fails (`NO ACTION`); deleting t
 - Booking runs in one transaction that locks the session row and the chosen dogs, re-checks each dog is the owner's
   live dog, the session hasn't started, no dog is already in it and every dog fits; otherwise nothing is booked.
 - Spots left everywhere is capacity minus `BookingDog` rows minus held `WaitlistEntry` rows (see Waitlist).
-- Cancelling (by the owner or the studio) deletes the booking and its dog rows, then settles the session's waitlist.
-  Booking and cancelling close when the session starts.
+- Cancelling a single booking (by the owner or the studio) deletes the booking and its dog rows, then settles the
+  session's waitlist. Booking and cancelling close when the session starts. A booking in a cancelled session is kept
+  instead, and shows as cancelled (see Cancelled sessions).
 - **Attendance**: `BookingDog.attendance` (`PRESENT`, `ABSENT`, or null for unmarked) and `attendanceMarkedAt`, set only
   once the session has started. Clearing a mark sets both back to null. Deleted with the booking, as the dog row is.
 - Every new demo session gets the template's twelve regulars' dogs (`ownerName`, no login) and their bookings: every
@@ -90,8 +98,8 @@ type, instructor or slot that sessions still use fails (`NO ACTION`); deleting t
 - **`WaitlistEntry`**: one row per waiting dog in a full session: demo session, class session, owner login, dog,
   `joinedAt` and `holdExpiresAt`. Unique on (session, dog). A row with `holdExpiresAt` set is a held spot, and a held
   spot counts as taken everywhere. Only the visitor's owner login waits, never a studio regular.
-- Entries are deleted when claimed, declined, left or lapsed, and when the dog is removed. No history is kept. Existing
-  demos start with empty waitlists.
+- Entries are deleted when claimed, declined, left or lapsed, when the dog is removed, and when the session is cancelled.
+  No history is kept. Existing demos start with empty waitlists.
 - What frees a spot: an admin cancelling a booking, an admin raising a class type's capacity, an owner cancelling a
   booking, and removing a dog that is booked. Each does its own change, then `settleSession` in the same transaction,
   under the session's row lock: lapsed holds end, and the free spots (capacity minus booked dogs minus live holds) are
@@ -102,6 +110,27 @@ type, instructor or slot that sessions still use fails (`NO ACTION`); deleting t
   spot on. Until it runs, a lapsed hold still counts as taken, so nothing is sold past the line, and any write that
   touches the session ends its lapsed holds first.
 - A started session's entries are ignored by settling and go with the demo's purge.
+
+### Cancelled sessions
+
+- The admin cancels one upcoming session (`cancelSession` in `app/actions/studio/sessions.ts`). In one transaction it sets
+  `ClassSession.cancelledAt` and deletes the session's waiting and held `WaitlistEntry` rows. Nothing is offered on, and
+  no hold-ended email is sent. `BookingDog` and `Booking` rows are untouched: a booking is cancelled because its session
+  is, so it stays as a record that the admin still sees and the owner sees as Cancelled.
+- It can be cancelled when it is upcoming, empty, full or waitlisted, including one kept from an archived slot. It is
+  refused when it has already started, when it is already cancelled (so no second email), and when the demo already holds
+  200 cancelled sessions. The limit is there because cancelled rows are never deleted and a slot edit can always make new
+  ones; the count runs under the studio lock, so parallel cancels can't pass it.
+- The cancel takes the studio lock, then the session's row lock, the same as booking. A booking that landed first is
+  cancelled with the session; one that comes after is refused. All checks are made under the locks, never from the page.
+- Every other write refuses a cancelled session with its own message and changes nothing: booking, joining the waitlist,
+  claiming, declining, the owner's cancel (refused with a flash, no email), the studio's single-booking cancel and
+  attendance. Settling and the hold job skip it.
+- The owner's login gets at most one email per cancelled session, if any of its dogs were booked, held or waiting there,
+  naming the booked dogs and saying that waiting or held dogs are off the waitlist. A regular has no login, so nothing is
+  sent for theirs. It is sent after the commit, best effort: a failed send leaves the cancel standing and is logged.
+- Removing a dog treats its row in a cancelled session like any other: deleted if upcoming, kept if past.
+- Cancelled sessions go with the demo's purge. A cancel is final: there is no way to reinstate one.
 
 ### Demo inbox
 

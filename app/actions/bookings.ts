@@ -79,11 +79,13 @@ export async function bookSession(
 					startsAt: true,
 					endsAt: true,
 					capacity: true,
+					cancelledAt: true,
 					classType: { select: { name: true, ownerAttends: true } },
 					instructor: { select: { name: true } },
 				},
 			});
 			if (!classSession) return { kind: "missing" };
+			if (classSession.cancelledAt) return { kind: "refused", problem: { kind: "cancelled" } };
 			if (classSession.startsAt.getTime() <= now.getTime()) return { kind: "refused", problem: { kind: "started" } };
 			// Ends lapsed holds first, so the spots counted below are the live ones.
 			events = await settleSession(tx, { demoSessionId, sessionId, now });
@@ -148,7 +150,10 @@ export async function cancelBooking(bookingId: string): Promise<ActionResponse> 
 	}
 
 	type CancelOutcome =
-		{ kind: "cancelled"; className: string; startsAt: Date; dogNames: string[] } | { kind: "already-cancelled" } | { kind: "started" };
+		| { kind: "cancelled"; className: string; startsAt: Date; dogNames: string[] }
+		| { kind: "already-cancelled" }
+		| { kind: "started" }
+		| { kind: "session-cancelled" };
 	let outcome: CancelOutcome;
 	let events: WaitlistEvents = noWaitlistEvents();
 	try {
@@ -164,7 +169,7 @@ export async function cancelBooking(bookingId: string): Promise<ActionResponse> 
 			const booking = await tx.booking.findFirst({
 				where: { id: bookingId, demoSessionId, ownerUserId },
 				select: {
-					classSession: { select: { startsAt: true, classType: { select: { name: true } } } },
+					classSession: { select: { startsAt: true, cancelledAt: true, classType: { select: { name: true } } } },
 					// Not filtered by removedAt: the email names every dog on the booking.
 					dogs: {
 						orderBy: [{ dog: { createdAt: "asc" } }, { dog: { id: "asc" } }],
@@ -173,10 +178,12 @@ export async function cancelBooking(bookingId: string): Promise<ActionResponse> 
 				},
 			});
 			if (!booking) return { kind: "already-cancelled" };
+			// The studio's cancel keeps the booking as a record, so the owner can't cancel or dismiss it.
+			if (booking.classSession.cancelledAt) return { kind: "session-cancelled" };
 			if (booking.classSession.startsAt.getTime() <= now.getTime()) return { kind: "started" };
 			// The scope and the cutoff are in the write too. Its dog rows cascade.
 			const { count } = await tx.booking.deleteMany({
-				where: { id: bookingId, demoSessionId, ownerUserId, classSession: { startsAt: { gt: now } } },
+				where: { id: bookingId, demoSessionId, ownerUserId, classSession: { startsAt: { gt: now }, cancelledAt: null } },
 			});
 			// A freed spot goes to the line (or on sale) in the same transaction.
 			events = await settleSession(tx, { demoSessionId, sessionId: found.classSessionId, now });
@@ -203,6 +210,10 @@ export async function cancelBooking(bookingId: string): Promise<ActionResponse> 
 	if (outcome.kind === "started") {
 		log.warn("Refused cancel, session already started", { userId: ownerUserId, bookingId });
 		return flashToAccount({ kind: "started" });
+	}
+	if (outcome.kind === "session-cancelled") {
+		log.warn("Refused cancel, session cancelled by the studio", { userId: ownerUserId, bookingId });
+		return flashToAccount({ kind: "session-cancelled" });
 	}
 	log.info("Cancelled a booking", { userId: ownerUserId, bookingId });
 	await sendOwnerEmail(

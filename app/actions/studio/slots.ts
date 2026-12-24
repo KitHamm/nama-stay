@@ -19,7 +19,7 @@ import {
 	slotAddedMessage,
 	slotRemovedMessage,
 	slotSavedMessage,
-	countsAsBooked,
+	splitForSlotEdit,
 } from "@/lib/admin/studio-rules";
 import {
 	SLOT_CLASS_INVALID_MESSAGE,
@@ -201,12 +201,12 @@ export async function updateSlot(slotId: string, _prev: SlotFormResponse | undef
 			const upcoming = await tx.classSession.findMany({
 				where: { demoSessionId, weeklySlotId: slotId, startsAt: { gt: now } },
 				orderBy: [{ startsAt: "asc" }, { id: "asc" }],
-				select: { id: true, startsAt: true, _count: { select: { bookingDogs: true, waitlistEntries: true } } },
+				select: { id: true, startsAt: true, cancelledAt: true, _count: { select: { bookingDogs: true, waitlistEntries: true } } },
 			});
-			const booked = upcoming.filter((session) => countsAsBooked(session._count));
-			const unbookedIds = upcoming.filter((session) => !countsAsBooked(session._count)).map((session) => session.id);
-			// Unbooked sessions have no Booking rows, so nothing references them.
-			if (unbookedIds.length > 0) await tx.classSession.deleteMany({ where: { id: { in: unbookedIds } } });
+			// A cancelled session is kept as a booked one is, or this edit would bring it back. Only running ones count as "booked".
+			const { kept, replaceableIds, bookedKept } = splitForSlotEdit(upcoming);
+			// Replaceable sessions have no Booking rows, so nothing references them.
+			if (replaceableIds.length > 0) await tx.classSession.deleteMany({ where: { id: { in: replaceableIds } } });
 			await tx.weeklySlot.update({
 				where: { id: slotId },
 				data: {
@@ -216,9 +216,9 @@ export async function updateSlot(slotId: string, _prev: SlotFormResponse | undef
 					instructorId: instructor.id,
 				},
 			});
-			// A booked session keeps its snapshot and stays linked to the slot. An occurrence at the same start would break
-			// the (weeklySlotId, startsAt) unique and duplicate it, so it is skipped.
-			const keptStarts = new Set(booked.map((session) => session.startsAt.getTime()));
+			// A booked or cancelled session keeps its snapshot and stays linked to the slot. An occurrence at the same start would
+			// break the (weeklySlotId, startsAt) unique and duplicate it, so it is skipped.
+			const keptStarts = new Set(kept.map((session) => session.startsAt.getTime()));
 			const occurrences = upcomingOccurrences(
 				{ weekday: data.weekday, startTime: data.startTime, durationMinutes: classType.durationMinutes },
 				createdAt,
@@ -237,7 +237,7 @@ export async function updateSlot(slotId: string, _prev: SlotFormResponse | undef
 					})),
 				});
 			}
-			return { ok: true, message: slotSavedMessage(occurrences.length, booked.length), slotId };
+			return { ok: true, message: slotSavedMessage(occurrences.length, bookedKept), slotId };
 		});
 	} catch (error) {
 		log.error("Failed to save a slot", { userId, slotId }, toError(error));
@@ -270,11 +270,10 @@ export async function removeSlot(slotId: string): Promise<ActionResponse> {
 			await lockUpcomingSlotSessions(tx, demoSessionId, slotId, now);
 			const upcoming = await tx.classSession.findMany({
 				where: { demoSessionId, weeklySlotId: slotId, startsAt: { gt: now } },
-				select: { id: true, _count: { select: { bookingDogs: true, waitlistEntries: true } } },
+				select: { id: true, cancelledAt: true, _count: { select: { bookingDogs: true, waitlistEntries: true } } },
 			});
-			const unbookedIds = upcoming.filter((session) => !countsAsBooked(session._count)).map((session) => session.id);
-			const bookedKept = upcoming.length - unbookedIds.length;
-			if (unbookedIds.length > 0) await tx.classSession.deleteMany({ where: { id: { in: unbookedIds } } });
+			const { replaceableIds, bookedKept } = splitForSlotEdit(upcoming);
+			if (replaceableIds.length > 0) await tx.classSession.deleteMany({ where: { id: { in: replaceableIds } } });
 			// Booked and past sessions keep the slot's class, so the row is archived rather than deleted.
 			const remaining = await tx.classSession.count({ where: { weeklySlotId: slotId } });
 			if (remaining > 0) {

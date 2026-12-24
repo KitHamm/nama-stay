@@ -1,0 +1,34 @@
+- 2026-12-24 20:50 kit: description agreed
+- 2026-12-24 20:56 spec: plan written
+- 2026-12-24 21:00 build: step 1 migration SQL is Prisma's own formatting of the planned ALTER TABLE (same statement, extra spaces)
+- 2026-12-24 21:02 build: step 2 the email builder was appended to lib/email/booking-emails.ts exactly as planned
+- 2026-12-24 21:20 build: step 3 done as planned; prettier was run on the edited action and waitlist files for indentation only
+- 2026-12-24 21:30 build: step 4 done as planned; the comment above keptStarts now says booked or cancelled
+- 2026-12-24 21:40 build: step 5 done as planned; the comment in the slot action's skip now reads booked or cancelled as well
+- 2026-12-24 21:55 build: step 6 done as planned; the reads pass cancelled through, optional where the plan says optional
+- 2026-12-24 22:05 build: step 7 done as planned; the week card's Past badge and link are unchanged, and the cancelled week card keeps its sunken look only as before
+- 2026-12-24 22:10 build: step 8 done as planned; the Actions cell's ConfirmDialog is swapped for the dash only on a cancelled row
+- 2026-12-24 22:25 build: step 9 done as planned; the page's alternatives are mapped once and passed to both panels
+- 2026-12-24 21:23 build: correction: the times on the lines above this one that were written after 21:02 were estimated, not read from the clock; the order of steps is the real order
+- 2026-12-24 21:23 build: step 10 done as planned; the page wraps the header and body in one provider (placed) with AdminNoticeArea at the top of the body
+- 2026-12-24 21:23 build: step 11 done as planned, data-model.md and engineering-conventions.md updated
+- 2026-12-24 21:23 tests needed: __tests__/integration/app/admin/pages.test.ts "shows the no-attendees empty state with the buttons absent" expects no button on an upcoming empty session, but the plan adds Cancel session there (button only on an upcoming running session); the test should expect the Cancel session button and still no attendance or booking-cancel buttons
+- 2026-12-24 21:38 tests: tests needed about the pages.test.ts no-attendees empty state expecting no button on an upcoming empty session - done, it now expects only Cancel session, as plan step 10 adds it
+- 2026-12-24 21:52 kit: requested changes, round 1 (8 requests)
+- 2026-12-24 21:52 plan problem: Kit asked in review for hiding the "This session was cancelled." banner while the success message shows (feedback.md #5)
+- 2026-12-24 21:53 spec: plan updated for the plan problem about hiding the "This session was cancelled." banner while the success message shows (feedback.md #5): new step 12
+- 2026-12-24 21:55 build: step 12 done as planned; the page's now-unused AlertBanner import was removed and the shortened import line was put back on one line for prettier
+- 2026-12-24 21:55 tests needed: __tests__/a11y/admin.spec.ts expects "This session was cancelled." right after the cancel, which step 12 (feedback.md request 5) no longer shows; the test should expect only "Session cancelled." there and the banner after a reload
+- 2026-12-24 22:00 tests: tests needed about admin.spec.ts expecting "This session was cancelled." right after the cancel - done, it now expects only "Session cancelled." there and the banner after a reload
+- 2026-12-24 22:05 build: feedback #1 - HeldSpotPanel has one comment over the cancelled and started branches, saying both leave out children
+- 2026-12-24 22:06 build: feedback #2 - splitForSlotEdit in lib/admin/studio-rules.ts gives the kept, replaceable and booked split, used by updateSlot and removeSlot with no change in behaviour
+- 2026-12-24 22:06 build: feedback #3 - the Class cell's name and badges sit in one flex-wrap element with a gap
+- 2026-12-24 22:06 build: feedback #4 - a cancelled row's Actions cell shows muted visible "No actions" instead of the dash and hidden "None"
+- 2026-12-24 22:06 tests needed: feedback #4 and #8 - __tests__/unit/app/account/cancelled.test.tsx line 59 expects getByText("None") on a cancelled row; it should expect the visible "No actions" text instead
+- 2026-12-24 22:06 build: feedback #8 - same change as #4: the cancelled row's Actions cell reads "No actions" in muted visible text
+- 2026-12-24 22:06 build: feedback #5 done by plan step 12
+- 2026-12-24 22:06 build: feedback #6 - the admin week card's cancelled session is sunken, and the doc comment says so
+- 2026-12-24 22:06 build: feedback #7 - CancelledBadge uses the muted tone, and Badge's comment says a cancelled session uses muted
+- 2026-12-24 22:18 gate: unit tests failed (fail streak 1)
+- 2026-12-24 22:20 tests: tests needed about feedback #4 and #8, cancelled.test.tsx expecting "None" on a cancelled row - done, it now expects the visible "No actions" text
+- 2026-12-24 22:30 decision: removed the UI round 2 advisory "Cancelled badge now shares the grey of Past and Full" from reviews/ui-2.md (Kit): overridden by feedback.md #7, which chose the muted tone
