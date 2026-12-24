@@ -21,3 +21,4 @@
 - 2026-12-24 21:55 tests needed: __tests__/a11y/admin.spec.ts expects "This session was cancelled." right after the cancel, which step 12 (feedback.md request 5) no longer shows; the test should expect only "Session cancelled." there and the banner after a reload
 - 2026-12-24 22:00 tests: tests needed about admin.spec.ts expecting "This session was cancelled." right after the cancel - done, it now expects only "Session cancelled." there and the banner after a reload
 - 2026-12-24 22:05 build: feedback #1 - HeldSpotPanel has one comment over the cancelled and started branches, saying both leave out children
+- 2026-12-24 22:06 build: feedback #2 - splitForSlotEdit in lib/admin/studio-rules.ts gives the kept, replaceable and booked split, used by updateSlot and removeSlot with no change in behaviour

@@ -76,6 +76,21 @@ export function keptBySlotEdit(session: {
 	return session.cancelledAt !== null || countsAsBooked(session._count);
 }
 
+/**
+ * Splits a slot's upcoming sessions for an edit: the ones it keeps, the ids it may replace, and how many kept ones are running
+ * (not cancelled) and so count as booked.
+ */
+export function splitForSlotEdit<
+	T extends { id: string; cancelledAt: Date | null; _count: { bookingDogs: number; waitlistEntries: number } },
+>(sessions: T[]): { kept: T[]; replaceableIds: string[]; bookedKept: number } {
+	const kept = sessions.filter(keptBySlotEdit);
+	return {
+		kept,
+		replaceableIds: sessions.filter((session) => !keptBySlotEdit(session)).map((session) => session.id),
+		bookedKept: kept.filter((session) => session.cancelledAt === null).length,
+	};
+}
+
 /** The cancel session dialog. Held dogs count as on the waitlist, and zero counts are left out. */
 export function cancelSessionDialogBody(className: string, startsAt: Date, booked: number, waitlisted: number): string {
 	const verb = (count: number) => (count === 1 ? "is" : "are");

@@ -19,7 +19,7 @@ import {
 	slotAddedMessage,
 	slotRemovedMessage,
 	slotSavedMessage,
-	keptBySlotEdit,
+	splitForSlotEdit,
 } from "@/lib/admin/studio-rules";
 import {
 	SLOT_CLASS_INVALID_MESSAGE,
@@ -204,9 +204,7 @@ export async function updateSlot(slotId: string, _prev: SlotFormResponse | undef
 				select: { id: true, startsAt: true, cancelledAt: true, _count: { select: { bookingDogs: true, waitlistEntries: true } } },
 			});
 			// A cancelled session is kept as a booked one is, or this edit would bring it back. Only running ones count as "booked".
-			const kept = upcoming.filter(keptBySlotEdit);
-			const bookedKept = kept.filter((session) => session.cancelledAt === null).length;
-			const replaceableIds = upcoming.filter((session) => !keptBySlotEdit(session)).map((session) => session.id);
+			const { kept, replaceableIds, bookedKept } = splitForSlotEdit(upcoming);
 			// Replaceable sessions have no Booking rows, so nothing references them.
 			if (replaceableIds.length > 0) await tx.classSession.deleteMany({ where: { id: { in: replaceableIds } } });
 			await tx.weeklySlot.update({
@@ -274,8 +272,7 @@ export async function removeSlot(slotId: string): Promise<ActionResponse> {
 				where: { demoSessionId, weeklySlotId: slotId, startsAt: { gt: now } },
 				select: { id: true, cancelledAt: true, _count: { select: { bookingDogs: true, waitlistEntries: true } } },
 			});
-			const replaceableIds = upcoming.filter((session) => !keptBySlotEdit(session)).map((session) => session.id);
-			const bookedKept = upcoming.filter((session) => keptBySlotEdit(session) && session.cancelledAt === null).length;
+			const { replaceableIds, bookedKept } = splitForSlotEdit(upcoming);
 			if (replaceableIds.length > 0) await tx.classSession.deleteMany({ where: { id: { in: replaceableIds } } });
 			// Booked and past sessions keep the slot's class, so the row is archived rather than deleted.
 			const remaining = await tx.classSession.count({ where: { weeklySlotId: slotId } });
