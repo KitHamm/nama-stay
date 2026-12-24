@@ -5,6 +5,12 @@ import { spotsLeft } from "@/lib/studio/timetable";
 /** How long a freed spot is held for the next dog in line. */
 export const HOLD_MS = 2 * 60 * 60 * 1000;
 
+/**
+ * The held-spot filter for a waitlist entry: one with a deadline is a held spot, past or not. Every count of taken spots
+ * uses it, so a held spot is counted the same way everywhere.
+ */
+export const HELD_SPOT_WHERE = { holdExpiresAt: { not: null } } as const;
+
 export const WAITLIST_JOIN_FAILED_MESSAGE = "We could not add your dogs to the waitlist. Try again in a moment.";
 export const WAITLIST_LEAVE_FAILED_MESSAGE = "We could not remove your dog from the waitlist. Try again in a moment.";
 export const HOLD_DECLINE_FAILED_MESSAGE = "We could not give up the spot. Try again in a moment.";

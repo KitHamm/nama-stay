@@ -16,7 +16,12 @@ import { spotsLeft } from "@/lib/studio/timetable";
 import { toError } from "@/lib/to-error";
 import { sendWaitlistEmails } from "@/lib/waitlist/send-waitlist-emails";
 import { noWaitlistEvents, settleSession, type WaitlistEvents } from "@/lib/waitlist/settle-session";
-import { HOLD_DECLINE_FAILED_MESSAGE, WAITLIST_JOIN_FAILED_MESSAGE, WAITLIST_LEAVE_FAILED_MESSAGE } from "@/lib/waitlist/waitlist-rules";
+import {
+	HELD_SPOT_WHERE,
+	HOLD_DECLINE_FAILED_MESSAGE,
+	WAITLIST_JOIN_FAILED_MESSAGE,
+	WAITLIST_LEAVE_FAILED_MESSAGE,
+} from "@/lib/waitlist/waitlist-rules";
 import { MAX_DOGS } from "@/lib/dogs/dog-rules";
 
 // Ids only in logs: never a dog's or owner's name.
@@ -90,7 +95,7 @@ export async function joinWaitlist(
 			if (booked > 0 || waiting > 0) return { kind: "refused", problem: { kind: "unjoinable" } };
 			// Only a full session has a waitlist. Held spots count as taken.
 			const bookedDogs = await tx.bookingDog.count({ where: { classSessionId: sessionId } });
-			const held = await tx.waitlistEntry.count({ where: { classSessionId: sessionId, holdExpiresAt: { not: null } } });
+			const held = await tx.waitlistEntry.count({ where: { classSessionId: sessionId, ...HELD_SPOT_WHERE } });
 			if (spotsLeft(classSession.capacity, bookedDogs + held) > 0) return { kind: "refused", problem: { kind: "spots-open" } };
 			// Dogs joined together share joinedAt, so the line goes by the dog lists' order.
 			await tx.waitlistEntry.createMany({

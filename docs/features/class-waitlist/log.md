@@ -25,4 +25,5 @@
 - 2026-12-24 18:13 build: feedback #1 - HeldSpotPanel shows the failure of whichever action answered last (claim by default, decline once its dialog is confirmed); the test part is for the test writer
 - 2026-12-24 18:13 build: feedback #11 - same change as #1, the decline failure now shows after a failed claim
 - 2026-12-24 18:13 tests needed: feedback #1 - `HeldSpotPanel` test: after a failed claim, a failed decline shows the decline's message, and a failed claim after a failed decline shows the claim's
+- 2026-12-24 18:13 build: feedback #4 - `HELD_SPOT_WHERE` is exported from `lib/waitlist/waitlist-rules.ts` and used in the two actions and the two DAL files
 - 2026-12-24 18:14 build: feedback #3 - `removeDogWithRetries` returns the finished outcomes only (type `RemoveResult`, narrowed by the `isFinished` type guard), and the unreachable retry branch in `removeDog` is gone

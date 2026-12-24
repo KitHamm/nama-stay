@@ -5,10 +5,10 @@ import { isRecordId } from "@/lib/bookings/booking-rules";
 import { addCalendarDays, londonDateOf, londonWallClockToUtc } from "@/lib/dates/london-time";
 import { prisma } from "@/lib/prisma";
 import { spotsLeft, TIMETABLE_DAYS } from "@/lib/studio/timetable";
-import { ownerPlaceOf, type OwnerPlace, WAITLIST_ORDER } from "@/lib/waitlist/waitlist-rules";
+import { HELD_SPOT_WHERE, ownerPlaceOf, type OwnerPlace, WAITLIST_ORDER } from "@/lib/waitlist/waitlist-rules";
 
 // A held spot takes a place like a booked dog: it counts in every spots-left figure until the job or a write ends it.
-const HELD_SPOT_COUNT = { where: { holdExpiresAt: { not: null } } } as const;
+const HELD_SPOT_COUNT = { where: HELD_SPOT_WHERE } as const;
 
 // The signed-in owner's bookings and the booking page's reads, from the session and never from input. Pages gate with
 // requireOwnerPage first, so a missing owner here is a bug: fail closed by throwing, as lib/dal/dogs.ts does.

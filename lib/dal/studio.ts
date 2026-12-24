@@ -5,7 +5,7 @@ import { prisma } from "@/lib/prisma";
 import { fillCount } from "@/lib/studio/fill-plan";
 import { generateOccurrences } from "@/lib/studio/generate-sessions";
 import { resolveTemplateSlots, STUDIO_TEMPLATE, type StudioClassType, type StudioInstructor } from "@/lib/studio/template";
-import { strongestPlace, type OwnerPlace } from "@/lib/waitlist/waitlist-rules";
+import { HELD_SPOT_WHERE, strongestPlace, type OwnerPlace } from "@/lib/waitlist/waitlist-rules";
 
 // Signed in (owner or admin): the visitor's own demo session's rows, filtered by the session's demoSessionId and never by
 // input. Signed out or expired: the template, computed in code, without touching the database. Same shape either way, so
@@ -98,7 +98,7 @@ export async function listUpcomingSessions(now: Date = new Date()): Promise<Time
 			classType: { select: { slug: true, name: true, durationMinutes: true, ownerAttends: true } },
 			instructor: { select: { slug: true, name: true } },
 			weeklySlot: { select: { slug: true } },
-			_count: { select: { bookingDogs: true, waitlistEntries: { where: { holdExpiresAt: { not: null } } } } },
+			_count: { select: { bookingDogs: true, waitlistEntries: { where: HELD_SPOT_WHERE } } },
 			// The signed-in login's own places only: an admin has none.
 			waitlistEntries: { where: { ownerUserId: user.id }, select: { holdExpiresAt: true } },
 		},

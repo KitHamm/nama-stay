@@ -20,6 +20,7 @@ import { isPrismaError, prisma } from "@/lib/prisma";
 import { siteUrl } from "@/lib/site/site-url";
 import { spotsLeft } from "@/lib/studio/timetable";
 import { toError } from "@/lib/to-error";
+import { HELD_SPOT_WHERE } from "@/lib/waitlist/waitlist-rules";
 import { sendWaitlistEmails } from "@/lib/waitlist/send-waitlist-emails";
 import { noWaitlistEvents, settleSession, type WaitlistEvents } from "@/lib/waitlist/settle-session";
 
@@ -100,7 +101,7 @@ export async function bookSession(
 			const waiting = await tx.waitlistEntry.count({ where: { classSessionId: sessionId, dogId: { in: dogIds } } });
 			if (already > 0 || waiting > 0) return { kind: "refused", problem: { kind: "unbookable" } };
 			const booked = await tx.bookingDog.count({ where: { classSessionId: sessionId } });
-			const held = await tx.waitlistEntry.count({ where: { classSessionId: sessionId, holdExpiresAt: { not: null } } });
+			const held = await tx.waitlistEntry.count({ where: { classSessionId: sessionId, ...HELD_SPOT_WHERE } });
 			const left = spotsLeft(classSession.capacity, booked + held);
 			if (left === 0) return { kind: "refused", problem: { kind: "full" } };
 			if (dogIds.length > left) {
