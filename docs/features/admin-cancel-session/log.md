@@ -26,3 +26,4 @@
 - 2026-12-24 22:06 build: feedback #4 - a cancelled row's Actions cell shows muted visible "No actions" instead of the dash and hidden "None"
 - 2026-12-24 22:06 tests needed: feedback #4 and #8 - __tests__/unit/app/account/cancelled.test.tsx line 59 expects getByText("None") on a cancelled row; it should expect the visible "No actions" text instead
 - 2026-12-24 22:06 build: feedback #8 - same change as #4: the cancelled row's Actions cell reads "No actions" in muted visible text
+- 2026-12-24 22:06 build: feedback #5 done by plan step 12
