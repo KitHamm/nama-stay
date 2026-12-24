@@ -2,18 +2,18 @@
 
 import { useActionState, useEffect, useRef, useState } from "react";
 import type { BookingFormResponse } from "@/app/actions/bookings";
+import { AlternativeSessions, type AlternativeSession } from "@/app/book/_components/AlternativeSessions";
+import { CancelledAlert } from "@/app/book/_components/CancelledAlert";
 import { DogCheckbox } from "@/app/book/_components/DogCheckbox";
 import { ResponseAlert } from "@/app/book/_components/ResponseAlert";
 import { StartedAlert } from "@/app/book/_components/StartedAlert";
 import { AlertBanner } from "@/components/ui/AlertBanner";
 import { Button } from "@/components/ui/Button";
 import { ButtonLink } from "@/components/ui/ButtonLink";
-import { Card } from "@/components/ui/Card";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { PawIcon } from "@/components/ui/icons";
 import { capacityHint, dogUnavailableReason } from "@/lib/bookings/booking-copy";
 import { problemOf, type BookingStatus } from "@/lib/bookings/booking-rules";
-import { bookSessionPath } from "@/lib/bookings/links";
 import { ACCOUNT_PATH } from "@/lib/bookings/flash";
 import type { BookingDogOption } from "@/lib/dal/bookings";
 import { timetableHref } from "@/lib/studio/timetable";
@@ -25,8 +25,8 @@ type BookingPanelProps = {
 	ownerAttends: boolean;
 	spotsLeft: number;
 	dogs: BookingDogOption[];
-	/** Only for the full state: other sessions of this class with spots. */
-	alternatives: { id: string; label: string; context: string }[];
+	/** For the full and cancelled states: other sessions of this class with spots. */
+	alternatives: AlternativeSession[];
 	bookAction: (previous: BookingFormResponse | undefined, formData: FormData) => Promise<BookingFormResponse>;
 	/** Joins the waitlist. Without it the full state offers no waitlist form. */
 	joinAction?: (previous: BookingFormResponse | undefined, formData: FormData) => Promise<BookingFormResponse>;
@@ -63,11 +63,13 @@ export function BookingPanel({
 	const joinProblem = problemOf(joinState);
 	// The action's answer wins when the re-render hasn't caught up with the page's state.
 	const view: BookingStatus =
-		bookProblem?.kind === "started" || joinProblem?.kind === "started"
-			? "started"
-			: bookProblem?.kind === "full" && status === "open" && joinProblem?.kind !== "spots-open"
-				? "full"
-				: status;
+		status === "cancelled" || bookProblem?.kind === "cancelled" || joinProblem?.kind === "cancelled"
+			? "cancelled"
+			: bookProblem?.kind === "started" || joinProblem?.kind === "started"
+				? "started"
+				: bookProblem?.kind === "full" && status === "open" && joinProblem?.kind !== "spots-open"
+					? "full"
+					: status;
 	// The selection survives a refusal. With JavaScript it is this state, and each box's defaultChecked follows it so the
 	// form reset after the action restores the ticks; without JavaScript the action's response carries it back and the
 	// server render ticks the boxes.
@@ -92,6 +94,7 @@ export function BookingPanel({
 		});
 	}
 
+	if (view === "cancelled") return <CancelledAlert ref={alertRef} className={className} alternatives={alternatives} />;
 	if (view === "started") return <StartedAlert ref={alertRef} />;
 
 	if (view === "no-dogs") {
@@ -162,22 +165,7 @@ export function BookingPanel({
 						)}
 					</form>
 				) : null}
-				{alternatives.length > 0 ? (
-					<Card as="div" flat>
-						<h3 className="text-lg">Other {className} sessions</h3>
-						<ul className="mt-3 grid gap-2">
-							{alternatives.map((alternative) => (
-								<li key={alternative.id} className="flex flex-wrap items-center justify-between gap-3">
-									<span>{alternative.label}</span>
-									<ButtonLink href={bookSessionPath(alternative.id)} variant="secondary" size="sm">
-										Book
-										<span className="sr-only"> {alternative.context}</span>
-									</ButtonLink>
-								</li>
-							))}
-						</ul>
-					</Card>
-				) : null}
+				<AlternativeSessions className={className} alternatives={alternatives} />
 			</>
 		);
 	}

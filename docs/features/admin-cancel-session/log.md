@@ -8,3 +8,4 @@
 - 2026-12-24 21:55 build: step 6 done as planned; the reads pass cancelled through, optional where the plan says optional
 - 2026-12-24 22:05 build: step 7 done as planned; the week card's Past badge and link are unchanged, and the cancelled week card keeps its sunken look only as before
 - 2026-12-24 22:10 build: step 8 done as planned; the Actions cell's ConfirmDialog is swapped for the dash only on a cancelled row
+- 2026-12-24 22:25 build: step 9 done as planned; the page's alternatives are mapped once and passed to both panels

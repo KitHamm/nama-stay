@@ -22,8 +22,21 @@ export default async function BookSessionPage({ params }: PageProps<"/book/[id]"
 	if (!session) notFound();
 	const now = new Date();
 	const dogs = await listBookingDogOptions(session.id, now);
-	const status = bookingStatus({ startsAt: session.startsAt, spotsLeft: session.spotsLeft, dogCount: dogs.length, now });
-	const alternatives = status === "full" ? await listAlternativeSessions(session, now) : [];
+	const status = bookingStatus({
+		startsAt: session.startsAt,
+		spotsLeft: session.spotsLeft,
+		dogCount: dogs.length,
+		now,
+		cancelled: session.cancelled,
+	});
+	// A cancelled session never shows a hold or "Your other dogs": the notice and the other sessions are the whole answer.
+	const over = status === "started" || status === "cancelled";
+	const alternatives = status === "full" || status === "cancelled" ? await listAlternativeSessions(session, now) : [];
+	const alternativeSessions = alternatives.map((s) => ({
+		id: s.id,
+		label: dayTimeLabel(s.startsAt),
+		context: sessionContext(session.classType.name, s.startsAt),
+	}));
 	// A dog with a held spot is claimed above the booking form; the rest get the usual form.
 	const holds: HeldSpot[] = [];
 	const others: BookingDogOption[] = [];
@@ -38,15 +51,17 @@ export default async function BookSessionPage({ params }: PageProps<"/book/[id]"
 		<BookPageFrame>
 			<BookingSummary session={session} />
 			<HeldSpotPanel
-				holds={status === "started" ? [] : holds}
+				holds={over ? [] : holds}
 				context={sessionContext(session.classType.name, session.startsAt)}
 				claimAction={claimSpots.bind(null, session.id)}
 				declineAction={declineSpots.bind(null, session.id)}
+				className={session.classType.name}
+				alternatives={alternativeSessions}
 			>
 				{/* One wrapper with or without a hold, so the panel isn't remounted when a hold comes or goes. */}
 				<div className="grid gap-5 empty:hidden">
-					{holds.length > 0 && others.length > 0 && status !== "started" ? <h2 className="text-2xl">Your other dogs</h2> : null}
-					{holds.length > 0 && others.length === 0 && status !== "started" ? null : (
+					{holds.length > 0 && others.length > 0 && !over ? <h2 className="text-2xl">Your other dogs</h2> : null}
+					{holds.length > 0 && others.length === 0 && !over ? null : (
 						<BookingPanel
 							hasHold={holds.length > 0}
 							status={status}
@@ -55,11 +70,7 @@ export default async function BookSessionPage({ params }: PageProps<"/book/[id]"
 							ownerAttends={session.classType.ownerAttends}
 							spotsLeft={session.spotsLeft}
 							dogs={others}
-							alternatives={alternatives.map((s) => ({
-								id: s.id,
-								label: dayTimeLabel(s.startsAt),
-								context: sessionContext(session.classType.name, s.startsAt),
-							}))}
+							alternatives={alternativeSessions}
 							bookAction={bookSession.bind(null, session.id)}
 							joinAction={joinWaitlist.bind(null, session.id)}
 						/>

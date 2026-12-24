@@ -3,6 +3,8 @@
 import { startTransition, useActionState, useEffect, useRef, useState, type ReactNode } from "react";
 import type { ActionResponse } from "@kithamm/action-response";
 import type { BookingFormResponse } from "@/app/actions/bookings";
+import type { AlternativeSession } from "@/app/book/_components/AlternativeSessions";
+import { CancelledAlert } from "@/app/book/_components/CancelledAlert";
 import { DogCheckbox } from "@/app/book/_components/DogCheckbox";
 import { ResponseAlert } from "@/app/book/_components/ResponseAlert";
 import { StartedAlert } from "@/app/book/_components/StartedAlert";
@@ -23,13 +25,25 @@ type HeldSpotPanelProps = {
 	declineAction: (dogIds: string[]) => Promise<ActionResponse>;
 	/** The usual booking panel, shown below the hold. */
 	children: ReactNode;
+	/** For the cancelled state, when a claim finds the session cancelled. */
+	className?: string;
+	/** For the cancelled state, when a claim finds the session cancelled. */
+	alternatives?: AlternativeSession[];
 };
 
 /**
  * The spots held for the owner's dogs: the dogs ticked, Claim spot and Decline. It is always rendered, even with no holds, so its
  * message survives when the hold it was about has gone.
  */
-export function HeldSpotPanel({ holds, context, claimAction, declineAction, children }: HeldSpotPanelProps) {
+export function HeldSpotPanel({
+	holds,
+	context,
+	claimAction,
+	declineAction,
+	children,
+	className = "",
+	alternatives = [],
+}: HeldSpotPanelProps) {
 	const [claimState, claimFormAction, claiming] = useActionState(claimAction, undefined);
 	const [declineState, declineDispatch, declining] = useActionState<ActionResponse | undefined, string[]>(
 		async (_previous, dogIds) => declineAction(dogIds),
@@ -54,6 +68,10 @@ export function HeldSpotPanel({ holds, context, claimAction, declineAction, chil
 	}, [declineState]);
 
 	// A claim that finds the session started has nothing else to offer: the started state is the whole answer.
+	// It leaves out children on purpose, or the notice would show twice.
+	if (problemOf(claimState)?.kind === "cancelled") {
+		return <CancelledAlert ref={alertRef} className={className} alternatives={alternatives} />;
+	}
 	if (problemOf(claimState)?.kind === "started") return <StartedAlert ref={alertRef} />;
 
 	// Show the failure of whichever action answered last, so a failed decline is not hidden by an older claim error.

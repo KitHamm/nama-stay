@@ -1,7 +1,8 @@
+import { CancelledBadge } from "@/components/CancelledBadge";
 import { Badge } from "@/components/ui/Badge";
 import { Card } from "@/components/ui/Card";
 import { Eyebrow } from "@/components/ui/Eyebrow";
-import { capacitySummary, longWhenLabel } from "@/lib/bookings/booking-copy";
+import { capacityLabel, capacitySummary, longWhenLabel } from "@/lib/bookings/booking-copy";
 import type { BookingSession } from "@/lib/dal/bookings";
 import { SPOTS_TONE, spotsStatus } from "@/lib/studio/timetable";
 
@@ -18,7 +19,7 @@ export function BookingSummary({ session }: { session: BookingSession }) {
 					</h2>
 				</div>
 				<div className="flex flex-wrap items-center gap-1.5">
-					<Badge tone={SPOTS_TONE[spots.status]}>{spots.label}</Badge>
+					{session.cancelled ? <CancelledBadge /> : <Badge tone={SPOTS_TONE[spots.status]}>{spots.label}</Badge>}
 					{session.classType.ownerAttends ? <Badge tone="accent">Owner joins</Badge> : null}
 				</div>
 			</div>
@@ -33,7 +34,11 @@ export function BookingSummary({ session }: { session: BookingSession }) {
 				</div>
 				<div className="flex gap-4">
 					<dt className="w-20 shrink-0 text-ink-muted">Capacity</dt>
-					<dd className="font-medium">{capacitySummary(session.capacity, session.spotsLeft, session.classType.ownerAttends)}</dd>
+					<dd className="font-medium">
+						{session.cancelled
+							? capacityLabel(session.capacity, session.classType.ownerAttends)
+							: capacitySummary(session.capacity, session.spotsLeft, session.classType.ownerAttends)}
+					</dd>
 				</div>
 			</dl>
 		</Card>
