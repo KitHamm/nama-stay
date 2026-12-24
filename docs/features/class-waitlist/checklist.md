@@ -1,6 +1,6 @@
 - [x] 1. Data model and migration
 - [x] 2. Rules, copy and flashes
-- [ ] 3. Locks, settling and emails
+- [x] 3. Locks, settling and emails
 - [ ] 4. Spots left and waitlist reads
 - [ ] 5. Booking and owner cancelling
 - [ ] 6. Removing a dog

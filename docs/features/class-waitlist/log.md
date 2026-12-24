@@ -1,3 +1,4 @@
 - 2026-12-24 15:09 kit: description agreed
 - 2026-12-24 15:16 spec: plan written
 - 2026-12-24 15:22 build: migration named by prisma as 20261224152228_class_waitlist
+- 2026-12-24 15:24 build: the generated Prisma client was stale after the migration, so `npx prisma generate` was run; step 3 needed it
