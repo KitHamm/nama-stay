@@ -54,3 +54,4 @@
 - 2026-12-24 18:54 plan problem: Kit asked in review for the held panel button to read "Claim spot" (feedback.md #19)
 - 2026-12-24 18:56 spec: plan updated for the plan problem about the held panel button reading "Claim spot" (feedback.md #19), step 18
 - 2026-12-24 19:01 build: step 18 done - the held panel's submit reads "Claim spot" and "Claiming…" while pending, and its doc comment says "Claim spot and Decline"; `npm run checks` passes
+- 2026-12-24 19:01 tests needed: `npm run test:silent` fails 7 tests in `__tests__/unit/app/book/_components/HeldSpotPanel.test.tsx` (six) and `__tests__/unit/app/book/page.test.tsx` "shows only the hold when every dog is held", all querying the old button name `/^Book/`; step 18 renamed it to "Claim spot" (plan's existing-tests table, step 18)
