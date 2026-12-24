@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/Button";
 import { ErrorSummary } from "@/components/ui/ErrorSummary";
 import { Field } from "@/components/ui/Field";
 import { Select } from "@/components/ui/Select";
-import { useAdminNotice } from "@/app/admin/classes/_components/AdminNotice";
+import { useAdminNotice } from "@/app/admin/_components/AdminNotice";
 import { RemoveSlotButton } from "@/app/admin/classes/_components/RemoveSlotButton";
 import { createSlot, updateSlot } from "@/app/actions/studio/slots";
 import { EARLIEST_START, LATEST_START, SLOT_NO_CLASS_TYPE_MESSAGE } from "@/lib/admin/studio-rules";

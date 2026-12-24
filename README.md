@@ -22,8 +22,8 @@ one-click demo sign-in, and a studio admin manages the timetable. No real data, 
 ## Running it locally
 
 1. `npm install`
-2. Copy `.env.example` to `.env` and fill it in.
-3. `docker compose up -d --wait postgres`, then `npm run migrate` and `npm run db:seed`.
+2. Copy `.env.example` to `.env.local` and fill it in.
+3. `docker compose --env-file .env.local up -d --wait postgres`, then `npm run migrate` and `npm run db:seed`.
 4. `npm run dev` (http://localhost:3000)
 
 Other commands: `npm run checks` (types and lint), `npm test`, `npm run test:integration`, `npm run build`.
@@ -55,7 +55,7 @@ Detail in [docs/feature-list.md](docs/feature-list.md).
 | contact-form               | MVP   | merged  | Rate-limited form to the inbox                               |
 | admin-timetable            | MVP   | merged  | Admin schedule and attendance                                |
 | demo-maintenance           | MVP   | merged  | Scheduled purge and reseed                                   |
-| waitlist                   | v1    | planned | Waitlist for full sessions                                   |
+| waitlist                   | v1    | merged  | Join, hold, claim and decline spots                          |
 | admin-cancel-session       | v1    | planned | Admin cancels a session                                      |
 | special-sessions           | v1    | planned | One-off dated sessions                                       |
 | gallery-page               | v1    | planned | Gallery with lightbox                                        |

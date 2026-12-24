@@ -28,6 +28,7 @@ model User {
   updatedAt     DateTime    @updatedAt
   dogs          Dog[]
   bookings      Booking[]
+  waitlistEntries WaitlistEntry[]
 
   // One owner and one admin per demo session: the role switch relies on there being exactly one "other" login.
   @@unique([demoSessionId, role])
@@ -49,6 +50,7 @@ model DemoSession {
   dogs          Dog[]
   bookings      Booking[]
   bookingDogs   BookingDog[]
+  waitlistEntries WaitlistEntry[]
   demoEmails    DemoEmail[]
   loginAttempts LoginAttempt[]
 
@@ -208,6 +210,7 @@ model ClassSession {
   updatedAt     DateTime     @updatedAt
   bookings      Booking[]
   bookingDogs   BookingDog[]
+  waitlistEntries WaitlistEntry[]
 
   // At most one session per slot per start time.
   @@unique([weeklySlotId, startsAt])
@@ -242,6 +245,7 @@ model Dog {
   createdAt     DateTime     @default(now())
   updatedAt     DateTime     @updatedAt
   bookingDogs   BookingDog[]
+  waitlistEntries WaitlistEntry[]
 
   // The owner's list, oldest first. Its leading column also serves as the demoSessionId index.
   @@index([demoSessionId, ownerUserId, createdAt])
@@ -294,6 +298,35 @@ model BookingDog {
   @@index([demoSessionId])
   @@index([bookingId])
   @@index([dogId])
+}
+
+// One dog waiting for a spot in a full session (class-waitlist), or, once holdExpiresAt is set, a freed spot held for
+// that dog. A held spot counts as taken everywhere. Rows are deleted when claimed, declined, left or lapsed: there is no
+// history. Only the visitor's owner login waits, never a studio regular, because a regular could never claim a spot.
+model WaitlistEntry {
+  id             String       @id @default(cuid())
+  demoSessionId  String
+  demoSession    DemoSession  @relation(fields: [demoSessionId], references: [id], onDelete: Cascade)
+  // NoAction, like BookingDog: a session with a waitlist is never deleted (admin edits keep it, as a booked one).
+  classSessionId String
+  classSession   ClassSession @relation(fields: [classSessionId], references: [id], onDelete: NoAction)
+  ownerUserId    String
+  ownerUser      User         @relation(fields: [ownerUserId], references: [id], onDelete: Cascade)
+  // NoAction: removing a dog deletes its entries first (app/actions/dogs.ts).
+  dogId          String
+  dog            Dog          @relation(fields: [dogId], references: [id], onDelete: NoAction)
+  // First come, first served. Dogs that joined together share it, and then go in the order the dogs are listed.
+  joinedAt       DateTime     @default(now())
+  // Null while waiting. Set when a spot is held for the dog: the moment the hold ends.
+  holdExpiresAt  DateTime?
+
+  @@unique([classSessionId, dogId])
+  // My bookings. Its leading column also serves as the demoSessionId index.
+  @@index([demoSessionId, ownerUserId])
+  @@index([ownerUserId])
+  @@index([dogId])
+  // The job that ends lapsed holds.
+  @@index([holdExpiresAt])
 }
 
 // One message the system "sent", stored rendered as a provider would receive it, so later class or dog edits never

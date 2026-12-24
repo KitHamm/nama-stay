@@ -66,10 +66,19 @@ describe("Accessibility statement", () => {
 });
 
 describe("FAQ", () => {
-	it("has seven questions, each a native disclosure", () => {
+	it("has eight questions, each a native disclosure", () => {
 		render(<FaqPage />);
-		expect(FAQ_ITEMS).toHaveLength(7);
-		expect(document.querySelectorAll("details")).toHaveLength(7);
+		expect(FAQ_ITEMS).toHaveLength(8);
+		expect(document.querySelectorAll("details")).toHaveLength(8);
+	});
+	it("answers what happens when a class is full", () => {
+		render(<FaqPage />);
+		expect(screen.getByText("What if a class is full?")).toBeInTheDocument();
+		expect(
+			screen.getByText(
+				"Join the waitlist. If a spot opens we hold it for your dog for two hours and write to you in the demo inbox. Your dog need not do anything.",
+			),
+		).toBeInTheDocument();
 	});
 	it("has no cancel question", () => {
 		render(<FaqPage />);

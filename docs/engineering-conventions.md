@@ -32,3 +32,9 @@ Tooling gotchas and decisions, added as they are found.
   path, route and digest but never headers. The error pages never show the error's message, digest or stack.
 - **`SOURCE_CODE_URL`:** read per request by `lib/site/source-code.ts`. The source links (footer, demo notice,
   accessibility statement) render only while it is set to an https URL.
+- **Lock order:** every write takes its locks in one order, so none can deadlock: the studio advisory lock (admin edits
+  only, `lib/admin/studio-locks.ts`), then session rows by id, then dog rows by id (`lib/bookings/session-locks.ts`).
+  Owner cancelling and dog removal lock sessions before dogs for this reason.
+- **Anything that frees a spot settles the waitlist:** it calls `settleSession` (or `settleSessions`) inside its
+  transaction, after its own change and under the session lock, and sends the returned emails only after the commit
+  (`lib/waitlist/send-waitlist-emails.ts`). A refused action still commits any settling, so it sends its emails too.

@@ -7,7 +7,7 @@ import { Checkbox } from "@/components/ui/Checkbox";
 import { ErrorSummary } from "@/components/ui/ErrorSummary";
 import { Field } from "@/components/ui/Field";
 import { TextArea } from "@/components/ui/TextArea";
-import { useAdminNotice } from "@/app/admin/classes/_components/AdminNotice";
+import { useAdminNotice } from "@/app/admin/_components/AdminNotice";
 import { createClassType, updateClassType } from "@/app/actions/studio/class-types";
 import type { ClassTypeFormResponse } from "@/lib/admin/class-type-form";
 import type { AdminClassType } from "@/lib/dal/admin";

@@ -5,6 +5,10 @@ import { isRecordId } from "@/lib/bookings/booking-rules";
 import { addCalendarDays, londonDateOf, londonWallClockToUtc } from "@/lib/dates/london-time";
 import { prisma } from "@/lib/prisma";
 import { spotsLeft, TIMETABLE_DAYS } from "@/lib/studio/timetable";
+import { HELD_SPOT_WHERE, ownerPlaceOf, type OwnerPlace, WAITLIST_ORDER } from "@/lib/waitlist/waitlist-rules";
+
+// A held spot takes a place like a booked dog: it counts in every spots-left figure until the job or a write ends it.
+const HELD_SPOT_COUNT = { where: HELD_SPOT_WHERE } as const;
 
 // The signed-in owner's bookings and the booking page's reads, from the session and never from input. Pages gate with
 // requireOwnerPage first, so a missing owner here is a bug: fail closed by throwing, as lib/dal/dogs.ts does.
@@ -39,7 +43,7 @@ export async function findBookingSession(id: string): Promise<BookingSession | n
 			classTypeId: true,
 			classType: { select: { slug: true, name: true, ownerAttends: true } },
 			instructor: { select: { name: true } },
-			_count: { select: { bookingDogs: true } },
+			_count: { select: { bookingDogs: true, waitlistEntries: HELD_SPOT_COUNT } },
 		},
 	});
 	if (!session) return null;
@@ -48,7 +52,7 @@ export async function findBookingSession(id: string): Promise<BookingSession | n
 		startsAt: session.startsAt,
 		endsAt: session.endsAt,
 		capacity: session.capacity,
-		spotsLeft: spotsLeft(session.capacity, session._count.bookingDogs),
+		spotsLeft: spotsLeft(session.capacity, session._count.bookingDogs + session._count.waitlistEntries),
 		classTypeId: session.classTypeId,
 		classType: session.classType,
 		instructor: session.instructor,
@@ -65,17 +69,27 @@ export async function findSessionIdBySlot(slotSlug: string, startsAt: Date): Pro
 	return session?.id ?? null;
 }
 
-export type BookingDogOption = OwnerDog & { alreadyBooked: boolean };
+export type BookingDogOption = OwnerDog & { alreadyBooked: boolean; place?: OwnerPlace };
 
-/** The owner's live dogs, oldest first, each marked when it is already in `classSessionId` (by any booking). */
-export async function listBookingDogOptions(classSessionId: string): Promise<BookingDogOption[]> {
+/**
+ * The owner's live dogs, oldest first, each marked when it is already in `classSessionId` (by any booking) and when it has
+ * a place on that session's waitlist.
+ */
+export async function listBookingDogOptions(classSessionId: string, now: Date = new Date()): Promise<BookingDogOption[]> {
 	const { demoSessionId, ownerUserId } = await ownerScope();
 	const dogs = await prisma.dog.findMany({
 		where: { demoSessionId, ownerUserId, removedAt: null },
 		orderBy: [{ createdAt: "asc" }, { id: "asc" }],
-		select: { ...OWNER_DOG_SELECT, bookingDogs: { where: { classSessionId }, select: { id: true } } },
+		select: {
+			...OWNER_DOG_SELECT,
+			bookingDogs: { where: { classSessionId }, select: { id: true } },
+			waitlistEntries: { where: { classSessionId }, select: { holdExpiresAt: true } },
+		},
 	});
-	return dogs.map(({ bookingDogs, ...dog }) => ({ ...dog, alreadyBooked: bookingDogs.length > 0 }));
+	return dogs.map(({ bookingDogs, waitlistEntries, ...dog }) => {
+		const place = waitlistEntries[0] ? ownerPlaceOf(waitlistEntries[0], now) : undefined;
+		return { ...dog, alreadyBooked: bookingDogs.length > 0, ...(place ? { place } : {}) };
+	});
 }
 
 /** Up to 3 other sessions of the same class with spots, from now to the end of the timetable's seven London days. */
@@ -93,13 +107,67 @@ export async function listAlternativeSessions(
 			startsAt: { gt: now, lt: end },
 		},
 		orderBy: [{ startsAt: "asc" }, { id: "asc" }],
-		select: { id: true, startsAt: true, capacity: true, _count: { select: { bookingDogs: true } } },
+		select: { id: true, startsAt: true, capacity: true, _count: { select: { bookingDogs: true, waitlistEntries: HELD_SPOT_COUNT } } },
 	});
 	// At most a week of one class: four rows, so filtering here is cheap.
 	return sessions
-		.filter((row) => spotsLeft(row.capacity, row._count.bookingDogs) > 0)
+		.filter((row) => spotsLeft(row.capacity, row._count.bookingDogs + row._count.waitlistEntries) > 0)
 		.slice(0, 3)
 		.map((row) => ({ id: row.id, startsAt: row.startsAt }));
+}
+
+export type OwnerWaitlistEntry = {
+	id: string;
+	sessionId: string;
+	startsAt: Date;
+	endsAt: Date;
+	className: string;
+	ownerAttends: boolean;
+	dog: { id: string; name: string; avatar: number };
+	place: { kind: "waiting"; number: number } | { kind: "held"; until: Date };
+};
+
+/** The owner's dogs waiting for, or holding a spot in, sessions that haven't started: soonest session first, then line order. */
+export async function listOwnerWaitlist(now: Date): Promise<OwnerWaitlistEntry[]> {
+	const { demoSessionId, ownerUserId } = await ownerScope();
+	const rows = await prisma.waitlistEntry.findMany({
+		where: { demoSessionId, ownerUserId, classSession: { startsAt: { gt: now } } },
+		orderBy: [{ classSession: { startsAt: "asc" } }, ...WAITLIST_ORDER],
+		select: {
+			id: true,
+			holdExpiresAt: true,
+			dog: { select: { id: true, name: true, avatar: true } },
+			classSession: {
+				select: {
+					id: true,
+					startsAt: true,
+					endsAt: true,
+					classType: { select: { name: true, ownerAttends: true } },
+					// The line: only waiting dogs have a number, held spots are not in it.
+					waitlistEntries: { where: { holdExpiresAt: null }, orderBy: WAITLIST_ORDER, select: { id: true } },
+				},
+			},
+		},
+	});
+	const entries: OwnerWaitlistEntry[] = [];
+	for (const row of rows) {
+		// A hold past its deadline is not shown: the job will end it.
+		const place = ownerPlaceOf(row, now);
+		if (!place) continue;
+		const { classSession } = row;
+		const number = classSession.waitlistEntries.findIndex((entry) => entry.id === row.id) + 1;
+		entries.push({
+			id: row.id,
+			sessionId: classSession.id,
+			startsAt: classSession.startsAt,
+			endsAt: classSession.endsAt,
+			className: classSession.classType.name,
+			ownerAttends: classSession.classType.ownerAttends,
+			dog: row.dog,
+			place: place.kind === "waiting" ? { kind: "waiting", number } : { kind: "held", until: place.until },
+		});
+	}
+	return entries;
 }
 
 export type OwnerBooking = {

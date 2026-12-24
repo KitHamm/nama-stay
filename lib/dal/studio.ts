@@ -5,6 +5,7 @@ import { prisma } from "@/lib/prisma";
 import { fillCount } from "@/lib/studio/fill-plan";
 import { generateOccurrences } from "@/lib/studio/generate-sessions";
 import { resolveTemplateSlots, STUDIO_TEMPLATE, type StudioClassType, type StudioInstructor } from "@/lib/studio/template";
+import { HELD_SPOT_WHERE, strongestPlace, type OwnerPlace } from "@/lib/waitlist/waitlist-rules";
 
 // Signed in (owner or admin): the visitor's own demo session's rows, filtered by the session's demoSessionId and never by
 // input. Signed out or expired: the template, computed in code, without touching the database. Same shape either way, so
@@ -59,8 +60,11 @@ export async function listInstructors(): Promise<StudioInstructor[]> {
 	});
 }
 
-/** A timetable session: its slot's slug (the signed-out Book link) and how many dogs are booked into it. */
-export type TimetableSession = UpcomingSession & { slotSlug: string; bookedDogs: number };
+/**
+ * A timetable session: its slot's slug (the signed-out Book link), how many spots are taken (booked dogs plus held spots),
+ * and, for a signed-in owner with a place in it, that place.
+ */
+export type TimetableSession = UpcomingSession & { slotSlug: string; bookedDogs: number; ownerPlace?: OwnerPlace["kind"] };
 
 /** Sessions starting after `now`, in time order. Signed out, they are computed from the template, with the fill plan's bookings. */
 export async function listUpcomingSessions(now: Date = new Date()): Promise<TimetableSession[]> {
@@ -94,12 +98,19 @@ export async function listUpcomingSessions(now: Date = new Date()): Promise<Time
 			classType: { select: { slug: true, name: true, durationMinutes: true, ownerAttends: true } },
 			instructor: { select: { slug: true, name: true } },
 			weeklySlot: { select: { slug: true } },
-			_count: { select: { bookingDogs: true } },
+			_count: { select: { bookingDogs: true, waitlistEntries: { where: HELD_SPOT_WHERE } } },
+			// The signed-in login's own places only: an admin has none.
+			waitlistEntries: { where: { ownerUserId: user.id }, select: { holdExpiresAt: true } },
 		},
 	});
-	return rows.map(({ weeklySlot, _count, ...session }) => ({
-		...session,
-		slotSlug: weeklySlot.slug,
-		bookedDogs: _count.bookingDogs,
-	}));
+	return rows.map(({ weeklySlot, _count, waitlistEntries, ...session }) => {
+		const ownerPlace = strongestPlace(waitlistEntries, now);
+		return {
+			...session,
+			slotSlug: weeklySlot.slug,
+			bookedDogs: _count.bookingDogs + _count.waitlistEntries,
+			// Only set when there is one: the signed-out and signed-in objects must have the same keys.
+			...(ownerPlace ? { ownerPlace } : {}),
+		};
+	});
 }

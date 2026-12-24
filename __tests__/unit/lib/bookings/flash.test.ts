@@ -36,6 +36,14 @@ describe("bookingFlashMessage", () => {
 		});
 	});
 
+	it("gives two identical flashes different cookie values that read the same, with no body added", () => {
+		const first = encodeBookingFlash({ kind: "left", dog: "Biscuit" });
+		const second = encodeBookingFlash({ kind: "left", dog: "Biscuit" });
+		expect(second).not.toBe(first);
+		expect(bookingFlashMessage(second)).toEqual(bookingFlashMessage(first));
+		expect(bookingFlashMessage(first)).toStrictEqual({ tone: "success", title: "Biscuit has left the waitlist." });
+	});
+
 	it("keeps names with angle brackets as plain text", () => {
 		const message = bookingFlashMessage(encodeBookingFlash({ kind: "booked", dogs: ["<b>x</b>"], className: "Doga", startsAt: AT }));
 		expect(message?.body).toContain("<b>x</b> is booked");

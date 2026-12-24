@@ -167,7 +167,7 @@ export function DogForm({ initial, saveAction, submitLabel, pendingLabel, remove
 								startTransition(() => dispatch({ kind: "remove" }));
 							}}
 						>
-							Upcoming bookings for this dog will be cancelled. Past bookings stay in your history.
+							Upcoming bookings and waitlist places for this dog will be cancelled. Past bookings stay in your history.
 						</ConfirmDialog>
 					) : null}
 				</div>

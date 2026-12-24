@@ -3,8 +3,38 @@ import { expect, type Page, type TestInfo } from "@playwright/test";
 
 export const WCAG_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 
+const TITLE_SETTLED_MS = 500;
+
+/**
+ * Waits for the page to have a title and for its <head> to stop changing. During a client navigation or refresh, Next
+ * takes the old <title> out a few milliseconds before the new one goes in, so seeing a title once isn't enough: a scan
+ * started then can land in the gap and report `document-title`.
+ */
+async function waitForSettledTitle(page: Page) {
+	await expect(page).toHaveTitle(/\S/);
+	await page.evaluate(
+		(quietMs) =>
+			new Promise<void>((resolve) => {
+				let timer: number | undefined;
+				const observer = new MutationObserver(restart);
+				function restart() {
+					window.clearTimeout(timer);
+					if (!document.title) return;
+					timer = window.setTimeout(() => {
+						observer.disconnect();
+						resolve();
+					}, quietMs);
+				}
+				observer.observe(document.head, { subtree: true, childList: true, characterData: true });
+				restart();
+			}),
+		TITLE_SETTLED_MS,
+	);
+}
+
 /** Fails on any axe violation, listing the rule, impact and offending selectors. */
 export async function expectNoViolations(page: Page) {
+	await waitForSettledTitle(page);
 	const results = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
 	const summary = results.violations.map((v) => ({
 		id: v.id,

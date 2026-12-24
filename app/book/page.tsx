@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 import { connection } from "next/server";
 import { notFound, redirect } from "next/navigation";
-import { AlertBanner } from "@/components/ui/AlertBanner";
-import { ButtonLink } from "@/components/ui/ButtonLink";
+import { StartedAlert } from "@/app/book/_components/StartedAlert";
 import { BookPageFrame } from "@/app/book/_components/BookPageFrame";
 import { BOOK_PATH, bookSessionPath, parseSlotLink } from "@/lib/bookings/links";
 import { requireOwnerPage } from "@/lib/dal";
@@ -27,12 +26,7 @@ export default async function BookBySlotPage({ searchParams }: PageProps<"/book"
 	if (link.startsAt.getTime() > new Date().getTime()) notFound();
 	return (
 		<BookPageFrame>
-			<AlertBanner tone="info" title="This session has already started." live={false}>
-				<p>Choose a later session from the timetable.</p>
-				<ButtonLink href="/timetable" variant="secondary" size="sm">
-					View timetable
-				</ButtonLink>
-			</AlertBanner>
+			<StartedAlert />
 		</BookPageFrame>
 	);
 }

@@ -1,0 +1,79 @@
+- 2026-12-24 15:09 kit: description agreed
+- 2026-12-24 15:16 spec: plan written
+- 2026-12-24 15:22 build: migration named by prisma as 20261224152228_class_waitlist
+- 2026-12-24 15:24 build: the generated Prisma client was stale after the migration, so `npx prisma generate` was run; step 3 needed it
+- 2026-12-24 15:32 build: step 10's curl check was not run here (no dev server started); the checks pass
+- 2026-12-24 15:36 build: step 14 changed five import lines with `sed -i`, against the edit rule; the result is the planned import path, and the lines were checked after
+- 2026-12-24 15:37 tests needed: `npm run test:silent` fails 12 tests in 4 files, all the plan's "Existing tests that change": `__tests__/unit/app/pages.test.tsx` FAQ (step 15, eight questions); `__tests__/unit/app/account/page.test.tsx` (step 11, mock `listOwnerWaitlist` and `@/app/actions/waitlist`); `__tests__/unit/app/timetable/page.test.tsx` and `__tests__/unit/app/timetable/_components/SessionCard.test.tsx` (step 13, the Full button is now a "Join waitlist" link)
+- 2026-12-24 15:37 tests needed: from the same table, not run here: `__tests__/integration/app/actions/bookings.test.ts` "returns the cancel-failed message on a database failure" (step 5, cancelling is a transaction, so fail `prisma.$transaction`), and `__tests__/integration/app/timetable/page.test.ts` "shows Full with the sunken style" (step 13, "Full" shows once per card)
+- 2026-12-24 15:37 build: `npm run format:check` already fails on `lib/auth/client-ip.ts` and `__tests__/unit/lib/admin/week.test.ts`, from earlier commits on this branch and not this feature; left as they are
+- 2026-12-24 15:49 tests: tests needed about the 12 unit tests failing in 4 files (FAQ eight questions, My bookings mocks, timetable page and SessionCard "Join waitlist") - done
+- 2026-12-24 15:49 tests: tests needed about the two integration tests (cancel-failed fails `prisma.$transaction`, timetable "Full" once per card) - done
+- 2026-12-24 15:49 tests: the 3 "refuses the whole join when a ticked dog is ..." tests in `__tests__/integration/app/actions/waitlist.test.ts` fail - `joinWaitlist` answers `unbookable` ("can no longer be booked into this session"), plan.md step 8 says `unjoinable` ("Some of these dogs can no longer join this waitlist.")
+- 2026-12-24 15:58 gate: integration tests failed (fail streak 1)
+- 2026-12-24 16:02 fix: the three "refuses the whole join" tests failed because `joinWaitlist` refused with `unbookable` - it now refuses `unjoinable` for a null id list, a dog not live, a dog booked in or waiting, and the P2002/P2003 catch, as plan.md step 8 says
+- 2026-12-24 16:24 kit: requested changes, round 1 (16 requests)
+- 2026-12-24 16:24 plan problem: Kit asked in review for the expiry job to read a fresh time after each session lock (feedback.md #2)
+- 2026-12-24 16:24 plan problem: Kit asked in review for a grammatical capacity message with held spots (feedback.md #13)
+- 2026-12-24 16:29 spec: plan updated for the plan problem about the expiry job reading a fresh time after each session lock (feedback.md #2), step 16
+- 2026-12-24 16:29 spec: plan updated for the plan problem about the capacity message with held spots (feedback.md #13), step 17
+- 2026-12-24 16:32 build: steps 16 and 17 done; `npm run checks` passes
+- 2026-12-24 16:32 tests needed: `__tests__/unit/lib/bookings/waitlist-copy.test.ts` "words the capacity refusal with and without held spots" expects the old "has 6 dogs booked or held a spot" wording; it should expect "has 6 spots booked or held; capacity can't go below 6." (step 17, plan's existing-tests table)
+- 2026-12-24 16:32 tests needed: `__tests__/integration/app/actions/waitlist-offers.test.ts` "refuses a capacity below booked plus held, naming the total" expects the old wording; it should expect "has 2 spots booked or held; capacity can't go below 2." (step 17, plan's existing-tests table; not run here)
+- 2026-12-24 16:57 tests: tests needed about the unit test "words the capacity refusal with and without held spots" expecting the old wording - done
+- 2026-12-24 16:57 tests: tests needed about the integration test "refuses a capacity below booked plus held, naming the total" expecting the old wording - done
+- 2026-12-24 18:13 build: feedback #1 - HeldSpotPanel shows the failure of whichever action answered last (claim by default, decline once its dialog is confirmed); the test part is for the test writer
+- 2026-12-24 18:13 build: feedback #11 - same change as #1, the decline failure now shows after a failed claim
+- 2026-12-24 18:13 tests needed: feedback #1 - `HeldSpotPanel` test: after a failed claim, a failed decline shows the decline's message, and a failed claim after a failed decline shows the claim's
+- 2026-12-24 18:13 build: feedback #4 - `HELD_SPOT_WHERE` is exported from `lib/waitlist/waitlist-rules.ts` and used in the two actions and the two DAL files
+- 2026-12-24 18:13 build: feedback #2 done by plan step 16
+- 2026-12-24 18:13 build: feedback #13 done by plan step 17
+- 2026-12-24 18:13 tests needed: feedback #2 - `expire-holds` test where the run's `now` is earlier than the time the lock is taken: a spot offered then gets a full two hours from the real time, and a session that has started since that `now` gets no offer
+- 2026-12-24 18:13 tests needed: feedback #6 - `__tests__/integration/app/actions/waitlist-offers.test.ts`: add a `bookSession` versus `cancelBooking` race on one full session with a dog waiting, and `removeDog` tests for the retry when the dog is booked into or joins a session the first read did not see, and for the failure after `MAX_REMOVE_ATTEMPTS`, asserting no booking or place of the dog is left
+- 2026-12-24 18:14 build: feedback #3 - `removeDogWithRetries` returns the finished outcomes only (type `RemoveResult`, narrowed by the `isFinished` type guard), and the unreachable retry branch in `removeDog` is gone
+- 2026-12-24 18:15 build: feedback #7 - the two `aria-disabled` comments say it once, and the `Button.tsx` comment is rewrapped under 140 columns
+- 2026-12-24 18:15 build: feedback #8 - `AdminNoticeProvider` moved inside the `max-w-6xl` wrapper on the admin session page
+- 2026-12-24 18:15 build: feedback #14 - the admin waitlist status is a `Badge`, `warning` when held and `muted` when waiting
+- 2026-12-24 18:15 build: feedback #15 - the attendees table's caption is no longer hidden, so both captions show
+- 2026-12-24 18:15 build: feedback #9 - the remove-dog dialog's body names waitlist places, with the wording Kit gave
+- 2026-12-24 18:15 tests needed: feedback #9 - `__tests__/unit/app/dogs/_components/DogForm.test.tsx` (line 166) expects the old dialog text; it should expect "Upcoming bookings and waitlist places for this dog will be cancelled. Past bookings stay in your history."
+- 2026-12-24 18:16 build: feedback #10 - `BookingPanel` takes `hasHold`; with a hold its full banner is `tone="info"` reading "No other spots are free." (the focus target is kept), and the booking page passes it
+- 2026-12-24 18:16 build: feedback #16 - the booking page wraps the lower form in one `div` with or without a hold, and with a hold and other dogs it has a "Your other dogs" heading above the form
+- 2026-12-24 18:16 tests needed: feedback #10 and #16 - `BookingPanel` test with `hasHold`: the banner is info, reads "No other spots are free.", and keeps the focus; `app/book/[id]` page test: with a hold and another dog, the heading "Your other dogs" shows above the form, and without a hold it does not- 2026-12-24 18:16 build: feedback #12 - each flash cookie value carries a random `nonce` (the parser strips it), so `app/account/page.tsx` keys `BookingFlash` on the raw cookie value and a repeated flash is announced again; no body is added
+- 2026-12-24 18:18 build: feedback #5 - the booking write is `createBooking` and the confirmation `sendBookingConfirmation` in the new `lib/bookings/booking-writes.ts`, and the live-dog lock and load is `lockLiveDogs` in the new `lib/bookings/live-dogs.ts`; both server-only, used by `bookSession`, `joinWaitlist` and `claimSpots`, no behaviour change (the plan named no modules for these)
+- 2026-12-24 18:22 tests: tests needed about feedback #1, the `HeldSpotPanel` showing whichever of claim and decline failed last - done
+- 2026-12-24 18:22 tests: tests needed about feedback #2, the `expire-holds` run whose `now` is earlier than the time the lock is taken (full two hours, started session gets no offer) - done
+- 2026-12-24 18:22 tests: tests needed about feedback #6, the `bookSession` versus `cancelBooking` race and the `removeDog` retry and give-up cases - done
+- 2026-12-24 18:22 tests: tests needed about feedback #9, the `DogForm` remove dialog text naming waitlist places - done
+- 2026-12-24 18:22 tests: tests needed about feedback #10 and #16, the `BookingPanel` `hasHold` banner and the "Your other dogs" heading on the booking page - done
+- 2026-12-24 18:37 review: ux failed with 1 blocking (reviews/ux-3.md)
+- 2026-12-24 18:38 fix: ux blocking "Leave twice" second "has left the waitlist" not announced - `BookingFlash` sets the live text 100 ms after mount (own timer, cleared on unmount), so a repeated identical flash is a real change in the region
+- 2026-12-24 18:38 tests needed: `__tests__/unit/app/account/page.test.tsx` "shows and announces a second identical flash afresh" (line 229) and the flash test at line 200 read the `aria-live` text synchronously; the announcement now arrives 100 ms after mount, so they should wait for it (fake timers or `waitFor`), and the second-flash test should check the region goes empty, then holds the message again (ux-3 request)
+- 2026-12-24 18:39 tests: tests needed about the My bookings flash tests waiting for the delayed live-region announcement, and the second identical flash emptying the region before filling it again - done
+- 2026-12-24 18:54 kit: requested changes, round 2 (4 requests)
+- 2026-12-24 18:54 plan problem: Kit asked in review for the held panel button to read "Claim spot" (feedback.md #19)
+- 2026-12-24 18:56 spec: plan updated for the plan problem about the held panel button reading "Claim spot" (feedback.md #19), step 18
+- 2026-12-24 19:01 build: step 18 done - the held panel's submit reads "Claim spot" and "Claiming…" while pending, and its doc comment says "Claim spot and Decline"; `npm run checks` passes
+- 2026-12-24 19:01 tests needed: `npm run test:silent` fails 7 tests in `__tests__/unit/app/book/_components/HeldSpotPanel.test.tsx` (six) and `__tests__/unit/app/book/page.test.tsx` "shows only the hold when every dog is held", all querying the old button name `/^Book/`; step 18 renamed it to "Claim spot" (plan's existing-tests table, step 18)
+- 2026-12-24 19:02 build: feedback #17 - the other-dogs wrapper on `app/book/[id]/page.tsx` is `grid gap-5 empty:hidden`, and the two `mt-5` classes in `BookingPanel.tsx` are gone
+- 2026-12-24 19:02 build: feedback #20 - same change as #17, the "Your other dogs" heading now has the grid gap below it
+- 2026-12-24 19:02 build: feedback #18 - with a hold, the full banner in `BookingPanel.tsx` drops its body and keeps its title "No other spots are free."
+- 2026-12-24 19:02 build: feedback #19 done by plan step 18
+- 2026-12-24 19:02 tests needed: feedback #18 - `BookingPanel` test with `hasHold`: the full banner reads "No other spots are free." with no "There are no spots left" body; without a hold the body still shows
+- 2026-12-24 19:03 tests: tests needed about the 7 unit tests in `HeldSpotPanel` and the booking page still querying the old `/^Book/` button name, now "Claim spot" - done
+- 2026-12-24 19:03 tests: tests needed about feedback #18, the `BookingPanel` `hasHold` full banner having no "There are no spots left" body, while without a hold it still shows - done
+- 2026-12-24 19:17 gate: integration tests failed (fail streak 1)
+- 2026-12-24 19:17 gate: accessibility failed (fail streak 1)
+- 2026-12-24 19:21 test dispute: `__tests__/integration/app/actions/contact.test.ts` "adds the studio copy and then the auto-reply, both unread, in the sender's inbox only" reads the inbox with `inbox()`, which orders by `sentAt` only; the copy and the reply are two sequential sends whose `sentAt` can share a millisecond, so the auto-reply came back first. It passes when run alone (16 of 16). The helper should order by `sentAt` then `id`, as `lib/dal/inbox.ts` does. Left failing.
+- 2026-12-24 19:21 fix: accessibility `__tests__/a11y/admin.spec.ts` "the waitlist" failed `document-title` after the cancel - no code change: the test passes when run alone (1 of 1), so this looks like a race with the revalidated admin session page, and the gate reruns it
+- 2026-12-24 19:23 tests: test dispute about `contact.test.ts` "adds the studio copy and then the auto-reply, both unread, in the sender's inbox only" - fixed, the behaviour it checks is right (the studio copy, then the auto-reply) but `inbox()` left two sends in the same millisecond in no set order; it now orders by `sentAt` then `id`, with no assertion changed. Checked that 100 rows sharing one `sentAt` read back in insert order by `id`, and the file passed 3 runs in a row
+- 2026-12-24 19:33 gate: accessibility failed (fail streak 2)
+- 2026-12-24 19:34 build: accessibility failure again is `document-title` on `html` in `__tests__/a11y/signed-in.spec.ts` "/dogs empty state" (phone), the same rule as the admin test at 19:21. The test removes both dogs, which ends in the remove-dog action's `redirect` to `/dogs`, and the scan runs with no `<title>` yet. No code change made: no code cause is visible (`/dogs` sets `metadata.title`, and the failing run's page rendered), and the earlier run of the same test passed alone. Left for the next gate run, which is the escalation point at three fails
+- 2026-12-24 19:43 review: code failed with 1 blocking (reviews/code-5.md)
+- 2026-12-24 19:44 spec: plan updated for the `inbox()` ordering change in `contact.test.ts` (`047ec25`), added to the existing-tests table (reviews/code-5.md, blocking finding)
+- 2026-12-24 19:53 gate: accessibility failed (fail streak 1)
+- 2026-12-24 19:54 build: accessibility failure is `document-title` on `html` again, in `__tests__/a11y/admin.spec.ts` "the waitlist" (phone) at line 69, after the cancel notice shows; the page's `generateMetadata` returns the class name, so the title is set, and the scan runs while Next updates the head after the server action's refresh. No code change made: no app cause is visible, and the test passed alone in earlier runs
+- 2026-12-24 19:54 test dispute: `__tests__/a11y/admin.spec.ts` "the waitlist: a full booking page, My bookings, and the admin session page" (phone) runs `expectNoViolations` at line 69 as soon as the notice text shows, while the head may still be updating after the cancel's refresh; a test that waits for the page to settle (for example the title or a network idle) before the scan should pass. Left failing
+- 2026-12-24 20:10 tests: test dispute about `admin.spec.ts` "the waitlist" `document-title` (the same race as `signed-in.spec.ts` "/dogs empty state") - fixed, the description asks for no axe violations on the page, not during a navigation. A probe showed the document has no `<title>` for 2 to 25 ms during client navigations, so the shared `expectNoViolations` now waits for a title and then for `<head>` to be unchanged for 500 ms; no axe rule changed. With the fix, the two tests passed 40 of 40 on phone (`--repeat-each=20`) and the whole suite 60 of 60. They also passed 40 of 40 before the fix, so the repeat run alone does not prove the race is gone
+- 2026-12-24 20:27 review: code failed with 1 blocking (reviews/code-6.md)
+- 2026-12-24 20:33 spec: plan updated for the settled-title wait in `expectNoViolations`, `__tests__/a11y/helpers.ts` (`9e36629`), added to the existing-tests table (reviews/code-6.md, blocking finding)

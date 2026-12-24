@@ -1,0 +1,18 @@
+- [x] 1. Data model and migration
+- [x] 2. Rules, copy and flashes
+- [x] 3. Locks, settling and emails
+- [x] 4. Spots left and waitlist reads
+- [x] 5. Booking and owner cancelling
+- [x] 6. Removing a dog
+- [x] 7. Class type and slot edits
+- [x] 8. Waitlist actions
+- [x] 9. Admin cancels a booking
+- [x] 10. The 5-minute job
+- [x] 11. My bookings: the Waitlist table
+- [x] 12. Booking page
+- [x] 13. Timetable card
+- [x] 14. Admin session page
+- [x] 15. FAQ and docs
+- [x] 16. The job reads the time after each lock (feedback request 2)
+- [x] 17. Capacity message with held spots (feedback request 13)
+- [x] 18. The held spot's button reads "Claim spot" (feedback request 19)

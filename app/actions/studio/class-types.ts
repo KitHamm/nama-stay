@@ -18,6 +18,7 @@ import {
 	STUDIO_SAVE_FAILED_MESSAGE,
 	capacityBelowBookedMessage,
 	classTypeRemovedMessage,
+	countsAsBooked,
 	duplicateClassNameMessage,
 	durationPastMidnightMessage,
 	endsByMidnight,
@@ -29,6 +30,9 @@ import { slugify, uniqueSlug } from "@/lib/admin/slug";
 import { prisma } from "@/lib/prisma";
 import { toError } from "@/lib/to-error";
 import { compareSlots } from "@/lib/studio/weekdays";
+import { sendWaitlistEmails } from "@/lib/waitlist/send-waitlist-emails";
+import { noWaitlistEvents, settleSessions, type WaitlistEvents } from "@/lib/waitlist/settle-session";
+import { ownerPlaceOf } from "@/lib/waitlist/waitlist-rules";
 
 const log = createLogger("classTypeActions");
 
@@ -46,6 +50,14 @@ async function nameTaken(tx: Pick<typeof prisma, "classType">, demoSessionId: st
 		select: { id: true },
 	});
 	return row !== null;
+}
+
+/**
+ * The spots a session's live holds take now. A lapsed hold isn't counted: settling ends it in the same transaction, so the
+ * spot it held is free, as the timetable already shows it.
+ */
+function liveHolds(entries: readonly { holdExpiresAt: Date | null }[], now: Date): number {
+	return entries.filter((entry) => ownerPlaceOf(entry, now)?.kind === "held").length;
 }
 
 export async function createClassType(_prev: ClassTypeFormResponse | undefined, formData: FormData): Promise<ClassTypeFormResponse> {
@@ -115,6 +127,8 @@ export async function updateClassType(
 	const now = new Date();
 
 	let outcome: Done<"classTypeId"> | Refused<ClassTypeFormResponse>;
+	// A raised capacity offers its new spots to each session's line. The emails go out once the change has committed.
+	let events: WaitlistEvents = noWaitlistEvents();
 	try {
 		outcome = await prisma.$transaction(async (tx): Promise<Done<"classTypeId"> | Refused<ClassTypeFormResponse>> => {
 			await lockStudio(tx, demoSessionId);
@@ -143,18 +157,32 @@ export async function updateClassType(
 			const upcoming = await tx.classSession.findMany({
 				where: { demoSessionId, classTypeId, startsAt: { gt: now } },
 				orderBy: [{ startsAt: "asc" }, { id: "asc" }],
-				select: { id: true, startsAt: true, _count: { select: { bookingDogs: true } } },
+				select: {
+					id: true,
+					startsAt: true,
+					_count: { select: { bookingDogs: true } },
+					waitlistEntries: { select: { holdExpiresAt: true } },
+				},
 			});
-			// The session with the most dogs; the earliest on a tie, since upcoming is in time order and only a larger count replaces it.
-			const mostBooked = upcoming.reduce<(typeof upcoming)[number] | undefined>(
-				(best, session) => (!best || session._count.bookingDogs > best._count.bookingDogs ? session : best),
+			// Booked dogs and live holds both take a spot.
+			const takenBy = (session: (typeof upcoming)[number]): number =>
+				session._count.bookingDogs + liveHolds(session.waitlistEntries, now);
+			// The session with the most spots taken; the earliest on a tie, since upcoming is in time order and only a larger count replaces it.
+			const mostTaken = upcoming.reduce<(typeof upcoming)[number] | undefined>(
+				(best, session) => (!best || takenBy(session) > takenBy(best) ? session : best),
 				undefined,
 			);
-			if (mostBooked && mostBooked._count.bookingDogs > data.capacity) {
+			if (mostTaken && takenBy(mostTaken) > data.capacity) {
 				return {
 					ok: false,
 					reason: "capacity below booked",
-					response: fieldRefusal({ capacity: capacityBelowBookedMessage(mostBooked.startsAt, mostBooked._count.bookingDogs) }),
+					response: fieldRefusal({
+						capacity: capacityBelowBookedMessage(
+							mostTaken.startsAt,
+							mostTaken._count.bookingDogs,
+							liveHolds(mostTaken.waitlistEntries, now),
+						),
+					}),
 				};
 			}
 			await tx.classType.update({ where: { id: classTypeId }, data });
@@ -167,12 +195,20 @@ export async function updateClassType(
 			}
 			if (current.durationMinutes !== data.durationMinutes) {
 				// Prisma's updateMany can't compute from another column. @updatedAt isn't set by raw SQL, so it is set here.
-				// The ::int cast gives make_interval the int argument it takes.
-				const unbookedIds = upcoming.filter((session) => session._count.bookingDogs === 0).map((session) => session.id);
+				// The ::int cast gives make_interval the int argument it takes. A session with a waitlist counts as booked and keeps
+				// its old end, as it keeps its old time when a slot is edited.
+				const unbookedIds = upcoming
+					.filter(
+						(session) =>
+							!countsAsBooked({ bookingDogs: session._count.bookingDogs, waitlistEntries: session.waitlistEntries.length }),
+					)
+					.map((session) => session.id);
 				if (unbookedIds.length > 0) {
 					await tx.$executeRaw`UPDATE "ClassSession" SET "endsAt" = "startsAt" + make_interval(mins => ${data.durationMinutes}::int), "updatedAt" = NOW() WHERE id = ANY(${unbookedIds})`;
 				}
 			}
+			// Settling offers the spots a raised capacity freed, session by session, and ends any lapsed holds.
+			events = await settleSessions(tx, { demoSessionId, sessionIds: upcoming.map((session) => session.id), now });
 			return { ok: true, message: CLASS_TYPE_SAVED_MESSAGE, classTypeId };
 		});
 	} catch (error) {
@@ -184,6 +220,7 @@ export async function updateClassType(
 		log.warn("Refused class type edit", { userId, classTypeId, reason: outcome.reason });
 		return outcome.response;
 	}
+	await sendWaitlistEmails(demoSessionId, events);
 	log.info("Saved class type", { userId, classTypeId });
 	revalidateStudio();
 	return ok(outcome.message);

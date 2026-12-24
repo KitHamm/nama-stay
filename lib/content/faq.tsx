@@ -37,6 +37,11 @@ export const FAQ_ITEMS: readonly FaqItem[] = [
 		answer: "Adult dogs need up-to-date vaccinations and flea and worm treatment. Puppies may join after their second vaccination.",
 	},
 	{
+		id: "full-class",
+		question: "What if a class is full?",
+		answer: "Join the waitlist. If a spot opens we hold it for your dog for two hours and write to you in the demo inbox. Your dog need not do anything.",
+	},
+	{
 		id: "real-studio",
 		question: "Is Nama-Stay a real studio?",
 		answer: (

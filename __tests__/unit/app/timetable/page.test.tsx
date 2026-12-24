@@ -169,13 +169,28 @@ describe("TimetablePage", () => {
 		expect(url.searchParams.get("next")).toBe("/book?slot=doga-slot&at=2026-12-20T09%3A30%3A00.000Z");
 	});
 
-	it("shows a disabled Full button, with no link, on a full session", async () => {
+	it("offers Join waitlist, not Book, on a full session, through sign-in when signed out", async () => {
 		listUpcomingSessions.mockResolvedValue([make("doga", "Doga", "2026-12-20T09:30:00Z", 8)]);
 		await renderPage();
-		const button = screen.getByRole("button", { name: /^Full/ });
-		expect(button).toHaveAttribute("aria-disabled", "true");
-		expect(button).toHaveAccessibleName("Full: Doga, Sun 20 Dec at 09:30");
+		const link = screen.getByRole("link", { name: /^Join waitlist\s?Doga, Sun 20 Dec at 09:30$/ });
+		const url = new URL(link.getAttribute("href")!, "http://localhost");
+		expect(url.pathname).toBe("/sign-in");
+		expect(url.searchParams.get("next")).toBe("/book?slot=doga-slot&at=2026-12-20T09%3A30%3A00.000Z");
 		expect(screen.queryByRole("link", { name: /^Book/ })).not.toBeInTheDocument();
+		expect(screen.queryByRole("button", { name: /^Full/ })).not.toBeInTheDocument();
+	});
+
+	it.each([
+		["held", "Claim spot"],
+		["waiting", "On waitlist"],
+	] as const)("shows the owner's %s place on a full session as %s", async (ownerPlace, name) => {
+		getSignedInUser.mockResolvedValue({ id: "u", role: "OWNER", demoSessionId: "d" });
+		listUpcomingSessions.mockResolvedValue([{ ...make("doga", "Doga", "2026-12-20T09:30:00Z", 8), ownerPlace }]);
+		await renderPage();
+		expect(screen.getByRole("link", { name: new RegExp(`^${name}\\s?Doga`) })).toHaveAttribute(
+			"href",
+			`/book/${encodeURIComponent("doga-2026-12-20T09:30:00Z")}`,
+		);
 	});
 
 	it("announces the result politely: all sessions, one session for a class, none", async () => {

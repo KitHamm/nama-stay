@@ -89,8 +89,9 @@ describe("timetable page against the database", () => {
 		const html = await pageHtml();
 		const count = cardLabels(html).length;
 		expect(count).toBeGreaterThan(0);
-		// Each full card has the Full badge and the disabled Full button.
-		expect(html.match(/>Full</g)).toHaveLength(count * 2);
+		// Each full card has the Full badge and a Join waitlist link.
+		expect(html.match(/>Full</g)).toHaveLength(count);
+		expect(html.match(/>Join waitlist</g)).toHaveLength(count);
 		expect(html.match(/<article [^>]*bg-surface-sunken/g)).toHaveLength(count);
 	});
 

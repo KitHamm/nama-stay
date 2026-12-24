@@ -5,6 +5,7 @@ import { isDalError, requireAdmin } from "@/lib/dal";
 import { isRecordId } from "@/lib/bookings/booking-rules";
 import { prisma } from "@/lib/prisma";
 import { compareSlots } from "@/lib/studio/weekdays";
+import { WAITLIST_ORDER } from "@/lib/waitlist/waitlist-rules";
 
 // Every read here is scoped to the admin's own demo session, from the session and never from input. Pages gate with
 // requireAdminPage first, so a missing admin here is a bug: fail closed by throwing.
@@ -55,11 +56,22 @@ export async function getAdminSessionRange(): Promise<{ first: Date; last: Date 
 
 export type AdminAttendee = {
 	id: string;
+	/** The booking the row's dog is on: cancelling it cancels every dog listed in bookingDogNames. */
+	bookingId: string;
 	ownerName: string;
 	dogName: string;
+	bookingDogNames: string[];
 	breed: string;
 	notes: string | null;
 	attendance: Attendance | null;
+};
+
+export type AdminWaitlistRow = {
+	id: string;
+	ownerName: string;
+	dogName: string;
+	/** Set for a spot held for the dog; null while it waits in line. */
+	heldUntil: Date | null;
 };
 
 export type AdminSessionDetail = {
@@ -70,6 +82,8 @@ export type AdminSessionDetail = {
 	className: string;
 	instructorName: string;
 	attendees: AdminAttendee[];
+	/** Held spots first, then the line; each in line order. */
+	waitlist: AdminWaitlistRow[];
 };
 
 /**
@@ -92,15 +106,37 @@ export const findAdminSession = cache(async (id: string): Promise<AdminSessionDe
 				orderBy: [{ booking: { createdAt: "asc" } }, { dog: { name: "asc" } }, { id: "asc" }],
 				select: {
 					id: true,
+					bookingId: true,
 					attendance: true,
 					dog: {
 						select: { name: true, breed: true, notes: true, ownerName: true, ownerUser: { select: { name: true } } },
 					},
 				},
 			},
+			waitlistEntries: {
+				orderBy: WAITLIST_ORDER,
+				select: {
+					id: true,
+					holdExpiresAt: true,
+					dog: { select: { name: true } },
+					ownerUser: { select: { name: true } },
+				},
+			},
 		},
 	});
 	if (!session) return null;
+	const dogNamesByBooking = new Map<string, string[]>();
+	for (const row of session.bookingDogs) {
+		const names = dogNamesByBooking.get(row.bookingId) ?? [];
+		names.push(row.dog.name);
+		dogNamesByBooking.set(row.bookingId, names);
+	}
+	const waitlistRows = session.waitlistEntries.map((entry) => ({
+		id: entry.id,
+		ownerName: entry.ownerUser.name,
+		dogName: entry.dog.name,
+		heldUntil: entry.holdExpiresAt,
+	}));
 	return {
 		id: session.id,
 		startsAt: session.startsAt,
@@ -111,12 +147,15 @@ export const findAdminSession = cache(async (id: string): Promise<AdminSessionDe
 		// Removed dogs stay listed: their past bookings still reference them.
 		attendees: session.bookingDogs.map((row) => ({
 			id: row.id,
+			bookingId: row.bookingId,
+			bookingDogNames: dogNamesByBooking.get(row.bookingId) ?? [row.dog.name],
 			ownerName: row.dog.ownerUser?.name ?? row.dog.ownerName ?? "",
 			dogName: row.dog.name,
 			breed: row.dog.breed,
 			notes: row.dog.notes,
 			attendance: row.attendance,
 		})),
+		waitlist: [...waitlistRows.filter((row) => row.heldUntil !== null), ...waitlistRows.filter((row) => row.heldUntil === null)],
 	};
 });
 

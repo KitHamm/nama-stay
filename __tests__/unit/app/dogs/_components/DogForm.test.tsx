@@ -163,7 +163,9 @@ describe("DogForm", () => {
 		const { removeAction } = renderEdit();
 		await userEvent.click(screen.getByRole("button", { name: "Remove dog" }));
 		const dialog = screen.getByRole("dialog", { name: "Remove Biscuit?" });
-		expect(dialog).toHaveTextContent("Upcoming bookings for this dog will be cancelled. Past bookings stay in your history.");
+		expect(dialog).toHaveTextContent(
+			"Upcoming bookings and waitlist places for this dog will be cancelled. Past bookings stay in your history.",
+		);
 		await userEvent.click(screen.getByRole("button", { name: "Keep dog" }));
 		expect(removeAction).not.toHaveBeenCalled();
 	});

@@ -1,5 +1,6 @@
 import type { Weekday } from "@/lib/prisma";
 import { formatLondonTime, londonDateOf } from "@/lib/dates/london-time";
+import { deadlineLabel, heldForLabel, joinNames } from "@/lib/bookings/booking-copy";
 import { shortDateLabel } from "@/lib/studio/timetable";
 import { WEEKDAY_LABELS, minutesOfDay } from "@/lib/studio/weekdays";
 
@@ -47,6 +48,25 @@ export const CLASS_TYPE_SAVED_MESSAGE = "Class type saved.";
 export const ATTENDANCE_NOT_OPEN_MESSAGE = "Attendance opens when the session starts.";
 export const ATTENDANCE_GONE_MESSAGE = "This dog is no longer booked into this session.";
 export const ATTENDANCE_SAVE_FAILED_MESSAGE = "We could not save attendance. Try again.";
+export const ADMIN_CANCEL_GONE_MESSAGE = "This booking was already cancelled.";
+export const ADMIN_CANCEL_STARTED_MESSAGE = "This session has already started, so its bookings can't be cancelled.";
+export const ADMIN_CANCEL_FAILED_MESSAGE = "We could not cancel this booking. Try again in a moment.";
+
+/** A session edits must leave alone: a dog is booked into it, or is on its waitlist (waiting or held). */
+export function countsAsBooked(count: { bookingDogs: number; waitlistEntries: number }): boolean {
+	return count.bookingDogs > 0 || count.waitlistEntries > 0;
+}
+
+/** "Booking cancelled. A spot is held for Biscuit until 16:30." The second sentence only when a spot was offered. */
+export function bookingCancelledMessage(offer: { dogNames: readonly string[]; deadline: Date } | undefined, now: Date): string {
+	if (!offer) return "Booking cancelled.";
+	return `Booking cancelled. ${heldForLabel(offer.dogNames)} until ${deadlineLabel(offer.deadline, now)}.`;
+}
+
+/** The admin's cancel dialog: the owner and every dog on the booking. */
+export function adminCancelDialogBody(ownerName: string, dogNames: readonly string[]): string {
+	return `${ownerName}'s booking for ${joinNames(dogNames)}. The whole booking is cancelled. This cannot be undone.`;
+}
 
 /** Whether a session starting at `startTime` and lasting `durationMinutes` ends by 23:59 London time. */
 export function endsByMidnight(startTime: string, durationMinutes: number): boolean {
@@ -57,10 +77,15 @@ export function duplicateClassNameMessage(name: string): string {
 	return `There is already a class type called ${name}.`;
 }
 
-/** "Fri 25 Dec, 18:00 has 5 dogs booked; capacity can't go below 5." ("1 dog" when 1). */
-export function capacityBelowBookedMessage(startsAt: Date, booked: number): string {
+/**
+ * "Fri 25 Dec, 18:00 has 5 dogs booked; capacity can't go below 5." ("1 dog" when 1). Held spots count too, so once
+ * there are any it counts spots: "has 8 spots booked or held".
+ */
+export function capacityBelowBookedMessage(startsAt: Date, booked: number, held = 0): string {
 	const when = `${shortDateLabel(londonDateOf(startsAt))}, ${formatLondonTime(startsAt)}`;
-	return `${when} has ${booked} ${booked === 1 ? "dog" : "dogs"} booked; capacity can't go below ${booked}.`;
+	if (held === 0) return `${when} has ${booked} ${booked === 1 ? "dog" : "dogs"} booked; capacity can't go below ${booked}.`;
+	const total = booked + held;
+	return `${when} has ${total} ${total === 1 ? "spot" : "spots"} booked or held; capacity can't go below ${total}.`;
 }
 
 export function durationPastMidnightMessage(weekday: Weekday, startTime: string): string {

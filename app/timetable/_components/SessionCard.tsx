@@ -1,25 +1,39 @@
 import { Badge } from "@/components/ui/Badge";
-import { Button } from "@/components/ui/Button";
 import { ButtonLink } from "@/components/ui/ButtonLink";
 import type { UpcomingSession } from "@/lib/dal/studio";
 import { formatLondonTime } from "@/lib/dates/london-time";
+import type { OwnerPlace } from "@/lib/waitlist/waitlist-rules";
 import { SPOTS_TONE, spotsStatus } from "@/lib/studio/timetable";
 
 type SessionCardProps = {
 	session: UpcomingSession;
 	dayLabel: string;
 	spotsLeft: number;
-	/** Where Book goes. Without it the card shows no Book or Full button. */
+	/** Where the card's button goes. Without it the card shows no button. */
 	bookHref?: string;
+	/** The signed-in owner's place in this session: a held spot, or a place on the waitlist. */
+	ownerPlace?: OwnerPlace["kind"];
 };
 
-/** One session on the timetable: its time, class, instructor, how many spots are left, and Book (or a disabled Full). */
-export function SessionCard({ session, dayLabel, spotsLeft, bookHref }: SessionCardProps) {
+/**
+ * One session on the timetable: its time, class, instructor, how many spots are left, and its one button. A full session
+ * offers the waitlist; a spot held for the owner is claimed.
+ */
+export function SessionCard({ session, dayLabel, spotsLeft, bookHref, ownerPlace }: SessionCardProps) {
 	const start = formatLondonTime(session.startsAt);
 	const end = formatLondonTime(session.endsAt);
 	const spots = spotsStatus(spotsLeft);
 	const full = spots.status === "full";
 	const context = `${session.classType.name}, ${dayLabel} at ${start}`;
+	// A held spot is claimed whether or not the session is full, since a held spot counts as taken.
+	const action =
+		ownerPlace === "held"
+			? { label: "Claim spot", secondary: false }
+			: full && ownerPlace === "waiting"
+				? { label: "On waitlist", secondary: true }
+				: full
+					? { label: "Join waitlist", secondary: true }
+					: { label: "Book", secondary: false };
 	return (
 		<article
 			aria-label={context}
@@ -35,13 +49,15 @@ export function SessionCard({ session, dayLabel, spotsLeft, bookHref }: SessionC
 				<Badge tone={SPOTS_TONE[spots.status]}>{spots.label}</Badge>
 				{session.classType.ownerAttends ? <Badge tone="accent">Owner joins</Badge> : null}
 			</div>
-			{bookHref === undefined ? null : full ? (
-				<Button variant="secondary" size="sm" aria-disabled="true" className="mt-1 justify-self-start">
-					Full<span className="sr-only">: {context}</span>
-				</Button>
-			) : (
-				<ButtonLink href={bookHref} size="sm" className="mt-1 justify-self-start">
-					Book<span className="sr-only"> {context}</span>
+			{bookHref === undefined ? null : (
+				<ButtonLink
+					href={bookHref}
+					variant={action.secondary ? "secondary" : undefined}
+					size="sm"
+					className="mt-1 justify-self-start"
+				>
+					{action.label}
+					<span className="sr-only"> {context}</span>
 				</ButtonLink>
 			)}
 		</article>

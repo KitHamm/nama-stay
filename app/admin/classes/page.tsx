@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { AdminHeader } from "@/app/admin/_components/AdminHeader";
-import { AdminNoticeProvider } from "@/app/admin/classes/_components/AdminNotice";
+import { AdminNoticeProvider } from "@/app/admin/_components/AdminNotice";
 import { ClassTypesPanel } from "@/app/admin/classes/_components/ClassTypesPanel";
 import { SchedulePanel } from "@/app/admin/classes/_components/SchedulePanel";
 import { Tabs } from "@/components/ui/Tabs";
