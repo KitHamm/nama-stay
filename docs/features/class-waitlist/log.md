@@ -26,4 +26,7 @@
 - 2026-12-24 18:13 build: feedback #11 - same change as #1, the decline failure now shows after a failed claim
 - 2026-12-24 18:13 tests needed: feedback #1 - `HeldSpotPanel` test: after a failed claim, a failed decline shows the decline's message, and a failed claim after a failed decline shows the claim's
 - 2026-12-24 18:13 build: feedback #4 - `HELD_SPOT_WHERE` is exported from `lib/waitlist/waitlist-rules.ts` and used in the two actions and the two DAL files
+- 2026-12-24 18:13 build: feedback #2 done by plan step 16
+- 2026-12-24 18:13 build: feedback #13 done by plan step 17
+- 2026-12-24 18:13 tests needed: feedback #2 - `expire-holds` test where the run's `now` is earlier than the time the lock is taken: a spot offered then gets a full two hours from the real time, and a session that has started since that `now` gets no offer
 - 2026-12-24 18:14 build: feedback #3 - `removeDogWithRetries` returns the finished outcomes only (type `RemoveResult`, narrowed by the `isFinished` type guard), and the unreachable retry branch in `removeDog` is gone
