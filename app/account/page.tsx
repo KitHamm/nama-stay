@@ -3,22 +3,24 @@ import { cookies } from "next/headers";
 import { BookingFlash } from "@/app/account/_components/BookingFlash";
 import { PastBookings, type PastRow } from "@/app/account/_components/PastBookings";
 import { UpcomingBookings, type UpcomingRow } from "@/app/account/_components/UpcomingBookings";
+import { WaitlistTable, type WaitlistRow } from "@/app/account/_components/WaitlistTable";
 import { ButtonLink } from "@/components/ui/ButtonLink";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { CalendarIcon, PlusIcon } from "@/components/ui/icons";
 import { PageHeader } from "@/components/ui/PageHeader";
-import { cancelDialogBody, sessionContext, shortWhenLabel } from "@/lib/bookings/booking-copy";
+import { cancelDialogBody, deadlineLabel, sessionContext, shortWhenLabel } from "@/lib/bookings/booking-copy";
 import { pastStatus } from "@/lib/bookings/booking-rules";
 import { BOOKING_FLASH_COOKIE, bookingFlashMessage } from "@/lib/bookings/flash";
+import { bookSessionPath } from "@/lib/bookings/links";
 import { requireOwnerPage } from "@/lib/dal";
-import { listOwnerBookings } from "@/lib/dal/bookings";
+import { listOwnerBookings, listOwnerWaitlist } from "@/lib/dal/bookings";
 
 export const metadata: Metadata = { title: "My bookings" };
 
 export default async function AccountPage() {
 	const session = await requireOwnerPage("/account");
 	const now = new Date();
-	const [{ upcoming, past }, cookieStore] = await Promise.all([listOwnerBookings(now), cookies()]);
+	const [{ upcoming, past }, waitlist, cookieStore] = await Promise.all([listOwnerBookings(now), listOwnerWaitlist(now), cookies()]);
 	const flash = bookingFlashMessage(cookieStore.get(BOOKING_FLASH_COOKIE)?.value);
 	const upcomingRows: UpcomingRow[] = upcoming.map((booking) => ({
 		id: booking.id,
@@ -33,6 +35,17 @@ export default async function AccountPage() {
 			booking.startsAt,
 			booking.dogs.map((dog) => dog.name),
 		),
+	}));
+	const waitlistRows: WaitlistRow[] = waitlist.map((entry) => ({
+		id: entry.id,
+		className: entry.className,
+		ownerAttends: entry.ownerAttends,
+		when: shortWhenLabel(entry.startsAt, entry.endsAt),
+		context: `${entry.dog.name}, ${sessionContext(entry.className, entry.startsAt)}`,
+		dog: entry.dog,
+		status:
+			entry.place.kind === "waiting" ? `Number ${entry.place.number} in line` : `Held until ${deadlineLabel(entry.place.until, now)}`,
+		claimHref: entry.place.kind === "held" ? bookSessionPath(entry.sessionId) : null,
 	}));
 	const pastRows: PastRow[] = past.map((booking) => ({
 		id: booking.id,
@@ -74,6 +87,7 @@ export default async function AccountPage() {
 							When you book a session it will appear here. The timetable shows the next seven days.
 						</EmptyState>
 					)}
+					{waitlistRows.length > 0 ? <WaitlistTable rows={waitlistRows} /> : null}
 					{pastRows.length > 0 ? <PastBookings bookings={pastRows} /> : null}
 					<p className="max-w-2xl text-ink-muted">
 						This demo account and everything in it is deleted 24 hours after it was created.

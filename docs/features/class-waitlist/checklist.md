@@ -8,7 +8,7 @@
 - [x] 8. Waitlist actions
 - [x] 9. Admin cancels a booking
 - [x] 10. The 5-minute job
-- [ ] 11. My bookings: the Waitlist table
+- [x] 11. My bookings: the Waitlist table
 - [ ] 12. Booking page
 - [ ] 13. Timetable card
 - [ ] 14. Admin session page
