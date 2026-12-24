@@ -12,26 +12,40 @@ type Notice = { id: number; tone: NoticeTone; message: string; focus: boolean };
 type ShowNotice = (tone: NoticeTone, message: string, options?: { focus?: boolean }) => void;
 
 const NoticeContext = createContext<ShowNotice>(() => undefined);
+const CurrentNoticeContext = createContext<Notice | null>(null);
 
-export function AdminNoticeProvider({ children }: { children: ReactNode }) {
-	const [notice, setNotice] = useState<Notice | null>(null);
+/** The notice's banner, where the page puts it. Renders nothing when there is no notice. */
+export function AdminNoticeArea() {
+	const notice = useContext(CurrentNoticeContext);
 	const bannerRef = useRef<HTMLDivElement>(null);
-	const show = useCallback<ShowNotice>((tone, message, options) => {
-		setNotice((current) => ({ id: (current?.id ?? 0) + 1, tone, message, focus: options?.focus ?? false }));
-	}, []);
 	// After a removal the button that had focus is gone, so focus moves to the notice. DOM only, no state.
 	useEffect(() => {
 		if (notice?.focus) bannerRef.current?.focus();
 	}, [notice]);
+	if (!notice) return null;
+	return (
+		<div className="mb-6">
+			<AlertBanner key={notice.id} ref={bannerRef} focusable tone={notice.tone} title={notice.message} live={false} />
+			<LiveStatus text={notice.message} />
+		</div>
+	);
+}
+
+/**
+ * Holds the notice for its children. Without `placed` the banner sits above them. The page puts AdminNoticeArea where the
+ * notice belongs, because a button outside that area shows one.
+ */
+export function AdminNoticeProvider({ children, placed = false }: { children: ReactNode; placed?: boolean }) {
+	const [notice, setNotice] = useState<Notice | null>(null);
+	const show = useCallback<ShowNotice>((tone, message, options) => {
+		setNotice((current) => ({ id: (current?.id ?? 0) + 1, tone, message, focus: options?.focus ?? false }));
+	}, []);
 	return (
 		<NoticeContext value={show}>
-			{notice ? (
-				<div className="mb-6">
-					<AlertBanner key={notice.id} ref={bannerRef} focusable tone={notice.tone} title={notice.message} live={false} />
-					<LiveStatus text={notice.message} />
-				</div>
-			) : null}
-			{children}
+			<CurrentNoticeContext value={notice}>
+				{placed ? null : <AdminNoticeArea />}
+				{children}
+			</CurrentNoticeContext>
 		</NoticeContext>
 	);
 }

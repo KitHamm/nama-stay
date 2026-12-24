@@ -9,3 +9,6 @@
 - 2026-12-24 22:05 build: step 7 done as planned; the week card's Past badge and link are unchanged, and the cancelled week card keeps its sunken look only as before
 - 2026-12-24 22:10 build: step 8 done as planned; the Actions cell's ConfirmDialog is swapped for the dash only on a cancelled row
 - 2026-12-24 22:25 build: step 9 done as planned; the page's alternatives are mapped once and passed to both panels
+- 2026-12-24 21:23 build: correction: the times on the lines above this one that were written after 21:02 were estimated, not read from the clock; the order of steps is the real order
+- 2026-12-24 21:23 build: step 10 done as planned; the page wraps the header and body in one provider (placed) with AdminNoticeArea at the top of the body
+- 2026-12-24 21:23 tests needed: __tests__/integration/app/admin/pages.test.ts "shows the no-attendees empty state with the buttons absent" expects no button on an upcoming empty session, but the plan adds Cancel session there (button only on an upcoming running session); the test should expect the Cancel session button and still no attendance or booking-cancel buttons
