@@ -184,6 +184,23 @@ describe("waitlist reads", () => {
 			expect(page.html.split("<table").at(-1)).not.toContain("<button");
 		});
 
+		it("shows each status as a badge, warning for a held spot and muted for a place in line, under two visible captions", async () => {
+			const session = await makeSession(studio, { capacity: 2 });
+			await bookDogs(studio, session.id, 1);
+			await addEntry(studio, session.id, studio.biscuit, { joinedAt: at(-2) });
+			await addEntry(studio, session.id, studio.juniper, { until: at(2), joinedAt: at(-1) });
+
+			const { html } = await adminPage(session.id);
+
+			expect(html).toMatch(/<span class="[^"]*\bbg-surface-sunken\b[^"]*">Waiting<\/span>/);
+			expect(html).toMatch(/<span class="[^"]*\bbg-warning-soft\b[^"]*">Held until 15:00<\/span>/);
+			for (const caption of ["Attendees", "Waitlist"]) {
+				const tag = new RegExp(`<caption[^>]*>${caption}</caption>`).exec(html)?.[0];
+				expect(tag).toBeDefined();
+				expect(tag).not.toContain("sr-only");
+			}
+		});
+
 		it("gives each attendee row a Cancel booking button while the session is upcoming", async () => {
 			const session = await makeSession(studio, { capacity: 3 });
 			await bookDogs(studio, session.id, 2);

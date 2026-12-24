@@ -158,6 +158,49 @@ describe("Book a session page", () => {
 		expect(joining).not.toHaveTextContent("Biscuit");
 	});
 
+	const otherDogsHeading = () => screen.queryByRole("heading", { level: 2, name: "Your other dogs" });
+
+	it("heads the form for the other dogs, under the held spot", async () => {
+		listBookingDogOptions.mockResolvedValue([held, juniper]);
+		await renderById();
+		const heading = screen.getByRole("heading", { level: 2, name: "Your other dogs" });
+		const hold = screen.getByRole("group", { name: "Which dogs are taking their spot?" });
+		const booking = screen.getByRole("group", { name: "Which dogs are coming?" });
+		expect(hold.compareDocumentPosition(heading) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+		expect(heading.compareDocumentPosition(booking) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+	});
+
+	it.each([
+		["without a hold", [dog, juniper], {}],
+		["with a hold and no other dog", [held], {}],
+		["once the session has started", [held, juniper], { startsAt: new Date("2026-12-19T11:00:00Z") }],
+	])("has no other-dogs heading %s", async (_label, dogs, over) => {
+		findBookingSession.mockResolvedValue(session(over));
+		listBookingDogOptions.mockResolvedValue(dogs);
+		await renderById();
+		expect(otherDogsHeading()).not.toBeInTheDocument();
+	});
+
+	it("tells an owner with a hold that no other spots are free, not that the session is full", async () => {
+		findBookingSession.mockResolvedValue(session({ spotsLeft: 0 }));
+		listBookingDogOptions.mockResolvedValue([held, juniper]);
+		await renderById();
+		expect(screen.getByText("No other spots are free.")).toBeInTheDocument();
+		expect(screen.queryByText("This session is full.")).not.toBeInTheDocument();
+	});
+
+	it("keeps the same form for the other dogs when the hold goes", async () => {
+		listBookingDogOptions.mockResolvedValue([held, juniper]);
+		const view = await renderById();
+		const checkbox = screen.getByRole("checkbox", { name: /Juniper/ });
+
+		listBookingDogOptions.mockResolvedValue([juniper]);
+		view.rerender(await BookSessionPage({ params: Promise.resolve({ id: "s1" }) } as unknown as Parameters<typeof BookSessionPage>[0]));
+
+		expect(otherDogsHeading()).not.toBeInTheDocument();
+		expect(screen.getByRole("checkbox", { name: /Juniper/ })).toBe(checkbox);
+	});
+
 	it("shows no hold once the session has started", async () => {
 		findBookingSession.mockResolvedValue(session({ startsAt: new Date("2026-12-19T11:00:00Z"), spotsLeft: 0 }));
 		listBookingDogOptions.mockResolvedValue([held]);

@@ -226,6 +226,26 @@ describe("BookingPanel, joining the waitlist", () => {
 		expect(screen.getByText("This session is full.").closest("[tabindex]")).toHaveFocus();
 	});
 
+	it("says no other spots are free, as information, to an owner with a held spot, and keeps the focus on it", async () => {
+		const over = actions(vi.fn(), refused({ kind: "full" }, "This session is full."));
+		render(element({ ...over, status: "open", spotsLeft: 1, hasHold: true }));
+		await userEvent.click(screen.getByRole("checkbox", { name: /Biscuit/ }));
+		await userEvent.click(screen.getByRole("button", { name: "Confirm booking" }));
+
+		const banner = (await screen.findByText("No other spots are free.")).closest("[tabindex]");
+		expect(banner).toHaveFocus();
+		expect(banner).toHaveClass("border-info");
+		expect(banner).not.toHaveClass("border-danger");
+		expect(screen.queryByText("This session is full.")).not.toBeInTheDocument();
+		expect(screen.getByRole("button", { name: "Join waitlist" })).toBeInTheDocument();
+	});
+
+	it("keeps the full banner an error without a held spot", () => {
+		render(element({}));
+		expect(screen.getByText("This session is full.").closest("[tabindex]")).toHaveClass("border-danger");
+		expect(screen.queryByText("No other spots are free.")).not.toBeInTheDocument();
+	});
+
 	it("shows a join failure with the form, focused, keeping the selection", async () => {
 		const join = vi.fn(async () => err("We could not add your dogs to the waitlist. Try again in a moment.", "SERVER"));
 		render(element(actions(join)));

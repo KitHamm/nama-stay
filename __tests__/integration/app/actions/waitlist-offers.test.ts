@@ -3,8 +3,24 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 // The four things that free a spot (admin cancel, owner cancel, raised capacity, removing a booked dog), the offers they
 // make and the emails they send.
 
-const { auth, logCalls } = vi.hoisted(() => ({ auth: vi.fn(), logCalls: [] as unknown[][] }));
+const { auth, logCalls, hooks } = vi.hoisted(() => ({
+	auth: vi.fn(),
+	logCalls: [] as unknown[][],
+	hooks: { afterSessionLocks: undefined as undefined | (() => Promise<void>) },
+}));
 vi.mock("server-only", () => ({}));
+// The real locks, with a hook once the session locks are held: the gap in which a removal's first look at the dog's
+// sessions is already out of date and the dog is not yet locked.
+vi.mock("@/lib/bookings/session-locks", async (importOriginal) => {
+	const actual = await importOriginal<typeof import("@/lib/bookings/session-locks")>();
+	return {
+		...actual,
+		lockSessions: async (...args: Parameters<typeof actual.lockSessions>) => {
+			await actual.lockSessions(...args);
+			await hooks.afterSessionLocks?.();
+		},
+	};
+});
 vi.mock("@/auth", () => ({ auth }));
 vi.mock("next-auth", () => ({ CredentialsSignin: class CredentialsSignin extends Error {} }));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
@@ -20,7 +36,7 @@ vi.mock("@kithamm/logger", () => {
 });
 
 const { prisma } = await import("@/lib/prisma");
-const { cancelBooking } = await import("@/app/actions/bookings");
+const { bookSession, cancelBooking } = await import("@/app/actions/bookings");
 const { removeDog } = await import("@/app/actions/dogs");
 const { cancelBookingAsStudio } = await import("@/app/actions/studio/bookings");
 const { updateClassType } = await import("@/app/actions/studio/class-types");
@@ -54,6 +70,7 @@ describe("freeing a spot", () => {
 		vi.restoreAllMocks();
 		vi.clearAllMocks();
 		logCalls.length = 0;
+		hooks.afterSessionLocks = undefined;
 		await resetDatabase();
 		vi.useFakeTimers({ toFake: ["Date"] });
 		vi.setSystemTime(NOW);
@@ -219,6 +236,26 @@ describe("freeing a spot", () => {
 			expect(sent.filter((s) => s.startsWith("A spot is held for Biscuit: "))).toHaveLength(1);
 			expect(sent.filter((s) => s.startsWith("Booking cancelled: "))).toHaveLength(1);
 		});
+
+		it("keeps the freed spot for the waiting dog when another booking races the cancellation", async () => {
+			const third = await addOwnerDog(studio, "Pickle");
+			const session = await makeSession(studio, { capacity: 1 });
+			const booking = await ownerBooking(studio, session.id, [third.id]);
+			await addEntry(studio, session.id, studio.biscuit);
+			asOwner();
+
+			const [booked, cancelled] = await Promise.allSettled([
+				bookSession(session.id, undefined, formData({ dog: studio.juniper })),
+				cancelBooking(booking.id),
+			]);
+
+			// Either order refuses the booking as full: before the cancel there is no spot, after it the spot is held.
+			expect(booked).toMatchObject({ status: "fulfilled", value: { ok: false } });
+			expect(String((cancelled as PromiseRejectedResult).reason)).toContain("REDIRECT:/account");
+			expect(await bookedCount(session.id)).toBe(0);
+			expect(await entriesOf(session.id)).toEqual([{ dogId: studio.biscuit, until: at(2) }]);
+			expect(await takenCount(session.id)).toBe(1);
+		});
 	});
 
 	describe("a booked dog is removed", () => {
@@ -262,6 +299,60 @@ describe("freeing a spot", () => {
 
 			expect(await entriesOf(session.id)).toEqual([]);
 			expect((await prisma.dog.findUniqueOrThrow({ where: { id: studio.biscuit } })).removedAt).not.toBeNull();
+		});
+
+		/** Runs `change` in the gap of each of the first `times` removal attempts. Returns how many attempts there were. */
+		function duringRemoval(times: number, change: (attempt: number) => Promise<unknown>) {
+			const seen = { attempts: 0 };
+			hooks.afterSessionLocks = async () => {
+				const attempt = seen.attempts++;
+				if (attempt < times) await change(attempt);
+			};
+			return seen;
+		}
+
+		const nothingLeftOfBiscuit = async () => {
+			expect(await prisma.bookingDog.count({ where: { dogId: studio.biscuit } })).toBe(0);
+			expect(await prisma.waitlistEntry.count({ where: { dogId: studio.biscuit } })).toBe(0);
+			expect(await prisma.dog.findUnique({ where: { id: studio.biscuit } })).toBeNull();
+		};
+
+		it("retries when the dog is booked into a session the first look missed, and offers that spot on", async () => {
+			const session = await makeSession(studio, { capacity: 1 });
+			await addEntry(studio, session.id, studio.juniper);
+			const seen = duringRemoval(1, () => ownerBooking(studio, session.id, [studio.biscuit]));
+
+			await expect(removeDog(studio.biscuit)).rejects.toThrow("REDIRECT:/dogs");
+
+			expect(seen.attempts).toBe(2);
+			await nothingLeftOfBiscuit();
+			expect(await prisma.booking.count({ where: { classSessionId: session.id } })).toBe(0);
+			expect(await entriesOf(session.id)).toEqual([{ dogId: studio.juniper, until: at(2) }]);
+		});
+
+		it("retries when the dog joins a waitlist the first look missed", async () => {
+			const session = await makeFullSession(studio);
+			const seen = duringRemoval(1, () => addEntry(studio, session.id, studio.biscuit));
+
+			await expect(removeDog(studio.biscuit)).rejects.toThrow("REDIRECT:/dogs");
+
+			expect(seen.attempts).toBe(2);
+			await nothingLeftOfBiscuit();
+		});
+
+		it("gives up after three attempts when the dog's sessions keep changing, removing nothing", async () => {
+			const sessions = [await makeFullSession(studio), await makeFullSession(studio), await makeFullSession(studio)];
+			const seen = duringRemoval(Infinity, (attempt) => addEntry(studio, sessions[attempt].id, studio.biscuit));
+
+			const result = await removeDog(studio.biscuit);
+
+			expect(result).toMatchObject({ ok: false, code: "SERVER", message: "We could not save your dog. Try again in a moment." });
+			expect(seen.attempts).toBe(3);
+			// The dog and the places it gained meanwhile are all as they were.
+			expect((await prisma.dog.findUniqueOrThrow({ where: { id: studio.biscuit } })).removedAt).toBeNull();
+			expect(await prisma.waitlistEntry.count({ where: { dogId: studio.biscuit } })).toBe(3);
+			expect(await inbox(studio)).toEqual([]);
+			expect(JSON.stringify(logCalls)).not.toMatch(/Biscuit/);
 		});
 
 		it("never overfills or deadlocks against a claim for the same dog", async () => {

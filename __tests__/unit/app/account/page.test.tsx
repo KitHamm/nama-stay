@@ -208,6 +208,28 @@ describe("My bookings page", () => {
 		write.mockRestore();
 	});
 
+	it("shows and announces a second identical flash afresh", async () => {
+		const write = vi.spyOn(document, "cookie", "set");
+		const left = () => ({ value: encodeBookingFlash({ kind: "left", dog: "Biscuit" }) });
+		const first = left();
+		cookieGet.mockReturnValue(first);
+		const view = await renderPage();
+		const title = () => screen.getByText("Biscuit has left the waitlist.", { selector: "p.font-semibold" });
+		const shown = title();
+
+		// The same cookie on a re-render is the same notice.
+		view.rerender(<LiveStatusRegion>{await AccountPage()}</LiveStatusRegion>);
+		expect(title()).toBe(shown);
+		expect(write).toHaveBeenCalledTimes(1);
+
+		cookieGet.mockReturnValue(left());
+		view.rerender(<LiveStatusRegion>{await AccountPage()}</LiveStatusRegion>);
+		expect(title()).not.toBe(shown);
+		expect(write).toHaveBeenCalledTimes(2);
+		expect(view.container.querySelector("[aria-live='polite']")).toHaveTextContent("Biscuit has left the waitlist.");
+		write.mockRestore();
+	});
+
 	it("shows nothing for a tampered flash cookie", async () => {
 		cookieGet.mockReturnValue({ value: '{"kind":"booked","dogs":[],"className":"x","startsAt":"nope"}' });
 		await renderPage();

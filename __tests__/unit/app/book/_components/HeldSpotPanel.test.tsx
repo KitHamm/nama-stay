@@ -103,6 +103,34 @@ describe("HeldSpotPanel", () => {
 		expect(message.closest("[tabindex]")).toHaveFocus();
 	});
 
+	const CLAIM_FAILURE = "We could not save your booking. Try again in a moment.";
+	const DECLINE_FAILURE = "We could not give up the spot. Try again in a moment.";
+	const claim = () => userEvent.click(screen.getByRole("button", { name: /^Book/ }));
+	const decline = async () => {
+		await userEvent.click(screen.getByRole("button", { name: /^Decline/ }));
+		await userEvent.click(screen.getByRole("button", { name: "Give up spots" }));
+	};
+
+	it("shows the decline's failure, not the older claim's, when a decline fails after a claim", async () => {
+		setup();
+		await claim();
+		await screen.findByText(CLAIM_FAILURE);
+		await decline();
+		const message = await screen.findByText(DECLINE_FAILURE);
+		expect(message.closest("[tabindex]")).toHaveFocus();
+		expect(screen.queryByText(CLAIM_FAILURE)).not.toBeInTheDocument();
+	});
+
+	it("shows the claim's failure, not the older decline's, when a claim fails after a decline", async () => {
+		setup();
+		await decline();
+		await screen.findByText(DECLINE_FAILURE);
+		await claim();
+		const message = await screen.findByText(CLAIM_FAILURE);
+		expect(message.closest("[tabindex]")).toHaveFocus();
+		expect(screen.queryByText(DECLINE_FAILURE)).not.toBeInTheDocument();
+	});
+
 	it("words one held spot in the singular", async () => {
 		setup({ holds: [HOLDS[0]] });
 		expect(screen.getByText("If you do nothing, the spot passes to the next dog in line.")).toBeInTheDocument();
