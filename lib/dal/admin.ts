@@ -15,7 +15,16 @@ async function adminScope(): Promise<string> {
 	return session.user.demoSessionId;
 }
 
-export type AdminWeekSession = { id: string; startsAt: Date; endsAt: Date; capacity: number; className: string; bookedDogs: number };
+export type AdminWeekSession = {
+	id: string;
+	startsAt: Date;
+	endsAt: Date;
+	capacity: number;
+	className: string;
+	bookedDogs: number;
+	/** The studio cancelled it: the week card says so and shows no count. */
+	cancelled?: boolean;
+};
 
 /** Every session (any slot, archived or not) starting in [from, to), in time order. */
 export async function listAdminWeekSessions(from: Date, to: Date): Promise<AdminWeekSession[]> {
@@ -28,6 +37,7 @@ export async function listAdminWeekSessions(from: Date, to: Date): Promise<Admin
 			startsAt: true,
 			endsAt: true,
 			capacity: true,
+			cancelledAt: true,
 			classType: { select: { name: true } },
 			_count: { select: { bookingDogs: true } },
 		},
@@ -39,6 +49,7 @@ export async function listAdminWeekSessions(from: Date, to: Date): Promise<Admin
 		capacity: session.capacity,
 		className: session.classType.name,
 		bookedDogs: session._count.bookingDogs,
+		...(session.cancelledAt ? { cancelled: true } : {}),
 	}));
 }
 
@@ -81,6 +92,8 @@ export type AdminSessionDetail = {
 	capacity: number;
 	className: string;
 	instructorName: string;
+	/** The studio cancelled the session: its page is read-only, with no attendance, cancel or waitlist. */
+	cancelled: boolean;
 	attendees: AdminAttendee[];
 	/** Held spots first, then the line; each in line order. */
 	waitlist: AdminWaitlistRow[];
@@ -100,6 +113,7 @@ export const findAdminSession = cache(async (id: string): Promise<AdminSessionDe
 			startsAt: true,
 			endsAt: true,
 			capacity: true,
+			cancelledAt: true,
 			classType: { select: { name: true } },
 			instructor: { select: { name: true } },
 			bookingDogs: {
@@ -144,6 +158,7 @@ export const findAdminSession = cache(async (id: string): Promise<AdminSessionDe
 		capacity: session.capacity,
 		className: session.classType.name,
 		instructorName: session.instructor.name,
+		cancelled: Boolean(session.cancelledAt),
 		// Removed dogs stay listed: their past bookings still reference them.
 		attendees: session.bookingDogs.map((row) => ({
 			id: row.id,

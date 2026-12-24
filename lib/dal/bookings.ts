@@ -27,6 +27,8 @@ export type BookingSession = {
 	classTypeId: string;
 	classType: { slug: string; name: string; ownerAttends: boolean };
 	instructor: { name: string };
+	/** The studio cancelled it. */
+	cancelled?: boolean;
 };
 
 /** A session in the owner's demo, or null when the id isn't one (another demo's looks the same: missing). */
@@ -40,6 +42,7 @@ export async function findBookingSession(id: string): Promise<BookingSession | n
 			startsAt: true,
 			endsAt: true,
 			capacity: true,
+			cancelledAt: true,
 			classTypeId: true,
 			classType: { select: { slug: true, name: true, ownerAttends: true } },
 			instructor: { select: { name: true } },
@@ -56,6 +59,7 @@ export async function findBookingSession(id: string): Promise<BookingSession | n
 		classTypeId: session.classTypeId,
 		classType: session.classType,
 		instructor: session.instructor,
+		...(session.cancelledAt ? { cancelled: true } : {}),
 	};
 }
 
@@ -104,6 +108,7 @@ export async function listAlternativeSessions(
 			demoSessionId,
 			classTypeId: session.classTypeId,
 			id: { not: session.id },
+			cancelledAt: null,
 			startsAt: { gt: now, lt: end },
 		},
 		orderBy: [{ startsAt: "asc" }, { id: "asc" }],
@@ -177,6 +182,8 @@ export type OwnerBooking = {
 	className: string;
 	ownerAttends: boolean;
 	instructorName: string;
+	/** The studio cancelled its session: the row shows a Cancelled badge and no Cancel button. */
+	cancelled: boolean;
 	dogs: { id: string; name: string; avatar: number }[];
 };
 
@@ -192,6 +199,7 @@ export async function listOwnerBookings(now: Date): Promise<{ upcoming: OwnerBoo
 				select: {
 					startsAt: true,
 					endsAt: true,
+					cancelledAt: true,
 					classType: { select: { name: true, ownerAttends: true } },
 					instructor: { select: { name: true } },
 				},
@@ -207,6 +215,7 @@ export async function listOwnerBookings(now: Date): Promise<{ upcoming: OwnerBoo
 		className: row.classSession.classType.name,
 		ownerAttends: row.classSession.classType.ownerAttends,
 		instructorName: row.classSession.instructor.name,
+		cancelled: Boolean(row.classSession.cancelledAt),
 		dogs: row.dogs.map((bookingDog) => bookingDog.dog),
 	}));
 	return {

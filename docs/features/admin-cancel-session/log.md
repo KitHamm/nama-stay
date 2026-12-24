@@ -5,3 +5,4 @@
 - 2026-12-24 21:20 build: step 3 done as planned; prettier was run on the edited action and waitlist files for indentation only
 - 2026-12-24 21:30 build: step 4 done as planned; the comment above keptStarts now says booked or cancelled
 - 2026-12-24 21:40 build: step 5 done as planned; the comment in the slot action's skip now reads booked or cancelled as well
+- 2026-12-24 21:55 build: step 6 done as planned; the reads pass cancelled through, optional where the plan says optional

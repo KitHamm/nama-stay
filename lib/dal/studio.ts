@@ -62,9 +62,14 @@ export async function listInstructors(): Promise<StudioInstructor[]> {
 
 /**
  * A timetable session: its slot's slug (the signed-out Book link), how many spots are taken (booked dogs plus held spots),
- * and, for a signed-in owner with a place in it, that place.
+ * and, for a signed-in owner with a place in it, that place. `cancelled` is set only when the studio cancelled the session.
  */
-export type TimetableSession = UpcomingSession & { slotSlug: string; bookedDogs: number; ownerPlace?: OwnerPlace["kind"] };
+export type TimetableSession = UpcomingSession & {
+	slotSlug: string;
+	bookedDogs: number;
+	ownerPlace?: OwnerPlace["kind"];
+	cancelled?: boolean;
+};
 
 /** Sessions starting after `now`, in time order. Signed out, they are computed from the template, with the fill plan's bookings. */
 export async function listUpcomingSessions(now: Date = new Date()): Promise<TimetableSession[]> {
@@ -95,6 +100,7 @@ export async function listUpcomingSessions(now: Date = new Date()): Promise<Time
 			startsAt: true,
 			endsAt: true,
 			capacity: true,
+			cancelledAt: true,
 			classType: { select: { slug: true, name: true, durationMinutes: true, ownerAttends: true } },
 			instructor: { select: { slug: true, name: true } },
 			weeklySlot: { select: { slug: true } },
@@ -103,7 +109,7 @@ export async function listUpcomingSessions(now: Date = new Date()): Promise<Time
 			waitlistEntries: { where: { ownerUserId: user.id }, select: { holdExpiresAt: true } },
 		},
 	});
-	return rows.map(({ weeklySlot, _count, waitlistEntries, ...session }) => {
+	return rows.map(({ weeklySlot, _count, waitlistEntries, cancelledAt, ...session }) => {
 		const ownerPlace = strongestPlace(waitlistEntries, now);
 		return {
 			...session,
@@ -111,6 +117,7 @@ export async function listUpcomingSessions(now: Date = new Date()): Promise<Time
 			bookedDogs: _count.bookingDogs + _count.waitlistEntries,
 			// Only set when there is one: the signed-out and signed-in objects must have the same keys.
 			...(ownerPlace ? { ownerPlace } : {}),
+			...(cancelledAt ? { cancelled: true } : {}),
 		};
 	});
 }
