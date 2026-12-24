@@ -11,4 +11,4 @@
 - [x] 9. The booking page
 - [x] 10. The admin session page
 - [x] 11. Docs
-- [ ] 12. One banner right after cancelling (feedback.md request 5)
+- [x] 12. One banner right after cancelling (feedback.md request 5)

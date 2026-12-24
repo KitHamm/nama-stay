@@ -17,3 +17,5 @@
 - 2026-12-24 21:52 kit: requested changes, round 1 (8 requests)
 - 2026-12-24 21:52 plan problem: Kit asked in review for hiding the "This session was cancelled." banner while the success message shows (feedback.md #5)
 - 2026-12-24 21:53 spec: plan updated for the plan problem about hiding the "This session was cancelled." banner while the success message shows (feedback.md #5): new step 12
+- 2026-12-24 21:55 build: step 12 done as planned; the page's now-unused AlertBanner import was removed and the shortened import line was put back on one line for prettier
+- 2026-12-24 21:55 tests needed: __tests__/a11y/admin.spec.ts expects "This session was cancelled." right after the cancel, which step 12 (feedback.md request 5) no longer shows; the test should expect only "Session cancelled." there and the banner after a reload

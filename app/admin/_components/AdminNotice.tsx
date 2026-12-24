@@ -53,3 +53,8 @@ export function AdminNoticeProvider({ children, placed = false }: { children: Re
 export function useAdminNotice(): ShowNotice {
 	return useContext(NoticeContext);
 }
+
+/** The notice showing now, for content that depends on it. Null when there is none. */
+export function useCurrentAdminNotice(): Notice | null {
+	return useContext(CurrentNoticeContext);
+}

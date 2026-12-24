@@ -6,19 +6,14 @@ import { AdminNoticeArea, AdminNoticeProvider } from "@/app/admin/_components/Ad
 import { AdminHeader } from "@/app/admin/_components/AdminHeader";
 import { AttendanceToggle } from "@/app/admin/sessions/[id]/_components/AttendanceToggle";
 import { CancelBookingButton } from "@/app/admin/sessions/[id]/_components/CancelBookingButton";
+import { CancelledSessionNotice } from "@/app/admin/sessions/[id]/_components/CancelledSessionNotice";
 import { CancelSessionButton } from "@/app/admin/sessions/[id]/_components/CancelSessionButton";
-import { AlertBanner } from "@/components/ui/AlertBanner";
 import { Badge } from "@/components/ui/Badge";
 import { DataCell, DataRow, DataTable } from "@/components/ui/DataTable";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { BackIcon, PawIcon } from "@/components/ui/icons";
 import { deadlineLabel } from "@/lib/bookings/booking-copy";
-import {
-	ATTENDANCE_NOT_OPEN_MESSAGE,
-	SESSION_WAS_CANCELLED_MESSAGE,
-	adminCancelDialogBody,
-	cancelSessionDialogBody,
-} from "@/lib/admin/studio-rules";
+import { ATTENDANCE_NOT_OPEN_MESSAGE, adminCancelDialogBody, cancelSessionDialogBody } from "@/lib/admin/studio-rules";
 import { adminSessionPath } from "@/lib/admin/paths";
 import { adminWeekHref, mondayOf } from "@/lib/admin/week";
 import { findAdminSession } from "@/lib/dal/admin";
@@ -110,7 +105,7 @@ export default async function AdminSessionPage({ params }: PageProps<"/admin/ses
 			</AdminHeader>
 			<div className="mx-auto w-full max-w-6xl px-5 pb-16">
 				<AdminNoticeArea />
-				{cancelled ? <AlertBanner tone="info" title={SESSION_WAS_CANCELLED_MESSAGE} live={false} className="mb-6" /> : null}
+				{cancelled ? <CancelledSessionNotice /> : null}
 				{session.attendees.length === 0 ? (
 					<EmptyState icon={<PawIcon className="size-14 text-brand" />} title="No attendees">
 						Nobody has booked this session.
