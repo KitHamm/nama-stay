@@ -2,7 +2,7 @@
 
 - [x] 1. Data model and migration
 - [x] 2. Rules, messages and the email
-- [ ] 3. Refuse every other write to a cancelled session
+- [x] 3. Refuse every other write to a cancelled session
 - [ ] 4. Slot and class type edits leave cancelled sessions alone
 - [ ] 5. The cancel action
 - [ ] 6. Reads

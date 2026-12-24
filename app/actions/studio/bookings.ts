@@ -13,6 +13,7 @@ import {
 	ADMIN_CANCEL_GONE_MESSAGE,
 	ADMIN_CANCEL_STARTED_MESSAGE,
 	bookingCancelledMessage,
+	SESSION_WAS_CANCELLED_MESSAGE,
 } from "@/lib/admin/studio-rules";
 import { sendOwnerEmail } from "@/lib/email/send-owner-email";
 import { studioCancellationEmail } from "@/lib/email/waitlist-emails";
@@ -35,7 +36,8 @@ type CancelOutcome =
 			dogNames: string[];
 	  }
 	| { kind: "gone"; sessionId: string | null }
-	| { kind: "started"; sessionId: string };
+	| { kind: "started"; sessionId: string }
+	| { kind: "session-cancelled"; sessionId: string };
 
 /**
  * The admin cancels a whole booking of the demo, a regular's or the visitor's, and frees its spots for the waitlist. No
@@ -66,7 +68,7 @@ export async function cancelBookingAsStudio(bookingId: string): Promise<ActionRe
 				where: { id: bookingId, demoSessionId },
 				select: {
 					ownerUserId: true,
-					classSession: { select: { startsAt: true, classType: { select: { name: true } } } },
+					classSession: { select: { startsAt: true, cancelledAt: true, classType: { select: { name: true } } } },
 					dogs: {
 						orderBy: [{ dog: { createdAt: "asc" } }, { dog: { id: "asc" } }],
 						select: { dog: { select: { name: true } } },
@@ -75,6 +77,7 @@ export async function cancelBookingAsStudio(bookingId: string): Promise<ActionRe
 			});
 			const sessionId = found.classSessionId;
 			if (!booking) return { kind: "gone", sessionId };
+			if (booking.classSession.cancelledAt) return { kind: "session-cancelled", sessionId };
 			if (booking.classSession.startsAt.getTime() <= now.getTime()) return { kind: "started", sessionId };
 			await tx.booking.delete({ where: { id: bookingId } });
 			// The freed spots go to the line, or on sale, in this same transaction.
@@ -115,6 +118,10 @@ export async function cancelBookingAsStudio(bookingId: string): Promise<ActionRe
 	if (outcome.kind === "started") {
 		log.warn("Refused studio cancel, session already started", { userId, bookingId });
 		return err(ADMIN_CANCEL_STARTED_MESSAGE, "CONFLICT");
+	}
+	if (outcome.kind === "session-cancelled") {
+		log.warn("Refused studio cancel, session cancelled", { userId, bookingId });
+		return err(SESSION_WAS_CANCELLED_MESSAGE, "CONFLICT");
 	}
 	log.info("Cancelled a booking as the studio", { userId, bookingId });
 

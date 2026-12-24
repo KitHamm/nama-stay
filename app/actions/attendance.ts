@@ -5,7 +5,12 @@ import { err, ok, type ActionResponse } from "@kithamm/action-response";
 import { createLogger } from "@kithamm/logger";
 import { isDalError, requireAdmin } from "@/lib/dal";
 import { isRecordId } from "@/lib/bookings/booking-rules";
-import { ATTENDANCE_GONE_MESSAGE, ATTENDANCE_NOT_OPEN_MESSAGE, ATTENDANCE_SAVE_FAILED_MESSAGE } from "@/lib/admin/studio-rules";
+import {
+	ATTENDANCE_GONE_MESSAGE,
+	ATTENDANCE_NOT_OPEN_MESSAGE,
+	ATTENDANCE_SAVE_FAILED_MESSAGE,
+	SESSION_WAS_CANCELLED_MESSAGE,
+} from "@/lib/admin/studio-rules";
 import { adminSessionPath } from "@/lib/admin/paths";
 import { isPrismaError, prisma, type Attendance } from "@/lib/prisma";
 import { toError } from "@/lib/to-error";
@@ -38,11 +43,15 @@ export async function markAttendance(bookingDogId: string, mark: Attendance | nu
 	try {
 		const row = await prisma.bookingDog.findFirst({
 			where: { id: bookingDogId, demoSessionId },
-			select: { classSessionId: true, classSession: { select: { startsAt: true } } },
+			select: { classSessionId: true, classSession: { select: { startsAt: true, cancelledAt: true } } },
 		});
 		if (!row) {
 			log.warn("Refused attendance, dog not booked here", { userId, bookingDogId });
 			return err(ATTENDANCE_GONE_MESSAGE, "NOT_FOUND");
+		}
+		if (row.classSession.cancelledAt) {
+			log.warn("Refused attendance, session cancelled", { userId, bookingDogId });
+			return err(SESSION_WAS_CANCELLED_MESSAGE, "CONFLICT");
 		}
 		if (row.classSession.startsAt.getTime() > now.getTime()) {
 			log.warn("Refused attendance, session not started", { userId, bookingDogId });
