@@ -34,7 +34,9 @@ function form(values: Record<string, string> = {}) {
 	return data;
 }
 const send = (values?: Record<string, string>) => sendContactMessage(undefined, form(values));
-const inbox = (demo: Demo) => prisma.demoEmail.findMany({ where: { demoSessionId: demo.demoSession.id }, orderBy: { sentAt: "asc" } });
+// Oldest first. Two sends can share a sentAt millisecond, so the id, which rises with each insert, settles the order.
+const inbox = (demo: Demo) =>
+	prisma.demoEmail.findMany({ where: { demoSessionId: demo.demoSession.id }, orderBy: [{ sentAt: "asc" }, { id: "asc" }] });
 const throttleRows = () => prisma.loginAttempt.findMany({ where: { kind: "CONTACT_SEND" } });
 const LIMIT_MESSAGE = "You have sent several messages in a short time. Try again in 15 minutes.";
 
