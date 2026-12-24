@@ -10,4 +10,4 @@
 - [x] 8. My bookings
 - [x] 9. The booking page
 - [x] 10. The admin session page
-- [ ] 11. Docs
+- [x] 11. Docs
