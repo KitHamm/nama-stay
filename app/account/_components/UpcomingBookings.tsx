@@ -5,6 +5,7 @@ import { startTransition, useActionState, useEffect, useRef, useState } from "re
 import type { ActionResponse } from "@kithamm/action-response";
 import { cancelBooking } from "@/app/actions/bookings";
 import { BookingDogs } from "@/app/account/_components/BookingDogs";
+import { CancelledBadge } from "@/components/CancelledBadge";
 import { AlertBanner } from "@/components/ui/AlertBanner";
 import { Badge } from "@/components/ui/Badge";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
@@ -20,6 +21,8 @@ export type UpcomingRow = {
 	dogs: { id: string; name: string; avatar: number }[];
 	instructorName: string;
 	dialogBody: string;
+	/** The studio cancelled the session: the row shows a Cancelled badge and no Cancel button. */
+	cancelled?: boolean;
 };
 
 /** The upcoming bookings table, each row with a Cancel that asks first. */
@@ -60,6 +63,7 @@ export function UpcomingBookings({ bookings }: { bookings: UpcomingRow[] }) {
 							<DataCell label="Class">
 								<strong>{row.className}</strong>
 								{row.ownerAttends ? <Badge tone="accent">Owner joins</Badge> : null}
+								{row.cancelled ? <CancelledBadge /> : null}
 							</DataCell>
 							<DataCell label="When">
 								<span className="tabular-nums">{row.when}</span>
@@ -69,22 +73,31 @@ export function UpcomingBookings({ bookings }: { bookings: UpcomingRow[] }) {
 							</DataCell>
 							<DataCell label="With">{row.instructorName}</DataCell>
 							<DataCell label="Actions" actions>
-								<ConfirmDialog
-									triggerLabel={inFlight ? "Cancelling…" : "Cancel"}
-									triggerVariant="danger-quiet"
-									triggerSize="sm"
-									triggerContext={row.context}
-									triggerPending={inFlight}
-									title="Cancel this booking?"
-									confirmLabel="Cancel booking"
-									cancelLabel="Keep booking"
-									onConfirm={() => {
-										setCancellingId(row.id);
-										startTransition(() => dispatch(row.id));
-									}}
-								>
-									{row.dialogBody}
-								</ConfirmDialog>
+								{row.cancelled ? (
+									<>
+										<span aria-hidden="true" className="text-ink-muted">
+											–
+										</span>
+										<span className="sr-only">None</span>
+									</>
+								) : (
+									<ConfirmDialog
+										triggerLabel={inFlight ? "Cancelling…" : "Cancel"}
+										triggerVariant="danger-quiet"
+										triggerSize="sm"
+										triggerContext={row.context}
+										triggerPending={inFlight}
+										title="Cancel this booking?"
+										confirmLabel="Cancel booking"
+										cancelLabel="Keep booking"
+										onConfirm={() => {
+											setCancellingId(row.id);
+											startTransition(() => dispatch(row.id));
+										}}
+									>
+										{row.dialogBody}
+									</ConfirmDialog>
+								)}
 							</DataCell>
 						</DataRow>
 					);

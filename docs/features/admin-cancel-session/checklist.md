@@ -7,7 +7,7 @@
 - [x] 5. The cancel action
 - [x] 6. Reads
 - [x] 7. The Cancelled badge, the timetable card and the admin week card
-- [ ] 8. My bookings
+- [x] 8. My bookings
 - [ ] 9. The booking page
 - [ ] 10. The admin session page
 - [ ] 11. Docs
