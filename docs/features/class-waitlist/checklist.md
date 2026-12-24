@@ -9,7 +9,7 @@
 - [x] 9. Admin cancels a booking
 - [x] 10. The 5-minute job
 - [x] 11. My bookings: the Waitlist table
-- [ ] 12. Booking page
+- [x] 12. Booking page
 - [ ] 13. Timetable card
 - [ ] 14. Admin session page
 - [ ] 15. FAQ and docs

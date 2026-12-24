@@ -1,18 +1,20 @@
 "use client";
 
-import Link from "next/link";
 import { useActionState, useEffect, useRef, useState } from "react";
 import type { BookingFormResponse } from "@/app/actions/bookings";
 import { DogCheckbox } from "@/app/book/_components/DogCheckbox";
+import { ResponseAlert } from "@/app/book/_components/ResponseAlert";
+import { StartedAlert } from "@/app/book/_components/StartedAlert";
 import { AlertBanner } from "@/components/ui/AlertBanner";
 import { Button } from "@/components/ui/Button";
 import { ButtonLink } from "@/components/ui/ButtonLink";
 import { Card } from "@/components/ui/Card";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { PawIcon } from "@/components/ui/icons";
-import { capacityHint, problemCopy } from "@/lib/bookings/booking-copy";
-import type { BookingStatus } from "@/lib/bookings/booking-rules";
+import { capacityHint, dogUnavailableReason } from "@/lib/bookings/booking-copy";
+import { problemOf, type BookingStatus } from "@/lib/bookings/booking-rules";
 import { bookSessionPath } from "@/lib/bookings/links";
+import { ACCOUNT_PATH } from "@/lib/bookings/flash";
 import type { BookingDogOption } from "@/lib/dal/bookings";
 import { timetableHref } from "@/lib/studio/timetable";
 
@@ -26,23 +28,49 @@ type BookingPanelProps = {
 	/** Only for the full state: other sessions of this class with spots. */
 	alternatives: { id: string; label: string; context: string }[];
 	bookAction: (previous: BookingFormResponse | undefined, formData: FormData) => Promise<BookingFormResponse>;
+	/** Joins the waitlist. Without it the full state offers no waitlist form. */
+	joinAction?: (previous: BookingFormResponse | undefined, formData: FormData) => Promise<BookingFormResponse>;
 };
 
+/** The dog ids a refused response echoes back, so a re-render keeps the ticks. */
+function echoedSelection(response: BookingFormResponse | undefined): string[] | undefined {
+	return response && !response.ok && "payload" in response ? response.payload.selected : undefined;
+}
+
 /**
- * The dog checklist and Confirm booking. The form posts to the server action with or without JavaScript; this component
- * adds the live hint and keeps the selection across a refusal.
+ * The dog checklist for booking and, when the session is full, for joining the waitlist. The forms post to the server
+ * actions with or without JavaScript; this component adds the live hint and keeps the selection across a refusal. One
+ * component holds both forms on purpose: when a spot opens or the session fills between loading and pressing, the page
+ * swaps forms and the message, the focus and the ticked dogs carry over.
  */
-export function BookingPanel({ status, classSlug, className, ownerAttends, spotsLeft, dogs, alternatives, bookAction }: BookingPanelProps) {
+export function BookingPanel({
+	status,
+	classSlug,
+	className,
+	ownerAttends,
+	spotsLeft,
+	dogs,
+	alternatives,
+	bookAction,
+	joinAction,
+}: BookingPanelProps) {
 	const [state, formAction, pending] = useActionState(bookAction, undefined);
-	const problem = state && !state.ok && "payload" in state ? state.payload.problem : null;
+	const [joinState, joinFormAction, joining] = useActionState(joinAction ?? bookAction, undefined);
+	const bookProblem = problemOf(state);
+	const joinProblem = problemOf(joinState);
 	// The action's answer wins when the re-render hasn't caught up with the page's state.
-	const view: BookingStatus = problem?.kind === "started" ? "started" : problem?.kind === "full" && status === "open" ? "full" : status;
+	const view: BookingStatus =
+		bookProblem?.kind === "started" || joinProblem?.kind === "started"
+			? "started"
+			: bookProblem?.kind === "full" && status === "open" && joinProblem?.kind !== "spots-open"
+				? "full"
+				: status;
 	// The selection survives a refusal. With JavaScript it is this state, and each box's defaultChecked follows it so the
 	// form reset after the action restores the ticks; without JavaScript the action's response carries it back and the
 	// server render ticks the boxes.
-	const [selected, setSelected] = useState<string[]>(() => (state && !state.ok && "payload" in state ? state.payload.selected : []));
-	// Derived, not stored: a dog booked or removed in another tab drops out of the selection.
-	const bookableIds = new Set(dogs.filter((dog) => !dog.alreadyBooked).map((dog) => dog.id));
+	const [selected, setSelected] = useState<string[]>(() => echoedSelection(state) ?? echoedSelection(joinState) ?? []);
+	// Derived, not stored: a dog booked, removed or placed on the waitlist in another tab drops out of the selection.
+	const bookableIds = new Set(dogs.filter((dog) => dogUnavailableReason(dog) === undefined).map((dog) => dog.id));
 	const chosen = selected.filter((id) => bookableIds.has(id));
 	const hint = capacityHint(spotsLeft, chosen.length);
 	const alertRef = useRef<HTMLDivElement>(null);
@@ -50,6 +78,9 @@ export function BookingPanel({ status, classSlug, className, ownerAttends, spots
 	useEffect(() => {
 		if (state && !state.ok) alertRef.current?.focus();
 	}, [state]);
+	useEffect(() => {
+		if (joinState && !joinState.ok) alertRef.current?.focus();
+	}, [joinState]);
 
 	function toggle(id: string, checked: boolean) {
 		setSelected((current) => {
@@ -58,16 +89,7 @@ export function BookingPanel({ status, classSlug, className, ownerAttends, spots
 		});
 	}
 
-	if (view === "started") {
-		return (
-			<AlertBanner ref={alertRef} focusable tone="info" title="This session has already started." live={false}>
-				<p>Choose a later session from the timetable.</p>
-				<ButtonLink href="/timetable" variant="secondary" size="sm">
-					View timetable
-				</ButtonLink>
-			</AlertBanner>
-		);
-	}
+	if (view === "started") return <StartedAlert ref={alertRef} />;
 
 	if (view === "no-dogs") {
 		return (
@@ -82,11 +104,55 @@ export function BookingPanel({ status, classSlug, className, ownerAttends, spots
 	}
 
 	if (view === "full") {
+		// A join's own failure takes the focus when it shows; the full alert keeps it otherwise. A spot-open answer isn't a failure
+		// here: the page catches up with it on the revalidation.
+		const joinFailure = joinState && !joinState.ok && joinProblem?.kind !== "spots-open" ? joinState : undefined;
+		const joinable = dogs.filter((dog) => dogUnavailableReason(dog) === undefined);
 		return (
 			<>
-				<AlertBanner ref={alertRef} focusable tone="error" title="This session is full." live={false}>
+				<AlertBanner ref={joinFailure ? undefined : alertRef} focusable live={false} tone="error" title="This session is full.">
 					<p>There are no spots left. Another time may suit you.</p>
 				</AlertBanner>
+				{joinAction ? (
+					<form action={joinFormAction} noValidate className="mt-5 grid gap-5">
+						<fieldset aria-describedby={joinFailure ? "waitlist-hint waitlist-error" : "waitlist-hint"}>
+							<legend className="mb-3 text-sm font-semibold text-ink">Which dogs should wait?</legend>
+							<div className="grid gap-3 sm:grid-cols-2">
+								{dogs.map((dog) => (
+									<DogCheckbox
+										key={dog.id}
+										dog={dog}
+										unavailable={dogUnavailableReason(dog)}
+										defaultChecked={chosen.includes(dog.id)}
+										onChange={(checked) => toggle(dog.id, checked)}
+									/>
+								))}
+							</div>
+						</fieldset>
+						<p id="waitlist-hint" className="text-sm text-ink-muted">
+							{joinable.length === 0
+								? "Your dogs are already booked or waiting."
+								: "If a spot opens we hold it for two hours and write to you in the demo inbox."}
+						</p>
+						{joinFailure ? <ResponseAlert response={joinFailure} id="waitlist-error" ref={alertRef} /> : null}
+						{joinable.length === 0 ? (
+							<div>
+								<ButtonLink href={ACCOUNT_PATH} variant="secondary" size="lg">
+									View my bookings
+								</ButtonLink>
+							</div>
+						) : (
+							<div className="flex flex-wrap items-center gap-3">
+								<Button type="submit" size="lg" pending={joining}>
+									{joining ? "Joining…" : "Join waitlist"}
+								</Button>
+								<ButtonLink href="/timetable" variant="quiet" size="lg">
+									Cancel
+								</ButtonLink>
+							</div>
+						)}
+					</form>
+				) : null}
 				{alternatives.length > 0 ? (
 					<Card as="div" flat className="mt-5">
 						<h3 className="text-lg">Other {className} sessions</h3>
@@ -107,25 +173,9 @@ export function BookingPanel({ status, classSlug, className, ownerAttends, spots
 		);
 	}
 
-	// The failure alert for a refusal that keeps the form open (too many dogs, no dogs chosen, a dog unbookable), or for
-	// a problem the server returned without one (expired, server error, not found).
-	const copy = problem ? problemCopy(problem) : null;
-	const failureAlert =
-		state && !state.ok ? (
-			copy ? (
-				<AlertBanner ref={alertRef} focusable live={false} id="booking-error" tone={copy.tone} title={copy.title}>
-					{copy.body ? <p>{copy.body}</p> : null}
-				</AlertBanner>
-			) : (
-				<AlertBanner ref={alertRef} focusable live={false} id="booking-error" tone="error" title={state.message}>
-					{state.code === "EXPIRED" ? (
-						<p>
-							<Link href="/sign-in">Create a new demo account</Link>
-						</p>
-					) : null}
-				</AlertBanner>
-			)
-		) : null;
+	// The open view's alert: the booking's failure when it isn't "full", else the join's answer when a spot has opened.
+	const failure = state && !state.ok && bookProblem?.kind !== "full" ? state : joinProblem?.kind === "spots-open" ? joinState : undefined;
+	const failureAlert = failure ? <ResponseAlert response={failure} id="booking-error" ref={alertRef} /> : null;
 
 	return (
 		<form action={formAction} noValidate className="grid gap-5">
@@ -141,6 +191,7 @@ export function BookingPanel({ status, classSlug, className, ownerAttends, spots
 						<DogCheckbox
 							key={dog.id}
 							dog={dog}
+							unavailable={dogUnavailableReason(dog)}
 							defaultChecked={chosen.includes(dog.id)}
 							onChange={(checked) => toggle(dog.id, checked)}
 						/>
