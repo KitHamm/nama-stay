@@ -3,3 +3,4 @@
 - 2026-12-24 21:00 build: step 1 migration SQL is Prisma's own formatting of the planned ALTER TABLE (same statement, extra spaces)
 - 2026-12-24 21:02 build: step 2 the email builder was appended to lib/email/booking-emails.ts exactly as planned
 - 2026-12-24 21:20 build: step 3 done as planned; prettier was run on the edited action and waitlist files for indentation only
+- 2026-12-24 21:30 build: step 4 done as planned; the comment above keptStarts now says booked or cancelled
