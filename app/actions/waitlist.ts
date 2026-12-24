@@ -63,7 +63,7 @@ export async function joinWaitlist(
 	};
 
 	const dogIds = readDogIds(formData);
-	if (dogIds === null) return refuse({ kind: "unbookable" }, []);
+	if (dogIds === null) return refuse({ kind: "unjoinable" }, []);
 	if (dogIds.length === 0) return refuse({ kind: "no-dogs" }, []);
 
 	let outcome: JoinOutcome;
@@ -83,11 +83,11 @@ export async function joinWaitlist(
 				orderBy: [{ createdAt: "asc" }, { id: "asc" }],
 				select: { id: true, name: true },
 			});
-			if (dogs.length !== dogIds.length) return { kind: "refused", problem: { kind: "unbookable" } };
+			if (dogs.length !== dogIds.length) return { kind: "refused", problem: { kind: "unjoinable" } };
 			// A dog already booked in, or already waiting, can't take another place.
 			const booked = await tx.bookingDog.count({ where: { classSessionId: sessionId, dogId: { in: dogIds } } });
 			const waiting = await tx.waitlistEntry.count({ where: { classSessionId: sessionId, dogId: { in: dogIds } } });
-			if (booked > 0 || waiting > 0) return { kind: "refused", problem: { kind: "unbookable" } };
+			if (booked > 0 || waiting > 0) return { kind: "refused", problem: { kind: "unjoinable" } };
 			// Only a full session has a waitlist. Held spots count as taken.
 			const bookedDogs = await tx.bookingDog.count({ where: { classSessionId: sessionId } });
 			const held = await tx.waitlistEntry.count({ where: { classSessionId: sessionId, holdExpiresAt: { not: null } } });
@@ -100,7 +100,7 @@ export async function joinWaitlist(
 		});
 	} catch (error) {
 		// A dog removed or joined in another tab is the same answer as a refusal.
-		if (isPrismaError(error, "P2002") || isPrismaError(error, "P2003")) return refuse({ kind: "unbookable" }, dogIds);
+		if (isPrismaError(error, "P2002") || isPrismaError(error, "P2003")) return refuse({ kind: "unjoinable" }, dogIds);
 		log.error("Failed to join the waitlist", { userId: ownerUserId, sessionId }, toError(error));
 		return err(WAITLIST_JOIN_FAILED_MESSAGE, "SERVER");
 	}

@@ -11,3 +11,4 @@
 - 2026-12-24 15:49 tests: tests needed about the two integration tests (cancel-failed fails `prisma.$transaction`, timetable "Full" once per card) - done
 - 2026-12-24 15:49 tests: the 3 "refuses the whole join when a ticked dog is ..." tests in `__tests__/integration/app/actions/waitlist.test.ts` fail - `joinWaitlist` answers `unbookable` ("can no longer be booked into this session"), plan.md step 8 says `unjoinable` ("Some of these dogs can no longer join this waitlist.")
 - 2026-12-24 15:58 gate: integration tests failed (fail streak 1)
+- 2026-12-24 16:02 fix: the three "refuses the whole join" tests failed because `joinWaitlist` refused with `unbookable` - it now refuses `unjoinable` for a null id list, a dog not live, a dog booked in or waiting, and the P2002/P2003 catch, as plan.md step 8 says
