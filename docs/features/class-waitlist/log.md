@@ -10,3 +10,4 @@
 - 2026-12-24 15:49 tests: tests needed about the 12 unit tests failing in 4 files (FAQ eight questions, My bookings mocks, timetable page and SessionCard "Join waitlist") - done
 - 2026-12-24 15:49 tests: tests needed about the two integration tests (cancel-failed fails `prisma.$transaction`, timetable "Full" once per card) - done
 - 2026-12-24 15:49 tests: the 3 "refuses the whole join when a ticked dog is ..." tests in `__tests__/integration/app/actions/waitlist.test.ts` fail - `joinWaitlist` answers `unbookable` ("can no longer be booked into this session"), plan.md step 8 says `unjoinable` ("Some of these dogs can no longer join this waitlist.")
+- 2026-12-24 15:58 gate: integration tests failed (fail streak 1)
