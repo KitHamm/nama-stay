@@ -26,7 +26,7 @@ no step can leave a session half cancelled.
   - Changed modules: `lib/bookings/{booking-rules,booking-copy,flash}.ts`, `lib/admin/{studio-rules,studio-locks}.ts`,
     `lib/email/booking-emails.ts`, `lib/waitlist/{settle-session,expire-holds}.ts`, `lib/dal/{admin,bookings,studio}.ts`
   - New components: `components/CancelledBadge.tsx`, `app/book/_components/{AlternativeSessions,CancelledAlert}.tsx`,
-    `app/admin/sessions/[id]/_components/CancelSessionButton.tsx`
+    `app/admin/sessions/[id]/_components/{CancelSessionButton,CancelledSessionNotice}.tsx`
   - Changed components: `SessionCard`, `AdminSessionLink`, `AdminNotice`, `BookingPanel`, `HeldSpotPanel`, `BookingSummary`,
     `UpcomingBookings`, `PastBookings`, and the pages `app/timetable`, `app/account`, `app/book/[id]`,
     `app/admin/sessions/[id]`
@@ -494,6 +494,7 @@ cancel "Keep session". `onConfirm` calls `cancelSession(sessionId)` in the trans
 - In the `<dl>`, Held shows only when `!started && !cancelled`, and Present only when `!cancelled`.
 - After `<AdminNoticeArea />`, when cancelled:
   `<AlertBanner tone="info" title={SESSION_WAS_CANCELLED_MESSAGE} live={false} className="mb-6" />`.
+  Step 12 moves this banner into a component that hides it while the success message shows.
 - With attendees and cancelled: no attendance hint, and no Attendance or Actions column or cell, so the table is Owner, Dog, Breed
   and Notes. Add `const canCancelBookings = !started && !cancelled;` and use it for the hint, the Actions column and its cell.
 - With no attendees the existing "No attendees" state shows under the notice.
@@ -519,6 +520,54 @@ Files: `docs/data-model.md`, `docs/engineering-conventions.md` (change)
 lists or changes a session's bookings must check it, under the session lock when it writes."
 
 Done when: both files match the code.
+
+### 12. One banner right after cancelling (feedback.md request 5)
+Files: `app/admin/_components/AdminNotice.tsx` (change),
+`app/admin/sessions/[id]/_components/CancelledSessionNotice.tsx` (new), `app/admin/sessions/[id]/page.tsx` (change)
+
+Right after a cancel, "Session cancelled." and "This session was cancelled." stack. The second one hides while the first shows. The
+notice is client state in `AdminNoticeProvider`, so the banner becomes a small client component that reads it. The state is lost
+on a reload, so the banner shows again then without any extra work.
+
+`AdminNotice.tsx`: add at the end of the file. Nothing else in it changes.
+
+```tsx
+/** The notice showing now, for content that depends on it. Null when there is none. */
+export function useCurrentAdminNotice(): Notice | null {
+	return useContext(CurrentNoticeContext);
+}
+```
+
+`CancelledSessionNotice.tsx`:
+
+```tsx
+"use client";
+
+import { useCurrentAdminNotice } from "@/app/admin/_components/AdminNotice";
+import { AlertBanner } from "@/components/ui/AlertBanner";
+import { SESSION_CANCEL_DONE_MESSAGE, SESSION_WAS_CANCELLED_MESSAGE } from "@/lib/admin/studio-rules";
+
+/**
+ * Says the session was cancelled, except right after the admin cancels it: "Session cancelled." already says so then. Any other
+ * notice, such as a refusal, shows together with this one.
+ */
+export function CancelledSessionNotice() {
+	const notice = useCurrentAdminNotice();
+	if (notice?.tone === "success" && notice.message === SESSION_CANCEL_DONE_MESSAGE) return null;
+	return <AlertBanner tone="info" title={SESSION_WAS_CANCELLED_MESSAGE} live={false} className="mb-6" />;
+}
+```
+
+`page.tsx`: the banner line after `<AdminNoticeArea />` becomes `{cancelled ? <CancelledSessionNotice /> : null}`. Remove the
+`AlertBanner` and `SESSION_WAS_CANCELLED_MESSAGE` imports, which are then unused. `AdminNoticeArea` stays where it is, so the
+success message keeps its focus.
+
+`__tests__/a11y/admin.spec.ts` expects "This session was cancelled." right after the cancel, which is no longer true. Don't edit it:
+add a `tests needed` line to `log.md` naming that file and this step.
+
+Done when: cancelling a session shows only "Session cancelled.", with focus, above the read-only page; reloading shows only "This
+session was cancelled."; and cancelling a session already cancelled in another tab shows the "already cancelled" error with the
+banner below it. `npm run checks`, `npm run test:silent` and `npm run test:integration:silent` pass.
 
 ## Behaviour the tests must cover
 
@@ -556,6 +605,8 @@ Done when: both files match the code.
   or Full, still a link.
 - Admin session page: button only on an upcoming running session; the dialog wording for each mix of counts, singular and plural;
   the cancelled page with and without attendees; the result takes focus. The notice still works on the classes page.
+- Right after the cancel only "Session cancelled." shows, not "This session was cancelled."; after a reload the second shows and the
+  first doesn't. The second also shows beside an error notice, and beside a success notice about something else (a booking).
 - My bookings: Cancelled badge without a button in Upcoming, "Cancelled" in Past after the start, nothing left in the Waitlist table.
 - Booking page: summary, notice and up to three others with spots, never a cancelled one; the timetable link when there are none; no
   form. A session both cancelled and started shows as cancelled. A signed-out slot link to a cancelled session leads to its notice.
@@ -574,4 +625,6 @@ Cancelling several sessions or a slot's whole run, reinstating a cancelled sessi
 - An unknown session id answers "This session is no longer on the timetable.", the existing message for a missing session.
 - The flash for a refused Cancel or Decline is "This session has been cancelled." followed by "The studio cancelled it."
 - A stale single-booking cancel or attendance mark by the admin answers "This session was cancelled."
+- "The success message" that hides the "This session was cancelled." banner is "Session cancelled." only. A booking cancelled just
+  before another tab cancels the session leaves its own success message, and the banner still shows with that one.
 - A hold past its deadline that the job hasn't ended yet still counts as on the waitlist, in the dialog and the email.
