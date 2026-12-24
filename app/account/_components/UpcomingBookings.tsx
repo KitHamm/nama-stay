@@ -61,9 +61,11 @@ export function UpcomingBookings({ bookings }: { bookings: UpcomingRow[] }) {
 					return (
 						<DataRow key={row.id}>
 							<DataCell label="Class">
-								<strong>{row.className}</strong>
-								{row.ownerAttends ? <Badge tone="accent">Owner joins</Badge> : null}
-								{row.cancelled ? <CancelledBadge /> : null}
+								<div className="flex flex-wrap items-center gap-2">
+									<strong>{row.className}</strong>
+									{row.ownerAttends ? <Badge tone="accent">Owner joins</Badge> : null}
+									{row.cancelled ? <CancelledBadge /> : null}
+								</div>
 							</DataCell>
 							<DataCell label="When">
 								<span className="tabular-nums">{row.when}</span>
@@ -74,12 +76,7 @@ export function UpcomingBookings({ bookings }: { bookings: UpcomingRow[] }) {
 							<DataCell label="With">{row.instructorName}</DataCell>
 							<DataCell label="Actions" actions>
 								{row.cancelled ? (
-									<>
-										<span aria-hidden="true" className="text-ink-muted">
-											–
-										</span>
-										<span className="sr-only">None</span>
-									</>
+									<span className="text-ink-muted">No actions</span>
 								) : (
 									<ConfirmDialog
 										triggerLabel={inFlight ? "Cancelling…" : "Cancel"}

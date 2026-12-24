@@ -22,3 +22,7 @@
 - 2026-12-24 22:00 tests: tests needed about admin.spec.ts expecting "This session was cancelled." right after the cancel - done, it now expects only "Session cancelled." there and the banner after a reload
 - 2026-12-24 22:05 build: feedback #1 - HeldSpotPanel has one comment over the cancelled and started branches, saying both leave out children
 - 2026-12-24 22:06 build: feedback #2 - splitForSlotEdit in lib/admin/studio-rules.ts gives the kept, replaceable and booked split, used by updateSlot and removeSlot with no change in behaviour
+- 2026-12-24 22:06 build: feedback #3 - the Class cell's name and badges sit in one flex-wrap element with a gap
+- 2026-12-24 22:06 build: feedback #4 - a cancelled row's Actions cell shows muted visible "No actions" instead of the dash and hidden "None"
+- 2026-12-24 22:06 tests needed: feedback #4 and #8 - __tests__/unit/app/account/cancelled.test.tsx line 59 expects getByText("None") on a cancelled row; it should expect the visible "No actions" text instead
+- 2026-12-24 22:06 build: feedback #8 - same change as #4: the cancelled row's Actions cell reads "No actions" in muted visible text
