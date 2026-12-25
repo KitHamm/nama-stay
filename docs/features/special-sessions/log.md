@@ -36,3 +36,5 @@
 - 2026-12-25 10:56 fix: code and ux reviews, SpecialForm.tsx refused save reset the Class and Instructor selects to the first option - the form submits through onSubmit with startTransition instead of form action, so React no longer resets it
 - 2026-12-25 10:56 tests needed: __tests__/unit/app/admin/specials.test.tsx (a test that both Class and Instructor selects keep their values after a refused save, as the code and ux reviews asked)
 - 2026-12-25 10:59 tests: tests needed about __tests__/unit/app/admin/specials.test.tsx (Class and Instructor selects keep their values after a refused save) - done
+- 2026-12-25 11:16 kit: requested changes, round 1 (14 requests)
+- 2026-12-25 11:16 plan problem: Kit asked in review for every refusal of updateSpecial, updateSpecialText and removeSpecial to refresh the list, reversing plan.md step 5 (feedback.md #7)
