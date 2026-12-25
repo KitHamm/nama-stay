@@ -48,8 +48,10 @@ on. An error in any other file is yours to fix.
 | `__tests__/integration/lib/studio/clone-template.test.ts` (types) | `weeklySlot` can be null; 76 sessions, 61 upcoming, 99 studio rows per demo |
 | `__tests__/integration/lib/studio/past-week.test.ts` (types) | `weeklySlot` can be null; 61 upcoming |
 | `__tests__/integration/lib/dal/bookings.test.ts` (types) | `own.weeklySlot` can be null |
-| `__tests__/integration/app/actions/studio/sessions.test.ts` (types) | `session.weeklySlotId` can be null (the archived slot test) |
+| `__tests__/integration/app/actions/studio/sessions.test.ts` (types) | `session.weeklySlotId` can be null (the archived slot test); `fillCancelled` picks only weekly sessions |
 | `__tests__/integration/app/actions/studio/cancelled-sessions.test.ts` (types) | `session.weeklySlotId` can be null (the slot link test) |
+| `__tests__/integration/app/actions/bookings.test.ts` | `openSession` picks a weekly session, never the special |
+| `__tests__/integration/app/actions/booking-emails.test.ts` | `openSession` picks a weekly session, never the special |
 | `__tests__/integration/lib/dal/studio.test.ts` | 61 signed-out sessions |
 | `__tests__/unit/lib/dal/studio.test.ts` | 61 signed-out sessions; the special's capacity and length are its own |
 | `__tests__/a11y/admin.spec.ts` | The cancel test takes the first Book link on `/timetable`, which is now the special (8 to 14 days ahead, so never in the week). It must book a session from the week. `/admin/classes` has a third tab to scan |
