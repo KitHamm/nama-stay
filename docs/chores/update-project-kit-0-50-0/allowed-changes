@@ -1,0 +1,3 @@
+config scripts/check-ui-tokens.mjs
+config scripts/pr-gate.config.sh
+config playwright.config.ts

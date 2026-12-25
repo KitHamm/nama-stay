@@ -316,8 +316,8 @@ sudo sshd -T | grep -i allowusers
 curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/vX.Y.Z/install.sh | bash
 export NVM_DIR="$HOME/.nvm"
 . "$NVM_DIR/nvm.sh"
-nvm install 22        # your Node LTS
-nvm alias default 22
+nvm install 24        # the Node version in docs/standards/core.md
+nvm alias default 24
 npm install -g pm2
 ```
 
@@ -327,14 +327,21 @@ npm install -g pm2
 systemctl is-enabled pm2-deploy
 ```
 
-- [ ] After the first deploy, run `pm2 save` as `deploy`. Without it the boot service starts with an empty process list and the site stays down after a reboot.
+- [ ] As `deploy`, keep PM2's logs from filling the disk (it starts a new file at 10 MB and every night, and keeps 14).
+
+```bash
+pm2 install pm2-logrotate
+pm2 set pm2-logrotate:retain 14
+```
+
+- [ ] The deploy script runs `pm2 save` after every deploy. If you change PM2's list by hand, run it yourself as `deploy`, or a reboot brings the old list back.
 - [ ] Point the deploy script at the `deploy` user and `<ssh-port>` (`ssh -p`, `rsync -e "ssh -p <ssh-port>"`), and load nvm in the remote command, since non-interactive SSH doesn't:
 
 ```bash
 NVM_INIT='export NVM_DIR=$HOME/.nvm; [ -s $NVM_DIR/nvm.sh ] && . $NVM_DIR/nvm.sh;'
 ```
 
-- [ ] Put the PM2 ecosystem file (see `ecosystem.config.example.js`) on the server only, never in a repo. The boot unit hard-codes the Node path, so after upgrading Node with nvm, re-run `pm2 startup`.
+- [ ] Put the PM2 ecosystem file (see `ecosystem.config.example.js`) at `/home/deploy/ecosystem.config.js`, readable only by `deploy` (`chmod 600`), never in a repo. The deploy script looks for it there. The boot unit hard-codes the Node path, so after upgrading Node with nvm, re-run `pm2 startup`.
 
 ## 12. Certbot
 
@@ -358,13 +365,58 @@ sudo certbot --nginx -d <domain>
 - [ ] Set Cloudflare SSL/TLS mode to Full (strict).
 - [ ] Test renewal: `sudo certbot renew --dry-run` ends with all simulated renewals succeeded.
 
+## 13. Nightly backup
+
+`server-backup.sh` dumps every database, restores each dump into a scratch database to prove it works, and copies them off
+the server. It needs free disk space for a second copy of the largest database.
+
+- [ ] Make a private Spaces bucket and an access key limited to it (Read/Write/Delete). As root, run `rclone config` and add it as `spaces` (type `s3`, provider `DigitalOcean`).
+
+```bash
+sudo apt install rclone -y
+sudo rclone config
+sudo rclone lsd spaces:<bucket>      # no error
+```
+
+- [ ] Copy `server-backup.sh` and `server-backup.env.example` to the server, install them, and fill in `OFFSITE` and `FILE_PATHS`.
+
+```bash
+sudo install -m 750 server-backup.sh /usr/local/sbin/server-backup
+sudo install -m 600 server-backup.env.example /etc/server-backup.env
+sudo nano /etc/server-backup.env
+```
+
+- [ ] Run it once by hand. Every database says `restored and checked`, and the last line is `Done`.
+
+```bash
+sudo server-backup
+sudo rclone ls spaces:<bucket>
+```
+
+- [ ] Schedule it, and check the log the next morning.
+
+```bash
+echo '15 3 * * * root /usr/local/sbin/server-backup >> /var/log/server-backup.log 2>&1' | sudo tee /etc/cron.d/server-backup
+tail /var/log/server-backup.log
+```
+
+- [ ] Make a check on healthchecks.io (or similar) that expects a call once a day, and put its address in `PING_URL`. It emails you when a backup fails, and when none ran.
+- [ ] Restore one for real, once, with the steps at the top of the script, so the first time isn't an emergency.
+- [ ] Someone who takes over the server can also delete the copies in Spaces. `npm run backup:server` keeps a copy on your own machine: run it now and then.
+
+## 14. Uptime
+
+- [ ] In DigitalOcean, Uptime, add an HTTPS check on `https://<host>/api/health` for each hostname. Any answer outside 200 to 299 counts as down.
+- [ ] Give each check two alerts to your email: downtime, and the SSL certificate expiring in 14 days.
+
 ## Adding another site later
 
 - [ ] Cloudflare DNS record pointing at the droplet (proxied).
 - [ ] Database and role, as in step 10.
 - [ ] Nginx site file in `sites-enabled` with its own `server_name`, then `sudo nginx -t && sudo systemctl reload nginx`.
 - [ ] `sudo certbot --nginx -d <domain>`.
-- [ ] First deploy, then `pm2 save` as `deploy`.
+- [ ] First deploy, which starts the app and saves PM2's list.
+- [ ] Uptime check, as in step 14. The nightly backup includes the new database by itself; add an uploads folder to `FILE_PATHS`.
 
 ## When something changes, update every place it lives
 
@@ -377,4 +429,4 @@ sudo certbot --nginx -d <domain>
 
 - Restricting 80/443 to Cloudflare IP ranges (see step 8).
 - Lynis audit.
-- Backups and snapshots: treat them as a separate job.
+- DigitalOcean's own Droplet backups. They copy the disk while the database is running and can't be tested without starting a new Droplet. They are worth adding for getting a whole server back, not in place of step 13.

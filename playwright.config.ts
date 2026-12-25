@@ -33,11 +33,9 @@ export default defineConfig({
 	],
 	webServer: {
 		command: "node scripts/a11y-server.mjs",
-		url: `http://localhost:${PORT}`,
-		reuseExistingServer: false,
-		// A production build runs first.
+		// A production build runs first. Playwright waits for Next's "Ready in" line, not for the port.
+		wait: { stdout: /Ready in/ },
 		timeout: 300_000,
-		stdout: "ignore",
 		stderr: "pipe",
 	},
 });

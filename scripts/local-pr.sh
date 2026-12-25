@@ -5,7 +5,7 @@ set -euo pipefail
 # first failure, pushes the branch, then records a `local-checks` commit status on the pushed SHA so the PR can require it.
 #
 #   bash scripts/local-pr.sh dev      the dev tier  (STEPS_DEV in scripts/pr-gate.config.sh)
-#   bash scripts/local-pr.sh main     the main tier (STEPS_MAIN), for a release by hand; /release-main runs STEPS_MAIN itself
+#   bash scripts/local-pr.sh main     the main tier (STEPS_MAIN), for a release by hand; /kit:release-main runs STEPS_MAIN itself
 #   bash scripts/local-pr.sh dev --skip-checks
 #                                     skip the steps (for a change that cannot affect the build or tests: docs, CI
 #                                     config, repo housekeeping). Still requires a clean tree and an up-to-date branch,
@@ -21,10 +21,10 @@ set -euo pipefail
 #
 # The status is posted only when every step passed and nothing changed, so a failed run leaves no status and the PR
 # cannot satisfy a required `local-checks` check. A summary of what passed goes to <git-dir>/local-pr-summary.md for
-# /create-pr to put in the PR body.
+# /kit:create-pr to put in the PR body.
 #
-# Run by the workflow: /create-pr (dev tier), and /release-main (dev tier with --skip-checks, for its two own PRs).
-# See docs/project-standards.md, "Pull request flow".
+# Run by the workflow: /kit:create-pr (dev tier), and /kit:release-main (dev tier with --skip-checks, for its two own PRs).
+# See docs/standards/pr-flow.md.
 #
 # Honor system by design: the status stops you forgetting to run the gate, it does not stop you faking it.
 
@@ -110,7 +110,7 @@ fi
 
 sha=$(git rev-parse HEAD)
 # Written to a temp file and only moved into place on success, so a failed run can never leave a summary
-# that /create-pr would accept.
+# that /kit:create-pr would accept.
 rm -f "$summary"
 pending="$summary.tmp"
 {

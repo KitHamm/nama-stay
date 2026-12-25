@@ -11,6 +11,114 @@ templates this project doesn't use are skipped). Do every **Migrate** step, run 
 Entry format: `Applies to:` lists template names (see `project-kit list`) or `all`. `Breaking:` is `yes` when
 existing projects need manual edits. Steps are literal edits, not suggestions.
 
+## 0.50.0 - 2026-12-25
+
+Applies to: docs, config, pr-gate, app-scripts, server
+Breaking: yes
+
+- New `a11y` template (Next.js): an accessibility check of every page in a real browser, with Playwright and axe, as a
+  step of the gate. `docs/standards/testing.md` says how it is used.
+- Every Next.js app sends four security headers from `next.config.ts` (`docs/standards/nextjs.md`).
+- Cached data is refreshed with `updateTag(tag)` or `revalidateTag(tag, "max")`. One argument to `revalidateTag` is
+  deprecated.
+- The stack table in `docs/standards/core.md` is the one list of versions: TypeScript 6.0, ESLint 10, Vitest 5, Node 24.
+  TypeScript 7 and Prisma 8 are named as not yet. A project moves to a new major version in a chore of its own.
+- `docs/standards/auth.md` recommends Better Auth for new projects with a database. Existing projects keep NextAuth.
+- A release runs lint, types and tests again on `dev` as a whole before the release checks (`STEPS_MAIN`).
+- A check whose npm script is missing now fails instead of passing.
+- Each deploy goes to a folder of its own on the server, and a `current` link moves to it. The script then checks that the
+  app answers, and puts the release before it back if it doesn't. `--rollback` goes back at any time without a build.
+- New `deploy/server-backup.sh`: a nightly backup of every database on a server, each one restored to prove it works.
+- `docs/standards/deployment.md` has "Running in production": a health page, error reporting to Kit's dashboard, backups.
+- Deploys expect PM2 to run as the server's `deploy` user, with its ecosystem file at `~/ecosystem.config.js`.
+- `docs/standards/workflow.md` covers working through a whole project: `/kit:roadmap`, `/kit:queue`, `/kit:run`, budgets and keeping
+  up with `dev`. They need plugin 0.31.4.
+- An item that changes the database gets its own copy of the development database (`docs/standards/database.md`, `workflow.md`). It
+  works with the kit's `docker-compose.yaml` and gitignored env files as they are.
+- Commands are written with their plugin name (`/kit:ship`), and the standards cover `/kit:pick-up` and the advisory round.
+- `prisma.config.ts` is only installed with the `database` option. Without a database it broke the type check and the build.
+- Examples in the standards no longer name real projects.
+
+Migrate:
+
+1. Next.js only: in each app's `next.config.ts`, add the `headers()` from the baseline in `docs/standards/nextjs.md`,
+   keeping any entry the project already has after it. Remove the same headers from the nginx vhost, apart from its
+   `/uploads/` location.
+2. Next.js only: replace each `revalidateTag(tag)` that has one argument with `updateTag(tag)` in a Server Action, or
+   `revalidateTag(tag, "max")` elsewhere (`{ expire: 0 }` instead of `"max"` where the change must show at once).
+3. Next.js only, if the project has no accessibility check: run `npx @kithamm/project-kit@latest add a11y`, do what it
+   prints, list the public pages in `__tests__/a11y/pages.spec.ts` and fix what it finds. In a monorepo, add a root
+   `test:a11y` script that runs each app's in turn.
+4. Next.js only, if it has a Playwright check of its own: in `playwright.config.ts`, replace `url` and
+   `reuseExistingServer` in `webServer` with `wait: { stdout: /Ready in/ }`, remove `stdout: "ignore"`, and make sure its
+   server script sends Next's output to stdout. Under WSL's mirrored networking, `url` can add minutes to every run.
+5. In `scripts/pr-gate.config.sh`, which `update` leaves alone once edited: add `"accessibility|npm run test:a11y"` to
+   `STEPS_CHECKS` if it isn't there, remove `--if-present` from the test steps, delete the integration tests step if the
+   project has none, and make `STEPS_MAIN`:
+   `("${STEPS_CHECKS[@]/--base $DEV_BRANCH/--base $MAIN_BRANCH}" "release checks|bash scripts/release-check.sh --build")`.
+6. Add `test-results/` to `.gitignore`. If the project has no Prisma schema, delete `prisma.config.ts`.
+7. If PM2 still runs as root on the server, set `PM2_USE_SUDO=true` in each `scripts/.deploy.env`. The ecosystem file is
+   then looked for at `/root/ecosystem.config.js`. A `PM2_ECOSYSTEM` or `PM2_USE_SUDO` already set there is kept.
+8. Tell Kit, don't do it: before the next deploy of each app, change its `cwd` in the server's ecosystem file to go through
+   `/var/www/<app>/current`. Until then a deploy stops before it builds and changes nothing. The steps are in
+   `scripts/README.md`, "Moving an app that was deployed before releases existed".
+9. Add `"rollback:server": "bash scripts/build-standalone-deploy.sh --rollback"` beside each `build:deploy:server` script (a
+   monorepo's root proxies it as `rollback:<app>:server`). If `RSYNC_EXCLUDES` in a `.deploy.env` holds a pattern such as
+   `*.log`, replace it with plain paths.
+10. Next.js only: add `app/api/health/route.ts` and `instrumentation.ts` to each app from "Running in production" in
+    `docs/standards/deployment.md`, if it has none, and make sure `proxy.ts` lets `/api/health` through. Then add
+    `HEALTH_PATH="/api/health"` to each app's `scripts/.deploy.env`.
+11. Tell Kit, don't do it: on the server, the rest of "Running in production" (the `KMT_LOG_*` values, the nightly backup, an
+    uptime check for each hostname), from steps 11, 13 and 14 of `deploy/droplet-hardening.md`.
+
+Verify: `bash -c 'source scripts/pr-gate.config.sh; printf "%s\n" "${STEPS_MAIN[@]}"'` lists the lint and test steps before
+`release checks`, and `grep -rnE "revalidateTag\([^,()]+\)" app apps lib packages` finds nothing
+
+## 0.49.0 - 2026-12-25
+
+Applies to: docs
+Breaking: no
+
+- `docs/standards/core.md` has a new "Fix the cause" section for every stack: problems are fixed at their cause with the
+  documented solution, and a workaround needs Kit's agreement in the item's plan, `fix.md` or `chore.md`, and a comment
+  saying why it is there.
+- `docs/standards/workflow.md` says when a plan revised for a plan problem needs `/approve-plan`, and when the build
+  carries on without it.
+- `kit` plugin 0.22.0 applies both: the builder logs a failure's cause before fixing it, the code quality reviewer blocks
+  workarounds nobody agreed to, and small plan revisions keep their approval and are listed in the PR.
+
+Migrate: none (`project-kit update` refreshes the standards)
+
+Verify: `grep -c "^## Fix the cause" docs/standards/core.md` prints 1
+
+## 0.48.0 - 2026-12-24
+
+Applies to: docs, pr-gate, app-scripts, db-scripts, backup
+Breaking: yes
+
+- The standards are now a short index, `docs/project-standards.md`, and one file per topic in `docs/standards/`.
+  Section numbers are gone. Next.js projects get a file per option: `monorepo`, `database`, `auth`, `installable`,
+  `uploads-local`, `uploads-spaces`, `private-files`, `design`, `seo`.
+- New rules for uploads in DigitalOcean Spaces, and for private files with either kind of storage.
+- A Next.js project that had the standards already keeps every option except `uploads-spaces` and `private-files` on
+  its first update (`monorepo` if the root `package.json` has `workspaces`), for you to trim.
+- The UI standards cover Figma designs: links go in `docs/design/figma.md` and `kit` plugin 0.20.0's
+  `figma-extract.sh` turns them into the same `docs/design/<design>/` folder as Claude Design exports.
+- Comments in the gate, deploy and backup scripts name the standards files instead of section numbers.
+- `kit` plugin 0.21.0: agents read the standards files for what they are working on.
+
+Migrate:
+
+1. Next.js only: run `npx @kithamm/project-kit@latest status` to see `options:`. Check the project for each one
+   (database: a Prisma schema; auth: `next-auth`; installable: `public/sw.js`; uploads-local: `UPLOADS_DIR`;
+   design: `docs/design/`; seo: public pages) and run `npx @kithamm/project-kit@latest remove <the ones it lacks>`.
+2. If it has files only some users may see, run `npx @kithamm/project-kit@latest add private-files`.
+3. In `CLAUDE.md` and `docs/`, replace references to section numbers of the standards with the file in
+   `docs/standards/`.
+
+Verify: `grep -c "standards/core.md" docs/project-standards.md` prints 1 or more, and `ls docs/standards` lists no
+option the project lacks
+
 ## 0.47.2 - 2026-12-18
 
 Applies to: docs

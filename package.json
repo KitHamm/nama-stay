@@ -13,6 +13,7 @@
 		"build:local": "bash scripts/build-standalone.sh",
 		"build:deploy": "bash scripts/build-standalone.sh --deployable",
 		"build:deploy:server": "bash scripts/build-standalone-deploy.sh",
+		"rollback:server": "bash scripts/build-standalone-deploy.sh --rollback",
 		"db:deploy:server": "bash scripts/migrate-deploy.sh",
 		"postinstall": "prisma generate",
 		"migrate": "prisma migrate dev",

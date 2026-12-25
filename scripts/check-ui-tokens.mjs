@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// UI token check: fails when lines added on this branch bypass the design tokens (project-standards.md §11). Only new
+// UI token check: fails when lines added on this branch bypass the design tokens (docs/standards/ui.md). Only new
 // lines are checked, so existing code never blocks a branch. Run by the PR gate and the workflow gate as a
 // STEPS_CHECKS entry in scripts/pr-gate.config.sh:
 //
@@ -185,7 +185,7 @@ for (const text of git(["diff", "-U0", "--no-color", "--no-ext-diff", base, "HEA
 
 if (problems.length) {
 	console.log(`ui tokens: ${problems.length} problem(s) in lines added since ${dev}. Use the @theme tokens and the`);
-	console.log("Tailwind scale (project-standards.md §11); a line that really needs a raw value gets `ui-tokens-allow`.\n");
+	console.log("Tailwind scale (docs/standards/ui.md); a line that really needs a raw value gets `ui-tokens-allow`.\n");
 	for (const p of problems) console.log(`  ${p}`);
 	process.exit(1);
 }

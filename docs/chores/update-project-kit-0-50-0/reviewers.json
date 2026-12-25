@@ -1,0 +1,18 @@
+{
+    "code": {
+        "passes": 1,
+        "fails": 0,
+        "failStreak": 0,
+        "currentlyPassed": true,
+        "lastCheckedCommit": "",
+        "lastReviewedCommit": "c40c087897c9bfd0d90b7f8a8518f98cecd819d3"
+    },
+    "security": {
+        "passes": 1,
+        "fails": 1,
+        "failStreak": 0,
+        "currentlyPassed": true,
+        "lastCheckedCommit": "",
+        "lastReviewedCommit": "3b47bf860fcaa7eac46986c4073b4468dd42ecb6"
+    }
+}

@@ -11,7 +11,7 @@ set -uo pipefail
 # Project-specific parts (directories, env-var exclusions, migrations path, deploy builds, audit level) are in
 # scripts/pr-gate.config.sh. Exits non-zero if any check fails. Warnings never fail the run.
 #
-# A risk you have accepted for one release goes in docs/releases/v<version>/accepted (/release-main writes it when you
+# A risk you have accepted for one release goes in docs/releases/v<version>/accepted (/kit:release-main writes it when you
 # say so), one per line:
 #   advisory GHSA-xxxx-xxxx-xxxx why it is safe to ship with
 #   migration 20260101120000_drop_old_column why losing that data is intended

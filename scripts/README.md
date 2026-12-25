@@ -25,7 +25,8 @@ there is no ambiguity about where to run a migration from. Add another monorepo 
 | **App scripts** | |
 | `_build-standalone.sh` | The build steps. Sourced. |
 | `build-standalone.sh` | Build the app. Local by default, or `--deployable` for a package to upload. |
-| `build-standalone-deploy.sh` | Build, rsync the app to the server, restart PM2. Never touches the database. |
+| `build-standalone-deploy.sh` | Build, upload, switch to the new release, check it. Also rolls back. Never touches the database. |
+| `_server-release.sh` | The part of a deploy that runs on the server. Uploaded by the script above; not run by hand. |
 | **DB scripts** | |
 | `_migrate.sh` | The migration bundle packaging. Sourced. |
 | `migrate-deploy.sh` | Apply Prisma migrations on the server (or `--package` for a manual upload). |
@@ -64,10 +65,13 @@ your `.deploy.env` for new variables.
    | `KEY` | app, db | Path to your OpenSSH-format private key. Required for server scripts. Convert a PuTTY `.ppk` in PuTTYgen: Conversions -> Export OpenSSH key, then `chmod 600` it. |
    | `PM2_PROCESS` | app | Process name in the PM2 ecosystem config. Required for deploys. |
    | `REMOTE_PATH` | app | App folder on the server. Default `/var/www/<APP_NAME>/`. |
-   | `PM2_ECOSYSTEM` | app | Path to the ecosystem file on the server. Default `/root/ecosystem.config.js`; set to `""` for a plain `pm2 restart <name>`. |
+   | `PM2_ECOSYSTEM` | app | Path to the ecosystem file on the server. Default `~/ecosystem.config.js`, in the home folder of `REMOTE`'s user (`/root/ecosystem.config.js` with `PM2_USE_SUDO=true`); set to `""` for a plain `pm2 restart <name>`. |
    | `PM2_ENVIRONMENT` | app | Ecosystem env block passed as `--env` on restart, e.g. `production` or `staging`. Default `production`; set to `""` to leave `--env` out. Only used with `PM2_ECOSYSTEM`. |
-   | `PM2_USE_SUDO` | app | `true` if PM2 runs as root on the server. Default `true`. |
-   | `RSYNC_EXCLUDES` | app | Array of server-only paths inside the app folder to keep across deploys, e.g. `("data/")`. Not for uploads: keep `UPLOADS_DIR` outside the app folder (standards §7). |
+   | `PM2_USE_SUDO` | app | `true` only for an old server where PM2 runs as root. Default `false`: PM2 runs as the `deploy` user, which has no sudo. |
+   | `HEALTH_PATH` | app | The page that must answer after a deploy, or the release before it is put back. Default `/`; use `/api/health` once the app has one. |
+   | `HEALTH_TIMEOUT` | app | Seconds the app gets to start answering. Default `60`. |
+   | `KEEP_RELEASES` | app | Releases kept on the server, the live one included. Default `3`, at least `2`. |
+   | `RSYNC_EXCLUDES` | app | Array of server-only paths to keep across deploys, e.g. `("data/")`. Plain paths, no patterns. They live in `<app folder>/shared/`, linked into each release. Not for uploads: keep `UPLOADS_DIR` outside the app folder (docs/standards/uploads.md). |
    | `DB_NAME` | db | Name of the migration folder on the server, e.g. `dashboard-db`. Required. |
    | `PRISMA_DIR` | db | Folder containing `prisma/schema.prisma` + `prisma/migrations`, relative to the folder that contains `scripts/`. Default `"."`, right for a standard project and for `packages/db`. If the schema isn't there the script stops rather than silently skipping migrations. |
    | `REMOTE_DB_PATH` | db | Migration folder on the server. Default `/var/www/<DB_NAME>/`. |
@@ -81,6 +85,7 @@ your `.deploy.env` for new variables.
    "build:local": "bash scripts/build-standalone.sh",
    "build:deploy": "bash scripts/build-standalone.sh --deployable",
    "build:deploy:server": "bash scripts/build-standalone-deploy.sh",
+   "rollback:server": "bash scripts/build-standalone-deploy.sh --rollback",
    "db:deploy:server": "bash scripts/migrate-deploy.sh"
    ```
 
@@ -93,7 +98,7 @@ your `.deploy.env` for new variables.
    ```
 
    Monorepo: each app's own `package.json` has the app scripts above (without `db:deploy:server`). The root
-   proxies them as `build:local:<app>`, `build:deploy:<app>`, `build:deploy:<app>:server`,
+   proxies them as `build:local:<app>`, `build:deploy:<app>`, `build:deploy:<app>:server`, `rollback:<app>:server`,
    `build:deploy:<app>:dev:server`. `packages/db/package.json` has `"db:deploy:server": "bash scripts/migrate-deploy.sh"`
    and the root proxies it as `db:deploy:server` (e.g. `npm run db:deploy:server -w packages/db`).
 
@@ -141,9 +146,24 @@ restarted. Running it with nothing new to apply is harmless.
 ```bash
 bash scripts/build-standalone-deploy.sh             # build, upload, restart
 bash scripts/build-standalone-deploy.sh --dev       # deploy to the dev/staging copy
+bash scripts/build-standalone-deploy.sh --rollback  # back to the release before the live one
+bash scripts/build-standalone-deploy.sh --releases  # what is on the server
 ```
 
-Steps: build, rsync the app (`--delete`), restart PM2. The deploy never touches the database
+Steps: check the server, build, upload to `releases/<date>-<time>-<commit>/`, move the `current` link to it, restart PM2, and
+ask for `HEALTH_PATH` until it answers. If it doesn't, the link goes back, the old release is started again, and the
+script shows the app's last log lines and fails. The upload never touches the live release, so a dropped connection
+halfway through does no harm.
+
+```
+/var/www/<app>/
+  releases/20261225-143000-a1b2c3d/   the newest KEEP_RELEASES are kept
+  current -> releases/...             PM2's cwd goes through this
+  shared/                             RSYNC_EXCLUDES paths, if there are any
+```
+
+`--rollback` needs no build and takes a few seconds; `--rollback=<release>` picks one from `--releases`. It changes the code
+only: the database stays migrated, so the older release has to work with it. The deploy never touches the database
 (`--migrate` no longer exists; it fails with a pointer to `migrate-deploy.sh`).
 
 - `--dev` deploys to a staging copy on the same server. **Public apps only**: the one staging site is
@@ -152,7 +172,14 @@ Steps: build, rsync the app (`--delete`), restart PM2. The deploy never touches 
   `PM2_PROCESS` (`/var/www/site/` becomes `/var/www/site-dev/`, `site` becomes `site-dev`). It doesn't
   know your site URL, so set it in the package.json script (step 7). The dev site shares the
   production database.
-- The app folder is mirrored exactly, apart from `RSYNC_EXCLUDES`.
+
+#### Moving an app that was deployed before releases existed
+
+1. On the server, change the app's `cwd` in the ecosystem file from `/var/www/<app>` to `/var/www/<app>/current` (monorepo:
+   `/var/www/<app>/current/apps/<name>`). Leave PM2 alone; the app keeps running.
+2. Deploy as usual. The version that is live is kept as a release first, so this deploy can go back too.
+3. When you are happy, remove the old files. This lists them; add `-exec rm -rf {} +` to delete what it lists:
+   `find /var/www/<app> -mindepth 1 -maxdepth 1 ! -name releases ! -name shared ! -name current ! -name '.release*'`
 
 ## One-time server setup
 
@@ -161,7 +188,8 @@ sudo mkdir -p /var/www/<app> /var/www/<db name>      # the db folder is for migr
 sudo chown <user>:<user> /var/www/<app> /var/www/<db name>
 ```
 
-Add the app to the PM2 ecosystem config, `pm2 start` it once, then `pm2 save`. The server
+Add the app to the PM2 ecosystem config, with its `cwd` going through `/var/www/<app>/current`. The first deploy starts it
+and saves PM2's list. The server
 needs Node (via nvm or system) for `npm install` and `prisma migrate deploy`.
 
 For `--dev` (public app only), add `/var/www/<app>-dev`, a `<process>-dev` entry in the PM2 ecosystem config, and an nginx

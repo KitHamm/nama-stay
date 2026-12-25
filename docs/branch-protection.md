@@ -1,7 +1,7 @@
 # Branch protection
 
 How `dev` and `main` are protected, and why the rules look the way they do. The flow itself (local gate, what CI runs)
-is in `docs/project-standards.md`, "Pull request flow".
+is in `docs/standards/pr-flow.md`.
 
 ## What is required
 
@@ -40,8 +40,8 @@ The branch names in the JSON (`refs/heads/dev`, `refs/heads/main`) must match `D
 ## Things that surprise people
 
 **Any new commit needs the gate again.** The status belongs to a SHA. Pushing a commit, rebasing, amending, or using
-GitHub's **Update branch** button creates a new SHA with no `local-checks`, and the PR is blocked until `/create-pr`
-or `/release-main` runs the checks on it. That is the point: what was tested is what is merged. Do not use Update branch;
+GitHub's **Update branch** button creates a new SHA with no `local-checks`, and the PR is blocked until `/kit:create-pr`
+or `/kit:release-main` runs the checks on it. That is the point: what was tested is what is merged. Do not use Update branch;
 merge or rebase locally, then run the command again. (The ruleset leaves "require branches to be up to date" off for this reason: it would
 force exactly that button.)
 
@@ -57,7 +57,7 @@ from any other branch cannot merge.
 merge-commit method. Such a merge adds nothing but itself: its tree is `dev`'s at the time. So the gate accepts a
 `main` that is ahead of `dev` only by release merges (each a merge commit whose tree equals its `dev` parent, with that
 parent in the branch), and a back-merge, which `dev`'s own pull-request rule would block anyway, is never needed. A
-squash or rebase release, or a commit made on `main` directly, breaks that: `/release-main` then stops with "origin/main has
+squash or rebase release, or a commit made on `main` directly, breaks that: `/kit:release-main` then stops with "origin/main has
 commits this branch lacks", and the fix is a PR from a branch off `dev` that merges `main` in.
 
 **Bots.** Dependabot and Renovate PRs are opened by a bot, so nobody runs the gate for them.

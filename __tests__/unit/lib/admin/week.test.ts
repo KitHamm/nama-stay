@@ -1,5 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { adminWeekHref, buildAdminWeek, mondayOf, parseWeekKey, resolveAdminWeek, weekBounds, weekLabel, weekWithinRange } from "@/lib/admin/week";
+import {
+	adminWeekHref,
+	buildAdminWeek,
+	mondayOf,
+	parseWeekKey,
+	resolveAdminWeek,
+	weekBounds,
+	weekLabel,
+	weekWithinRange,
+} from "@/lib/admin/week";
 
 // Wednesday 23 Dec 2026, midday London (GMT).
 const NOW = new Date("2026-12-23T12:00:00Z");
