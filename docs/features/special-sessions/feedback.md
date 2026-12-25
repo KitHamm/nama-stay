@@ -1,5 +1,5 @@
 ## Round 1 (2026-12-25)
-- [ ] 1. In `lib/dates/london-time.ts`, move the "`date` moved by `days` calendar days (negative goes back)." comment back directly above `addCalendarDays`. (advisory: `addCalendarDays` lost its doc comment to the new date parser)
+- [x] 1. In `lib/dates/london-time.ts`, move the "`date` moved by `days` calendar days (negative goes back)." comment back directly above `addCalendarDays`. (advisory: `addCalendarDays` lost its doc comment to the new date parser)
 - [ ] 2. In `app/admin/classes/_components/SpecialForm.tsx`, use `maxLength={SPECIAL_TITLE_MAX}` from `lib/admin/studio-rules.ts` instead of `60`. (advisory: Title length is hard-coded in the special form)
 - [ ] 3. In `app/actions/studio/specials.ts`, extract a private `revalidateSpecial(sessionId)` and call it from `updateSpecial`, `updateSpecialText` and `removeSpecial`. (advisory: The same revalidation block appears three times in the special actions)
 - [ ] 4. In `lib/dal/studio.ts`, build signed-out weekly and special sessions through one private helper for the shared fields; each caller adds `slotSlug` and `special`. (advisory: The signed-out timetable builds weekly and special sessions with two copies of one mapping)

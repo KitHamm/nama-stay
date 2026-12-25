@@ -68,7 +68,6 @@ export function calendarDateKey(date: CalendarDate): string {
 	return `${date.year}-${String(date.month).padStart(2, "0")}-${String(date.day).padStart(2, "0")}`;
 }
 
-/** `date` moved by `days` calendar days (negative goes back). */
 const CALENDAR_DATE_KEY = /^(\d{4})-(\d{2})-(\d{2})$/;
 
 /** A "YYYY-MM-DD" date as a calendar date, or null for anything else, including a day that doesn't exist. */
@@ -81,6 +80,7 @@ export function parseCalendarDateKey(raw: string): CalendarDate | null {
 	return date;
 }
 
+/** `date` moved by `days` calendar days (negative goes back). */
 export function addCalendarDays(date: CalendarDate, days: number): CalendarDate {
 	const moved = new Date(Date.UTC(date.year, date.month - 1, date.day + days));
 	return { year: moved.getUTCFullYear(), month: moved.getUTCMonth() + 1, day: moved.getUTCDate() };
