@@ -51,3 +51,5 @@
 - 2026-12-25 11:57 build: feedback #10 - the same SlotForm fix; the other action forms with a select: none (DogForm and ClassTypeForm are handled under #14)
 - 2026-12-25 11:57 build: feedback #6 - SpecialForm.tsx already passes `prettier --check` with its form block indented one level in, so no change was needed
 - 2026-12-25 11:57 build: feedback #13 - the same SpecialForm form block, already prettier-clean; no change was needed
+- 2026-12-25 11:57 build: feedback #14 - read from the code, not reproduced: a refused save reset the owner-attends checkbox in ClassTypeForm and the avatar radios in DogForm, because React restores an action form's checkboxes and radios to their mount-time state; both forms now submit through onSubmit and startTransition, as SpecialForm does. DogForm's text inputs were not affected
+- 2026-12-25 11:57 tests needed: feedback #14 - unit tests that a refused save keeps the owner-attends box in ClassTypeForm and the chosen avatar in DogForm

@@ -93,7 +93,16 @@ export function DogForm({ initial, saveAction, submitLabel, pendingLabel, remove
 					) : null}
 				</AlertBanner>
 			) : null}
-			<form action={(formData) => dispatch({ kind: "save", formData })} onSubmit={() => setLastIntent("save")} noValidate>
+			{/* Not a form action: React resets an action form after every submit, refused ones included, and would revert the avatar choice. */}
+			<form
+				onSubmit={(event) => {
+					event.preventDefault();
+					setLastIntent("save");
+					const formData = new FormData(event.currentTarget);
+					startTransition(() => dispatch({ kind: "save", formData }));
+				}}
+				noValidate
+			>
 				<Field
 					id="dog-name"
 					name="name"

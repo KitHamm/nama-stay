@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useRef, useState } from "react";
+import { startTransition, useActionState, useEffect, useRef, useState } from "react";
 import { AlertBanner } from "@/components/ui/AlertBanner";
 import { Button } from "@/components/ui/Button";
 import { Checkbox } from "@/components/ui/Checkbox";
@@ -90,7 +90,16 @@ export function ClassTypeForm({ classType, onDone }: ClassTypeFormProps) {
 			) : failure ? (
 				<AlertBanner ref={alertRef} focusable id="class-type-form-error" tone="error" title={failure.message} className="mb-6" />
 			) : null}
-			<form action={dispatch} noValidate className="grid gap-5">
+			{/* Not a form action: React resets an action form after every submit, refused ones included, and would clear the owner-attends box. */}
+			<form
+				onSubmit={(event) => {
+					event.preventDefault();
+					const formData = new FormData(event.currentTarget);
+					startTransition(() => dispatch(formData));
+				}}
+				noValidate
+				className="grid gap-5"
+			>
 				<Field
 					id="class-name"
 					name="name"
