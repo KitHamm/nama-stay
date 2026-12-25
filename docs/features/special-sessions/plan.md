@@ -32,6 +32,8 @@ refused with "This session has changed." (step 6).
     `lib/admin/{studio-rules,class-type-form,slot-form,week,studio-locks}.ts`
   - Changed UI: `app/timetable`, `app/book`, `app/book/[id]`, `app/admin`, `app/admin/classes`, `app/admin/sessions/[id]`,
     `components/ui/{Tabs,Badge}.tsx`
+  - From review round 2 (steps 13 and 14): new `lib/site/form-without-reset.ts`; changed `SpecialForm.tsx`, `SlotForm.tsx`,
+    `ClassTypeForm.tsx` and `app/dogs/_components/DogForm.tsx`
   - No new routes. `/book` also accepts `?special=<slug>`, and `/admin/classes` accepts `?tab=specials`
 - Exceptions to the gate: none. No test file is deleted
 
@@ -853,6 +855,103 @@ the row is gone and "This special session was cancelled, so it can't be changed.
 another as the owner, then Remove, and the dialog stays open with title and note only, shows the "can't be removed" message with
 focus, and the row's booked count is up to date.
 
+### 13. The admin forms keep their form action and cancel React's reset
+Files: `lib/site/form-without-reset.ts` (new); `app/admin/classes/_components/SpecialForm.tsx`,
+`app/admin/classes/_components/SlotForm.tsx`, `app/admin/classes/_components/ClassTypeForm.tsx` (change)
+
+Steps 13 and 14 build requests 15 to 18 in `feedback.md`. They don't conflict: a form can have a function `action` (so React holds
+an early save) and still not be reset, because React's reset after an action is an ordinary `reset` event that can be cancelled.
+So `onSubmit` with `startTransition` goes, in all four forms.
+
+`form-without-reset.ts`:
+
+```ts
+import type { SyntheticEvent } from "react";
+
+/**
+ * Props for a `<form>` that keeps what was entered when a save is refused. React resets an action form after every submit, which
+ * puts selects, checkboxes and radios back to how they started even when they are controlled, so the reset is cancelled.
+ *
+ * Keep the function `action`, not `onSubmit`: React holds a submit made before the page is ready and runs the action later. With
+ * only `onSubmit`, the browser would send the fields in the URL and reload.
+ */
+export function formWithoutReset(send: (formData: FormData) => void) {
+	return {
+		action: send,
+		onReset: (event: SyntheticEvent<HTMLFormElement>) => event.preventDefault(),
+	};
+}
+```
+
+In each of the three forms:
+
+- Replace the whole `onSubmit={...}` prop with `{...formWithoutReset(dispatch)}`. `noValidate` and `className` stay.
+- Delete the "Not a form action: ..." comment above the `<form>`: the helper holds the reason.
+- Remove `startTransition` from the `react` import and import `formWithoutReset` from `@/lib/site/form-without-reset`.
+
+Change nothing else in them. The `useActionState` callbacks stay as they are.
+
+Done when: checks pass, and `npx vitest run --reporter=dot __tests__/unit/app/admin` passes, including the tests that a refused save
+keeps the selects and the owner-attends box. If one of those fails, the reset isn't being cancelled: log a `plan problem` and stop,
+don't go back to `onSubmit`.
+
+### 14. A dog saved before the page is ready is held, and keeps what was typed
+Files: `app/dogs/_components/DogForm.tsx`, `docs/engineering-conventions.md` (change)
+
+Unlike the admin dialogs, this form is in the server's HTML, so it can be filled in and submitted before React has started. React then
+runs the action with the submitted `FormData`, but `values` still holds what the page opened with, and the next render would write
+that over the typed text. So the save first copies the submitted fields into `values`.
+
+- Imports: `flushSync` from `react-dom`, and `formWithoutReset`. Keep `startTransition`: removing a dog still uses it.
+- Below `differs`, add:
+
+  ```tsx
+  /** The fields as submitted, untrimmed, so the form can go on showing exactly what was typed. */
+  function submittedValues(formData: FormData): DogFormValues {
+  	const text = (name: string) => {
+  		const value = formData.get(name);
+  		return typeof value === "string" ? value : "";
+  	};
+  	return {
+  		name: text("name"),
+  		breed: text("breed"),
+  		ageYears: text("ageYears"),
+  		notes: text("notes"),
+  		avatar: Number(text("avatar")),
+  	};
+  }
+  ```
+- Below `update`, inside the component, add:
+
+  ```tsx
+  function save(formData: FormData) {
+  	// A save made before the page was ready arrives here with values React never saw typed. Take them on at once, before the
+  	// pending state renders, or that render would put the opening values back in the fields.
+  	flushSync(() => {
+  		setValues(submittedValues(formData));
+  		setLastIntent("save");
+  	});
+  	dispatch({ kind: "save", formData });
+  }
+  ```
+
+  `flushSync` must come before `dispatch`, and both setters must be inside it. No `startTransition`: React already runs a form action in one.
+- Replace the form's `onSubmit={...}` prop with `{...formWithoutReset(save)}` and delete the "Not a form action: ..." comment above it.
+- Replace the comment above `const [values, setValues]` with: "Controlled, so the unsaved-changes guard can compare them with what the
+  page opened with. formWithoutReset keeps them, the avatar included, after a refused save."
+
+`engineering-conventions.md`, one bullet at the end: "**Forms with a select, checkbox or radio:** spread `formWithoutReset`
+(`lib/site/form-without-reset.ts`) on the `<form>`, so a refused save doesn't put them back to how they started. Never use `onSubmit`
+alone: before the page is ready it sends the fields in the URL. A form in the server's HTML also copies the submitted values into its
+state first, as `DogForm` does."
+
+Tick requests 15, 16, 17 and 18 in `feedback.md` with this step.
+
+Done when: checks pass, `npx vitest run --reporter=dot __tests__/unit/app/dogs` passes, including the test that a refused save keeps the
+chosen avatar, and `grep -rn "onSubmit" app/dogs app/admin/classes` finds nothing. As in step 13, if the avatar test fails, log a
+`plan problem` and stop.
+Log one `tests needed` line for the early save (see "Early save" under the tests).
+
 ## Behaviour the tests must cover
 
 Fix the tests in the table under "Existing tests this plan changes on purpose" first.
@@ -903,6 +1002,15 @@ gone, started or cancelled closes the dialog and shows the message as a notice w
 the list. A booked refusal, of a save or a removal, keeps the dialog open with the message in it, and the form switches to title
 and note when the list refreshes. A save after a refused removal replaces its message. Any other refused save keeps the dialog open.
 
+**Refused saves (steps 13 and 14):** the existing tests that a refused save keeps the selects, the owner-attends box and the avatar still
+pass unchanged. After a refused removal of a dog, a save shows the save button as busy, not Remove.
+
+**Early save (step 14):** needs a real browser, because React's holding script doesn't run in jsdom: a Playwright test beside the
+signed-in ones in `__tests__/a11y/`. Hold back the page's scripts (`page.route` on `/_next/static/**/*.js`) and open `/dogs/new`
+without waiting for load. Type a name, notes and an age the server refuses, pick another avatar and press Add dog. The URL gains no
+query string. Release the scripts: the error summary appears, and the name, notes, age and avatar are all as entered. Fix the fields and
+save: the dog is added with that avatar. A second case with valid fields: the held save adds the dog without another press.
+
 ## Out of scope
 
 As in `description.md`: specials without a class type, repeating or copying one, moving a booked one, emailing owners about edits,
@@ -921,5 +1029,10 @@ a loading skeleton for the section.
 - "Every refusal" in request 7 means every refusal decided against the saved special. Invalid fields, a malformed id and a server
   error don't refresh the list: nothing was learned about it.
 - Request 7's "a booked refusal keeps the dialog open" covers a refused removal too, which used to close it and show a notice.
+- Steps 13 and 14 rest on reading the source of the installed React, not on a browser run: its reset after an action fires a `reset`
+  event that `onReset` can cancel, and it holds an early submit of a form with a function `action`. The existing refused-save tests check
+  the first, the new browser test the second.
+- An early save keeps the fields as they were when Save was pressed. Anything typed after that press and before the page is ready is
+  not kept.
 - An edit to an unbooked special repeats every check, so if a weekly slot has since moved onto its time, even a title change is refused
   until the clash is resolved.
