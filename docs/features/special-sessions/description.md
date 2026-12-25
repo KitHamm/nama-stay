@@ -26,8 +26,8 @@ A special session is one dated session of an existing class type, with its own t
 ## User journeys
 **Owner finds a special.** The public timetable has a "Special sessions" section above the week, listing every running, upcoming
 special in the 28 days, soonest first, each with its date and Book button. Specials in the next seven days also appear on
-their day in the week, marked Special. With no running, upcoming specials the section isn't shown. A cancelled special leaves the section, but still shows as
-Cancelled on its day in the week, in My bookings and on its old link, as any cancelled session does.
+their day in the week, marked Special. With no running, upcoming specials the section isn't shown. A cancelled special
+leaves the section, but still shows as Cancelled on its day in the week, in My bookings and on its old link, as any cancelled session does.
 
 **Signed-out visitor books the seeded special.** Book goes to sign-in, then to that special in their demo. The link names
 the special, not its date, so it still lands if the week rolled over in between. If the demo's admin has removed it, the
@@ -80,8 +80,7 @@ cancelling the session is the way out.
 - A session can now exist without a weekly slot. A special stores its title, note, class type, instructor, start, end and
   capacity. Existing sessions are unchanged and need no backfill. Specials go with the demo's purge.
 - **Template:** gains one special, partly filled by the regulars, copied into every new demo and shown signed out with the
-  same numbers. It falls on the Sunday 8 to 14 days ahead. Existing demos aren't
-  backfilled.
+  same numbers. It falls on the Sunday 8 to 14 days ahead. Existing demos aren't backfilled.
 - `docs/data-model.md` is updated.
 
 ## Security and privacy
@@ -106,6 +105,8 @@ cancelling the session is the way out.
   Week cards show only the title, class type and Special badge. Emails leave it out.
 
 ## Design
+Screens: None (follows the timetable's session cards, and the Weekly schedule tab and its dialog form)
+Differs from the design: nothing; the design has no special sessions.
 
 ## Done when
 - Signed out, the timetable shows The Long Lie Down above the week with 3 spots left. Book leads through sign-in to its page.
@@ -121,4 +122,4 @@ cancelling the session is the way out.
 - All the gate's checks pass.
 
 ## Open questions
-- Which design screens, if any, does this build?
+- None.
