@@ -66,6 +66,7 @@ Detail in [docs/feature-list.md](docs/feature-list.md).
 | project-scaffold           | -     | merged  | Lands the app scaffold on dev                                |
 | readme-no-usage            | -     | merged  | Keep token usage and cost out of the README                  |
 | update-project-kit-0-47-2  | -     | merged  | Update project-kit to 0.47.2 and apply its changelog         |
+| update-project-kit-0-50-0  | -     | merged  | Update project-kit to 0.50.0: security headers, health route |
 | override-effect-audit      | -     | merged  | Override effect to 3.22.1 to clear the npm audit advisory    |
 | accept-demo-auth-migration | -     | merged  | Accept the demo_auth migration for v0.2.0                    |
 | document-nginx-real-ip     | -     | merged  | Document the nginx real_ip step for Cloudflare               |
