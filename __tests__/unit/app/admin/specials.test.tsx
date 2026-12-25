@@ -1,0 +1,242 @@
+import { render, screen, waitFor, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import type { AdminClassType, AdminSpecial } from "@/lib/dal/admin";
+
+const { createSpecial, updateSpecial, updateSpecialText, removeSpecial } = vi.hoisted(() => ({
+	createSpecial: vi.fn(),
+	updateSpecial: vi.fn(),
+	updateSpecialText: vi.fn(),
+	removeSpecial: vi.fn(),
+}));
+vi.mock("server-only", () => ({}));
+vi.mock("@/app/actions/studio/specials", () => ({ createSpecial, updateSpecial, updateSpecialText, removeSpecial }));
+
+const { SpecialsPanel } = await import("@/app/admin/classes/_components/SpecialsPanel");
+const { AdminNoticeProvider } = await import("@/app/admin/_components/AdminNotice");
+const { AdminSessionLink } = await import("@/app/admin/_components/AdminSessionLink");
+
+const classTypes = [
+	{ id: "c1", name: "Puppy Flow", durationMinutes: 40, capacity: 8 },
+	{ id: "c2", name: "Doga", durationMinutes: 75, capacity: 6 },
+] as unknown as AdminClassType[];
+const instructors = [
+	{ id: "i1", name: "Ada Paws" },
+	{ id: "i2", name: "Ravi Menon" },
+];
+
+const special = (over: Partial<AdminSpecial> = {}): AdminSpecial => ({
+	id: "s1",
+	title: "Solstice Stretch",
+	note: "Bring a lantern.",
+	startsAt: new Date("2027-01-03T15:00:00Z"),
+	endsAt: new Date("2027-01-03T16:30:00Z"),
+	capacity: 8,
+	bookedDogs: 0,
+	locked: false,
+	classType: { id: "c1", name: "Puppy Flow" },
+	instructor: { id: "i2", name: "Ravi Menon" },
+	...over,
+});
+
+const panel = (specials: AdminSpecial[]) =>
+	render(
+		<AdminNoticeProvider>
+			<SpecialsPanel
+				specials={specials}
+				classTypes={classTypes}
+				instructors={instructors}
+				dateRange={{ min: "2026-12-19", max: "2027-01-16" }}
+			/>
+		</AdminNoticeProvider>,
+	);
+
+const openAdd = async (user: ReturnType<typeof userEvent.setup>) => {
+	await user.click(screen.getByRole("button", { name: "Add special session" }));
+	return screen.getByRole("dialog", { name: "Add special session" });
+};
+const openEdit = async (user: ReturnType<typeof userEvent.setup>) => {
+	await user.click(screen.getByRole("button", { name: /^Edit\s*Solstice Stretch$/ }));
+	return screen.getByRole("dialog", { name: "Edit special session" });
+};
+const submitted = (mock: typeof createSpecial, argument: number) => Object.fromEntries(mock.mock.calls[0][argument] as FormData);
+
+describe("the Special sessions tab", () => {
+	beforeEach(() => {
+		vi.clearAllMocks();
+		HTMLDialogElement.prototype.showModal = function (this: HTMLDialogElement) {
+			this.setAttribute("open", "");
+		};
+		HTMLDialogElement.prototype.close = function (this: HTMLDialogElement) {
+			this.removeAttribute("open");
+			this.dispatchEvent(new Event("close"));
+		};
+	});
+
+	it("lists date and time, title, class, instructor and booked count, the title linking to the session", () => {
+		panel([special({ bookedDogs: 3 }), special({ id: "s2", title: "Second" })]);
+		const rows = screen.getAllByRole("row").slice(1);
+		expect(rows).toHaveLength(2);
+		for (const text of ["Sun 3 Jan", "15:00", "Puppy Flow", "Ravi Menon", "3/8"]) expect(rows[0]).toHaveTextContent(text);
+		expect(within(rows[0]).getByRole("link", { name: "Solstice Stretch" })).toHaveAttribute("href", "/admin/sessions/s1");
+		expect(rows[1]).toHaveTextContent("Second");
+	});
+
+	it("shows an empty state with no table when there are none", () => {
+		panel([]);
+		expect(screen.getByText("No special sessions")).toBeInTheDocument();
+		expect(screen.queryByRole("table")).not.toBeInTheDocument();
+		expect(screen.getByRole("button", { name: "Add special session" })).toBeInTheDocument();
+	});
+
+	it("fills length and capacity from the class picked, and lets the admin change them", async () => {
+		const user = userEvent.setup();
+		panel([]);
+		const dialog = await openAdd(user);
+		const length = within(dialog).getByLabelText(/Length/);
+		const capacity = within(dialog).getByLabelText(/Capacity/);
+		expect(length).toHaveValue("40");
+		expect(capacity).toHaveValue("8");
+		await user.selectOptions(within(dialog).getByLabelText(/^Class/), "c2");
+		expect(length).toHaveValue("75");
+		expect(capacity).toHaveValue("6");
+		await user.clear(capacity);
+		await user.type(capacity, "12");
+		expect(capacity).toHaveValue("12");
+		expect(length).toHaveValue("75");
+	});
+
+	it("submits the form, closes the dialog and flashes the success", async () => {
+		createSpecial.mockResolvedValue({ ok: true, message: "Special session added." });
+		const user = userEvent.setup();
+		panel([]);
+		const dialog = await openAdd(user);
+		await user.type(within(dialog).getByLabelText(/^Title/), "Midsummer");
+		await user.type(within(dialog).getByLabelText(/^Date/), "2027-01-02");
+		await user.click(within(dialog).getByRole("button", { name: "Add special session" }));
+		await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+		expect(screen.getAllByText("Special session added.").length).toBeGreaterThan(0);
+		expect(submitted(createSpecial, 1)).toMatchObject({
+			title: "Midsummer",
+			note: "",
+			classTypeId: "c1",
+			instructorId: "i1",
+			date: "2027-01-02",
+			startTime: "09:30",
+			durationMinutes: "40",
+			capacity: "8",
+		});
+	});
+
+	it("disables submit while the save is pending", async () => {
+		let finish!: (result: unknown) => void;
+		createSpecial.mockReturnValue(new Promise((resolve) => (finish = resolve)));
+		const user = userEvent.setup();
+		panel([]);
+		const dialog = await openAdd(user);
+		await user.click(within(dialog).getByRole("button", { name: "Add special session" }));
+		expect(await within(dialog).findByRole("button", { name: /Adding/ })).toBeDisabled();
+		// Let the save finish: React holds later transitions back while an async action is still open.
+		finish({ ok: true, message: "Special session added." });
+		await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+	});
+
+	it("shows field errors inline and in a summary, keeping the dialog and what was typed", async () => {
+		createSpecial.mockResolvedValue({
+			ok: false,
+			code: "VALIDATION",
+			message: "Fix the problems with this form.",
+			fields: { title: "Enter a title.", date: "Pick a date." },
+		});
+		const user = userEvent.setup();
+		panel([]);
+		const dialog = await openAdd(user);
+		await user.type(within(dialog).getByLabelText(/^Note/), "Keep me");
+		await user.click(within(dialog).getByRole("button", { name: "Add special session" }));
+		expect(await within(dialog).findAllByText("Enter a title.")).toHaveLength(2);
+		expect(within(dialog).getAllByText("Pick a date.")).toHaveLength(2);
+		expect(within(dialog).getByLabelText(/^Title/)).toHaveAttribute("aria-invalid", "true");
+		expect(within(dialog).getByLabelText(/^Note/)).toHaveValue("Keep me");
+	});
+
+	it("shows the limit's refusal as a message in the dialog", async () => {
+		createSpecial.mockResolvedValue({ ok: false, code: "CONFLICT", message: "You can have up to 6 upcoming special sessions." });
+		const user = userEvent.setup();
+		panel([]);
+		const dialog = await openAdd(user);
+		await user.click(within(dialog).getByRole("button", { name: "Add special session" }));
+		expect(await within(dialog).findByText("You can have up to 6 upcoming special sessions.")).toBeInTheDocument();
+	});
+
+	it("starts an edit from the saved values, with London times, and can remove it after a confirmation", async () => {
+		removeSpecial.mockResolvedValue({ ok: true, message: "Solstice Stretch has been removed." });
+		const user = userEvent.setup();
+		panel([special()]);
+		const dialog = await openEdit(user);
+		expect(within(dialog).getByLabelText(/^Title/)).toHaveValue("Solstice Stretch");
+		expect(within(dialog).getByLabelText(/^Note/)).toHaveValue("Bring a lantern.");
+		expect(within(dialog).getByLabelText(/^Date/)).toHaveValue("2027-01-03");
+		expect(within(dialog).getByLabelText(/Start time/)).toHaveValue("15:00");
+		expect(within(dialog).getByLabelText(/Length/)).toHaveValue("90");
+		expect(within(dialog).getByLabelText(/^Instructor/)).toHaveValue("i2");
+		await user.click(within(dialog).getByRole("button", { name: "Remove" }));
+		expect(removeSpecial).not.toHaveBeenCalled();
+		await user.click(screen.getByRole("button", { name: "Remove special session" }));
+		await waitFor(() => expect(removeSpecial).toHaveBeenCalledWith("s1"));
+		expect((await screen.findAllByText("Solstice Stretch has been removed.")).length).toBeGreaterThan(0);
+	});
+
+	it("saves an unbooked edit through the full update", async () => {
+		updateSpecial.mockResolvedValue({ ok: true, message: "Special session saved." });
+		const user = userEvent.setup();
+		panel([special()]);
+		const dialog = await openEdit(user);
+		await user.click(within(dialog).getByRole("button", { name: "Save" }));
+		await waitFor(() => expect(updateSpecial).toHaveBeenCalled());
+		expect(updateSpecial.mock.calls[0][0]).toBe("s1");
+		expect(updateSpecialText).not.toHaveBeenCalled();
+	});
+
+	it("offers only title and note once a dog is in, with no Remove, and saves them as text", async () => {
+		updateSpecialText.mockResolvedValue({ ok: true, message: "Special session saved." });
+		const user = userEvent.setup();
+		panel([special({ locked: true, bookedDogs: 1 })]);
+		const dialog = await openEdit(user);
+		expect(within(dialog).getByLabelText(/^Title/)).toBeInTheDocument();
+		expect(within(dialog).getByLabelText(/^Note/)).toBeInTheDocument();
+		for (const label of [/^Class/, /^Instructor/, /^Date/, /Start time/, /Length/, /Capacity/]) {
+			expect(within(dialog).queryByLabelText(label)).not.toBeInTheDocument();
+		}
+		expect(within(dialog).queryByRole("button", { name: "Remove" })).not.toBeInTheDocument();
+		expect(dialog).toHaveTextContent("only the title and note can change");
+		await user.click(within(dialog).getByRole("button", { name: "Save" }));
+		await waitFor(() => expect(updateSpecialText).toHaveBeenCalled());
+		expect(updateSpecial).not.toHaveBeenCalled();
+	});
+});
+
+describe("a special on the admin week", () => {
+	const weekSession = {
+		id: "s1",
+		startsAt: new Date("2027-01-03T15:00:00Z"),
+		endsAt: new Date("2027-01-03T16:30:00Z"),
+		capacity: 8,
+		className: "Solstice Stretch",
+		bookedDogs: 5,
+		special: { classTypeName: "Doga" },
+	};
+
+	it("is marked Special, with its title, class and count", () => {
+		render(<AdminSessionLink session={weekSession} past={false} />);
+		const link = screen.getByRole("link");
+		expect(link).toHaveTextContent("Solstice Stretch");
+		expect(link).toHaveTextContent("Doga");
+		expect(link).toHaveTextContent("5/8 booked");
+		expect(within(link).getByText("Special")).toBeInTheDocument();
+	});
+
+	it("keeps the card's spacing and rounded corners", () => {
+		render(<AdminSessionLink session={weekSession} past={false} />);
+		expect(screen.getByRole("link")).toHaveClass("gap-1", "rounded-sm");
+	});
+});

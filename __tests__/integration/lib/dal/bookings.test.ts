@@ -122,21 +122,21 @@ describe("bookings DAL against the database", () => {
 	describe("findSessionIdBySlot", () => {
 		it("resolves a slot and start to the visitor's own session", async () => {
 			const own = await prisma.classSession.findFirstOrThrow({
-				where: { demoSessionId: mine.demoSessionId },
+				where: { demoSessionId: mine.demoSessionId, weeklySlotId: { not: null } },
 				include: { weeklySlot: true },
 			});
-			expect(await findSessionIdBySlot(own.weeklySlot.slug, own.startsAt)).toBe(own.id);
+			expect(await findSessionIdBySlot(own.weeklySlot!.slug, own.startsAt)).toBe(own.id);
 		});
 
 		it("does not resolve into another demo, even for the same slot and start", async () => {
 			const own = await prisma.classSession.findFirstOrThrow({
-				where: { demoSessionId: mine.demoSessionId },
+				where: { demoSessionId: mine.demoSessionId, weeklySlotId: { not: null } },
 				include: { weeklySlot: true },
 			});
 			signInAs(theirs);
-			const id = await findSessionIdBySlot(own.weeklySlot.slug, own.startsAt);
+			const id = await findSessionIdBySlot(own.weeklySlot!.slug, own.startsAt);
 			const theirOwn = await prisma.classSession.findFirst({
-				where: { demoSessionId: theirs.demoSessionId, startsAt: own.startsAt, weeklySlot: { slug: own.weeklySlot.slug } },
+				where: { demoSessionId: theirs.demoSessionId, startsAt: own.startsAt, weeklySlot: { slug: own.weeklySlot!.slug } },
 			});
 			expect(id).toBe(theirOwn?.id ?? null);
 			expect(id).not.toBe(own.id);
@@ -144,11 +144,11 @@ describe("bookings DAL against the database", () => {
 
 		it("returns null for an unknown slug or an unmatched start", async () => {
 			const own = await prisma.classSession.findFirstOrThrow({
-				where: { demoSessionId: mine.demoSessionId },
+				where: { demoSessionId: mine.demoSessionId, weeklySlotId: { not: null } },
 				include: { weeklySlot: true },
 			});
 			expect(await findSessionIdBySlot("nope", own.startsAt)).toBeNull();
-			expect(await findSessionIdBySlot(own.weeklySlot.slug, new Date(own.startsAt.getTime() + 1))).toBeNull();
+			expect(await findSessionIdBySlot(own.weeklySlot!.slug, new Date(own.startsAt.getTime() + 1))).toBeNull();
 		});
 	});
 

@@ -391,7 +391,7 @@ describe("a cancelled session, afterwards", () => {
 		it("leads a slot link to the cancelled session", async () => {
 			const session = await makeSession(studio);
 			await cancel(session.id);
-			const slot = await prisma.weeklySlot.findUniqueOrThrow({ where: { id: session.weeklySlotId } });
+			const slot = await prisma.weeklySlot.findUniqueOrThrow({ where: { id: session.weeklySlotId! } });
 			expect(await findSessionIdBySlot(slot.slug, session.startsAt)).toBe(session.id);
 		});
 

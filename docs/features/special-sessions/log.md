@@ -12,3 +12,13 @@
 - 2026-12-25 09:40 tests needed: __tests__/a11y/admin.spec.ts - the cancel test must book a session from the week, not the first Book link (now the special); /admin/classes has a third tab
 - 2026-12-25 09:50 build: `npm run test:silent` fails once, __tests__/unit/lib/dal/studio.test.ts expects 60 signed-out sessions and gets 61 (the special); that is the planned change, covered by the tests needed line above. Nothing else fails
 - 2026-12-25 09:50 build: `format:check` also flags lib/auth/client-ip.ts and __tests__/unit/lib/admin/week.test.ts, which this feature doesn't touch and which were unformatted before it; left as they are (the test file can't be edited by the builder)
+- 2026-12-25 10:03 tests: tests needed about __tests__/integration/lib/studio/fill-plan.test.ts (null weeklySlot and slotSlug, fill check and signed-in/out comparison cover the special) - done
+- 2026-12-25 10:03 tests: tests needed about __tests__/integration/lib/studio/clone-template.test.ts (null weeklySlot; 76 sessions, 61 upcoming, 99 studio rows) - done
+- 2026-12-25 10:03 tests: tests needed about __tests__/integration/lib/studio/past-week.test.ts (null weeklySlot; 61 upcoming) - done
+- 2026-12-25 10:03 tests: tests needed about __tests__/integration/lib/dal/bookings.test.ts (own.weeklySlot can be null) - done
+- 2026-12-25 10:03 tests: tests needed about __tests__/integration/app/actions/studio/sessions.test.ts (session.weeklySlotId can be null) - done
+- 2026-12-25 10:03 tests: tests needed about __tests__/integration/app/actions/studio/cancelled-sessions.test.ts (session.weeklySlotId can be null) - done
+- 2026-12-25 10:03 tests: tests needed about __tests__/integration/lib/dal/studio.test.ts (61 signed-out sessions) - done
+- 2026-12-25 10:03 tests: tests needed about __tests__/unit/lib/dal/studio.test.ts (61 signed-out sessions; the special's own capacity and length) - done
+- 2026-12-25 10:03 tests: tests needed about __tests__/a11y/admin.spec.ts (cancel test books from the week; third tab on /admin/classes) - done
+- 2026-12-25 10:03 tests: __tests__/unit/app/admin/specials.test.tsx "keeps the card's spacing and rounded corners" fails - app/admin/_components/AdminSessionLink.tsx has the class `gap-1rounded-sm` (a missing space), so every admin week card lost its gap and rounded corners; description.md only adds a Special badge to the card

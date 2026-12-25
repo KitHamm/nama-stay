@@ -43,27 +43,28 @@ describe("cloning the studio template at demo creation", () => {
 		await resetDatabase();
 	});
 
-	it("creates 4 class types, 4 instructors, 15 slots and 75 sessions (15 from the past week, 60 upcoming)", async () => {
+	it("creates 4 class types, 4 instructors, 15 slots and 76 sessions (15 past, 60 weekly upcoming and 1 special)", async () => {
 		const id = await create("ip-1", NOW);
 		expect(await prisma.classType.count({ where: { demoSessionId: id } })).toBe(4);
 		expect(await prisma.instructor.count({ where: { demoSessionId: id } })).toBe(4);
 		expect(await prisma.weeklySlot.count({ where: { demoSessionId: id } })).toBe(15);
-		expect(await prisma.classSession.count({ where: { demoSessionId: id } })).toBe(75);
-		expect(await prisma.classSession.count({ where: { demoSessionId: id, startsAt: { gt: NOW } } })).toBe(60);
+		expect(await prisma.classSession.count({ where: { demoSessionId: id } })).toBe(76);
+		expect(await prisma.classSession.count({ where: { demoSessionId: id, startsAt: { gt: NOW } } })).toBe(61);
+		expect(await prisma.classSession.count({ where: { demoSessionId: id, weeklySlotId: null } })).toBe(1);
 		expect(await prisma.classSession.count({ where: { demoSessionId: id, startsAt: { lte: NOW } } })).toBe(15);
 	});
 
 	it("gives each session the template's times, capacity, class type, instructor and slot", async () => {
 		const id = await create("ip-1", NOW);
 		const sessions = await prisma.classSession.findMany({
-			where: { demoSessionId: id },
+			where: { demoSessionId: id, weeklySlotId: { not: null } },
 			include: { classType: true, instructor: true, weeklySlot: true },
 			orderBy: [{ startsAt: "asc" }, { id: "asc" }],
 		});
 		const expected = [...generatePastWeekOccurrences(resolveTemplateSlots(), NOW), ...generateOccurrences(resolveTemplateSlots(), NOW)];
 		expect(sessions).toHaveLength(expected.length);
 		const key = (startsAt: Date, slug: string) => `${startsAt.toISOString()}|${slug}`;
-		const bySlotStart = new Map(sessions.map((s) => [key(s.startsAt, s.weeklySlot.slug), s]));
+		const bySlotStart = new Map(sessions.map((s) => [key(s.startsAt, s.weeklySlot!.slug), s]));
 		for (const { slot, startsAt, endsAt } of expected) {
 			const row = bySlotStart.get(key(startsAt, slot.slug));
 			expect(row).toBeDefined();
@@ -108,7 +109,7 @@ describe("cloning the studio template at demo creation", () => {
 
 	it("allows at most one session per slot per start time", async () => {
 		const id = await create("ip-1", NOW);
-		const existing = await prisma.classSession.findFirstOrThrow({ where: { demoSessionId: id } });
+		const existing = await prisma.classSession.findFirstOrThrow({ where: { demoSessionId: id, weeklySlotId: { not: null } } });
 		await expect(
 			prisma.classSession.create({
 				data: {
@@ -147,7 +148,7 @@ describe("cloning the studio template at demo creation", () => {
 	it("keeps two demo sessions' studios independent", async () => {
 		const a = await create("ip-1", NOW);
 		const b = await create("ip-2", NOW);
-		expect(await studioRowCount()).toBe(2 * 98);
+		expect(await studioRowCount()).toBe(2 * 99);
 		await prisma.classType.updateMany({ where: { demoSessionId: a, slug: "puppy-flow" }, data: { name: "Changed" } });
 		await prisma.classSession.updateMany({ where: { demoSessionId: a }, data: { capacity: 1 } });
 		const bType = await prisma.classType.findUniqueOrThrow({ where: { demoSessionId_slug: { demoSessionId: b, slug: "puppy-flow" } } });
@@ -160,7 +161,7 @@ describe("cloning the studio template at demo creation", () => {
 		const b = await create("ip-2", NOW);
 		await prisma.demoSession.delete({ where: { id: a } });
 		expect(await studioRowCount(a)).toBe(0);
-		expect(await studioRowCount(b)).toBe(98);
+		expect(await studioRowCount(b)).toBe(99);
 	});
 
 	it("refuses to delete a class type or instructor that slots or sessions still use", async () => {
@@ -193,6 +194,6 @@ describe("cloning the studio template at demo creation", () => {
 	it("still creates only one demo session each for concurrent creations", async () => {
 		const results = await Promise.all(Array.from({ length: 4 }, (_, i) => createDemoSession(`ip-${i}`, NOW)));
 		expect(results.every((r) => r.status === "created")).toBe(true);
-		expect(await studioRowCount()).toBe(4 * 98);
+		expect(await studioRowCount()).toBe(4 * 99);
 	});
 });
