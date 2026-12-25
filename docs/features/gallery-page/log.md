@@ -2,3 +2,4 @@
 - 2026-12-25 17:39 spec: plan written
 - 2026-12-25 18:47 kit: step 1 partly done by hand (531f3ac): the 600x800 files for the seven new photos are left
 - 2026-12-25 18:47 kit: picked up 1 commit of Kit's own work (531f3ac..531f3ac)
+- 2026-12-25 18:49 build: step 4 - built PhotoGallery.tsx and page.tsx as the plan gives them; the 600x800 files for the seven new photos are present in public/images/gallery (from 9c461bd), so built.md's note that they're left is out of date
