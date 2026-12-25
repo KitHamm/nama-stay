@@ -31,7 +31,13 @@ describe("SiteHeader", () => {
 			within(nav)
 				.getAllByRole("link")
 				.map((l) => l.textContent),
-		).toEqual(["Classes", "Timetable", "Instructors", "FAQ", "Contact"]);
+		).toEqual(["Classes", "Timetable", "Instructors", "Gallery", "FAQ", "Contact"]);
+		expect(within(nav).getByRole("link", { name: "Gallery" })).toHaveAttribute("href", "/gallery");
+		const drawer = container.querySelector("dialog") as HTMLElement;
+		const inDrawer = within(drawer)
+			.getAllByRole("link", { hidden: true })
+			.map((l) => l.textContent);
+		expect(inDrawer.indexOf("Gallery")).toBe(inDrawer.indexOf("Instructors") + 1);
 		expect(screen.queryByRole("button", { name: "Sign out" })).not.toBeInTheDocument();
 		expect(screen.queryByRole("button", { name: /Switch to/ })).not.toBeInTheDocument();
 		expect(container.querySelector("header")).toHaveClass("bg-surface");
@@ -101,8 +107,9 @@ describe("SiteHeader", () => {
 	it.each([null, "OWNER", "ADMIN"] as const)("never links to an unbuilt page for %s", async (role) => {
 		getSignedInUser.mockResolvedValue(role ? { id: "u", role, name: "N", demoSessionId: "d" } : null);
 		render(await SiteHeader());
-		// The admin's Classes and schedule page exists now; nobody else has a schedule link.
-		const unbuilt = role === "ADMIN" ? /gallery/i : UNBUILT;
+		// The admin's Classes and schedule page exists now; nobody else has a schedule link. Only signed-out visitors have a
+		// Gallery link in the header.
+		const unbuilt = role === "ADMIN" ? /gallery/i : role === "OWNER" ? UNBUILT : /schedule/i;
 		for (const link of screen.getAllByRole("link")) expect(link.textContent ?? "").not.toMatch(unbuilt);
 	});
 });

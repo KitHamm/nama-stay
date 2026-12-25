@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useId, useRef, type ReactNode } from "react";
+import { useId, type ReactNode } from "react";
+import { closeOnBackdropClick, useModalDialog } from "@/components/ui/useModalDialog";
 
 type DialogProps = { open: boolean; onClose: () => void; title: string; children: ReactNode };
 
@@ -11,15 +12,8 @@ type DialogProps = { open: boolean; onClose: () => void; title: string; children
  * closing that one leaves this one open.
  */
 export function Dialog({ open, onClose, title, children }: DialogProps) {
-	const dialogRef = useRef<HTMLDialogElement>(null);
+	const dialogRef = useModalDialog(open);
 	const titleId = useId();
-	// Syncs the DOM to the prop. No state is set here.
-	useEffect(() => {
-		const dialog = dialogRef.current;
-		if (!dialog) return;
-		if (open && !dialog.open) dialog.showModal();
-		if (!open && dialog.open) dialog.close();
-	}, [open]);
 	return (
 		<dialog
 			ref={dialogRef}
@@ -29,9 +23,7 @@ export function Dialog({ open, onClose, title, children }: DialogProps) {
 			onClose={(event) => {
 				if (event.target === event.currentTarget) onClose();
 			}}
-			onClick={(event) => {
-				if (event.target === event.currentTarget) event.currentTarget.close();
-			}}
+			onClick={closeOnBackdropClick}
 			// Same surface as ConfirmDialog. Never a display utility on the dialog itself: it would override display: none.
 			className="m-auto w-full max-w-lg rounded-xl bg-surface-raised p-0 text-ink shadow-overlay backdrop:bg-ink/45 open:animate-fade max-sm:mb-0 max-sm:max-w-full max-sm:rounded-b-none max-sm:open:animate-sheet"
 		>

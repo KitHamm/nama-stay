@@ -58,7 +58,7 @@ Detail in [docs/feature-list.md](docs/feature-list.md).
 | waitlist                   | v1    | merged  | Join, hold, claim and decline spots                          |
 | admin-cancel-session       | v1    | merged  | Admin cancels a session, owner notified                      |
 | special-sessions           | v1    | merged  | One-off dated sessions alongside the weekly schedule         |
-| gallery-page               | v1    | planned | Gallery with lightbox                                        |
+| gallery-page               | v1    | merged  | Gallery with lightbox                                        |
 | pose-quiz                  | v1    | planned | Shareable dog pose quiz                                      |
 | stripe-test-mode           | v2    | planned | Stripe test-mode payments                                    |
 | real-email-provider        | v2    | planned | Real email behind a flag                                     |

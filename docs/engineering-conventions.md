@@ -45,3 +45,6 @@ Tooling gotchas and decisions, added as they are found.
 - **Forms with a select, checkbox or radio:** spread `formWithoutReset` (`lib/site/form-without-reset.ts`) on the `<form>`, so a
   refused save doesn't put them back to how they started. Never use `onSubmit` alone: before the page is ready it sends the
   fields in the URL. A form in the server's HTML also copies the submitted values into its state first, as `DogForm` does.
+- **Gallery photos:** listed once, in `lib/content/gallery.ts`, for the gallery page and the home strip. Each has a 600x800 webp for
+  grids and a 1200x1600 `public/images/gallery/<name>-large.webp`, which loads only in the lightbox. The optimizer is off, so
+  make both files by hand.

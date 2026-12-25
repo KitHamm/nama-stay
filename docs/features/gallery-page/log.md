@@ -1,0 +1,16 @@
+- 2026-12-25 17:34 kit: description agreed
+- 2026-12-25 17:39 spec: plan written
+- 2026-12-25 18:47 kit: step 1 partly done by hand (531f3ac): the 600x800 files for the seven new photos are left
+- 2026-12-25 18:47 kit: picked up 1 commit of Kit's own work (531f3ac..531f3ac)
+- 2026-12-25 18:49 build: step 4 - built PhotoGallery.tsx and page.tsx as the plan gives them; the 600x800 files for the seven new photos are present in public/images/gallery (from 9c461bd), so built.md's note that they're left is out of date
+- 2026-12-25 18:50 tests needed: the five failing unit tests are the ones the plan lists to change, because they say Gallery is unbuilt or list the links without it - __tests__/unit/lib/site/navigation.test.ts (the guest labels, "lists Timetable straight after Classes in the footer Studio column", and "never links an unbuilt page for null" with gallery in it) and __tests__/unit/components/SiteHeader.test.tsx ("offers Sign in and the guest links when signed out" and "never links to an unbuilt page for null"); the guest and footer lists now include Gallery after Instructors
+- 2026-12-25 19:00 tests: tests needed about the five failing unit tests the plan lists to change (navigation.test.ts and SiteHeader.test.tsx, Gallery now built and listed after Instructors) - done
+- 2026-12-25 19:26 gate: advisory sweep, round 1 (2 small findings for the builder)
+- 2026-12-25 19:27 build: feedback #1 - Lightbox backdrop click ignores the second and later clicks of a multi-click (event.detail <= 1), so a double-click near the grid edge no longer opens and closes the lightbox at once
+- 2026-12-25 19:27 tests needed: feedback #1 - a unit test of the lightbox should prove that a single click on the dialog backdrop still closes it, and that a double-click on the backdrop (click count 2) does not close it
+- 2026-12-25 19:27 build: feedback #2 left for Kit: the finding is a check, not a code change, and needs the guest header rendered at 1024px and 1280px to see whether the six links and the sign-in control wrap or crowd; the builder can't render it from the code
+- 2026-12-25 19:31 tests: tests needed about feedback #1, a single click on the lightbox's dialog backdrop still closing it and a double-click (click count 2) not closing it - done
+- 2026-12-25 19:41 pr: advisories issue #35
+- 2026-12-25 19:59 kit: requested changes, round 2 (2 requests)
+- 2026-12-25 20:01 build: feedback #3 - new components/ui/useModalDialog.ts with useModalDialog(open), which returns the dialog ref and syncs showModal()/close(), and closeOnBackdropClick(event); Dialog and Lightbox both use them. Lightbox keeps its event.detail <= 1 check and calls the helper only past it, so behaviour is unchanged
+- 2026-12-25 20:01 build: feedback #4 - photo tiles in PhotoGallery.tsx lift on hover (hover:-translate-y-0.5) and their transition now covers transform as well as shadow, as ClassCard does

@@ -189,6 +189,12 @@
 	summary::-webkit-details-marker {
 		display: none;
 	}
+	/* A modal dialog leaves the page behind scrollable. The gallery's lightbox stops that while it is open; the gutter keeps
+	   the page from shifting sideways when its scrollbar goes. */
+	html:has(dialog[data-locks-scroll][open]) {
+		overflow: hidden;
+		scrollbar-gutter: stable;
+	}
 	@media (prefers-reduced-motion: reduce) {
 		*,
 		*::before,

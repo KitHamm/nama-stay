@@ -3,7 +3,8 @@ import { ClassCard } from "@/app/_components/ClassCard";
 import { ButtonLink } from "@/components/ui/ButtonLink";
 import { Eyebrow } from "@/components/ui/Eyebrow";
 import { ArrowIcon } from "@/components/ui/icons";
-import { GALLERY_IMAGES, HERO_IMAGE, TESTIMONIALS } from "@/lib/content/home";
+import { HOME_GALLERY_PHOTOS } from "@/lib/content/gallery";
+import { HERO_IMAGE, TESTIMONIALS } from "@/lib/content/home";
 import { GALLERY_IMAGE_SIZE, HERO_IMAGE_SIZE } from "@/lib/content/image-sizes";
 import { listClassTypes } from "@/lib/dal/studio";
 import { pageMetadata } from "@/lib/site/metadata";
@@ -96,20 +97,28 @@ export default async function HomePage() {
 
 			<section aria-labelledby="gallery-title" className="pb-14">
 				<div className="mx-auto w-full max-w-6xl px-5">
-					<h2 id="gallery-title" className="sr-only">
-						Gallery
-					</h2>
+					<div className="mb-8 flex flex-wrap items-end justify-between gap-3">
+						<div>
+							<Eyebrow>Gallery</Eyebrow>
+							<h2 id="gallery-title" className="mt-2 text-2xl sm:text-3xl">
+								The studio, mostly still
+							</h2>
+						</div>
+						<ButtonLink href="/gallery" variant="quiet">
+							See the full gallery <ArrowIcon className="size-4.5" />
+						</ButtonLink>
+					</div>
 					{/* Focusable so keyboard users can scroll it on phones, where it runs sideways. */}
 					<ul
 						aria-label="Studio gallery"
 						tabIndex={0}
 						className="-mx-1 flex snap-x snap-mandatory gap-4 overflow-x-auto px-1 pt-1 pb-4 md:grid md:grid-cols-5 md:overflow-visible"
 					>
-						{GALLERY_IMAGES.map((image) => (
-							<li key={image.src} className="w-7/10 shrink-0 snap-start md:w-auto">
+						{HOME_GALLERY_PHOTOS.map((photo) => (
+							<li key={photo.name} className="w-7/10 shrink-0 snap-start md:w-auto">
 								<Image
-									src={image.src}
-									alt={image.alt}
+									src={photo.src}
+									alt={photo.alt}
 									{...GALLERY_IMAGE_SIZE}
 									className="aspect-3/4 h-auto w-full rounded-lg border border-border object-cover"
 								/>

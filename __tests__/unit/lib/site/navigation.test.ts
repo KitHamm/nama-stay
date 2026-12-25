@@ -4,9 +4,14 @@ import { FOOTER_STUDIO_LINKS, footerAccountLinks, isCurrentPath, navFor } from "
 const hrefs = (links: readonly { href: string }[]) => links.map((l) => l.href);
 
 describe("navFor", () => {
-	it("gives a signed-out visitor Classes, Timetable, Instructors, FAQ and Contact", () => {
-		expect(navFor(null).map((l) => l.label)).toEqual(["Classes", "Timetable", "Instructors", "FAQ", "Contact"]);
+	it("gives a signed-out visitor Classes, Timetable, Instructors, Gallery, FAQ and Contact", () => {
+		expect(navFor(null).map((l) => l.label)).toEqual(["Classes", "Timetable", "Instructors", "Gallery", "FAQ", "Contact"]);
 		expect(navFor(null)[1]).toEqual({ label: "Timetable", href: "/timetable" });
+		expect(navFor(null)[3]).toEqual({ label: "Gallery", href: "/gallery" });
+	});
+	it("keeps Gallery out of the owner and admin nav", () => {
+		expect(hrefs(navFor("OWNER"))).not.toContain("/gallery");
+		expect(hrefs(navFor("ADMIN"))).not.toContain("/gallery");
 	});
 	it("gives an owner the guest links plus My dogs after Timetable, Inbox and My account", () => {
 		expect(navFor("OWNER").map((l) => l.label)).toEqual([
@@ -35,7 +40,7 @@ describe("navFor", () => {
 		expect(hrefs(navFor("ADMIN"))).not.toContain("/timetable");
 	});
 	it("lists Timetable straight after Classes in the footer Studio column", () => {
-		expect(hrefs(FOOTER_STUDIO_LINKS)).toEqual(["/classes", "/timetable", "/instructors", "/faq", "/contact"]);
+		expect(hrefs(FOOTER_STUDIO_LINKS)).toEqual(["/classes", "/timetable", "/instructors", "/gallery", "/faq", "/contact"]);
 	});
 	it("puts Contact straight after FAQ in the guest nav, the owner nav and the footer, and not in the admin nav", () => {
 		for (const links of [navFor(null), navFor("OWNER"), FOOTER_STUDIO_LINKS]) {
@@ -57,8 +62,9 @@ describe("navFor", () => {
 		const text = navFor(role)
 			.map((l) => `${l.label} ${l.href}`.toLowerCase())
 			.join(" ");
-		// The admin's Classes and schedule page exists now; nobody else has a schedule link.
-		const unbuilt = role === "ADMIN" ? ["gallery"] : ["schedule", "gallery"];
+		// The admin's Classes and schedule page exists now; nobody else has a schedule link. Only signed-out visitors have a
+		// Gallery link in the header.
+		const unbuilt = role === "ADMIN" ? ["gallery"] : role === "OWNER" ? ["schedule", "gallery"] : ["schedule"];
 		for (const word of unbuilt) expect(text).not.toContain(word);
 	});
 });

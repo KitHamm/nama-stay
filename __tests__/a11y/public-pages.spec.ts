@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { expectNoViolations, isPhone, openDrawer } from "./helpers";
 
-const PAGES = ["/", "/classes", "/instructors", "/faq", "/contact", "/demo-notice", "/accessibility", "/sign-in"];
+const PAGES = ["/", "/classes", "/instructors", "/gallery", "/faq", "/contact", "/demo-notice", "/accessibility", "/sign-in"];
 
 test.describe("public pages, signed out", () => {
 	for (const path of PAGES) {
