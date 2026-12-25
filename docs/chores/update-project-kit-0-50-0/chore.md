@@ -91,7 +91,7 @@ Out of scope: the major versions the stack table now names (TypeScript 6, ESLint
 - [x] 4. Add `app/api/health/route.ts`
 - [x] 5. Add the `rollback:server` script
 - [x] 6. Change `webServer` in `playwright.config.ts`
-- [ ] 7. Add `HEALTH_PATH` to `scripts/.deploy.env`
+- [x] 7. Add `HEALTH_PATH` to `scripts/.deploy.env`
 - [ ] 8. Update `docs/deployment.md`
 - [ ] 9. Kit edits `scripts/pr-gate.config.sh`: remove `--if-present` from the test steps and set `STEPS_MAIN`
 - [ ] 10. Run `changelog`, the Verify checks, then `changelog --done`
