@@ -73,6 +73,7 @@ export default async function BookSessionPage({ params }: PageProps<"/book/[id]"
 							alternatives={alternativeSessions}
 							bookAction={bookSession.bind(null, session.id)}
 							joinAction={joinWaitlist.bind(null, session.id)}
+							shownDetails={session.special?.detailsKey}
 						/>
 					)}
 				</div>

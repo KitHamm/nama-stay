@@ -26,7 +26,19 @@ export type BookingProblem =
 	| { kind: "hold-ended" }
 	| { kind: "full" }
 	| { kind: "started" }
-	| { kind: "cancelled" };
+	| { kind: "cancelled" }
+	| { kind: "changed" };
+
+/** The hidden booking form field that carries specialDetailsKey as the page showed it. */
+export const SHOWN_DETAILS_FIELD = "shownDetails";
+
+/**
+ * When, what and with whom a special is. The booking form sends the one it showed: an admin can move a special until someone
+ * books it, and a booking made from the old page must not land in the moved session.
+ */
+export function specialDetailsKey(session: { startsAt: Date; endsAt: Date; classTypeId: string; instructorId: string }): string {
+	return [session.startsAt.toISOString(), session.endsAt.toISOString(), session.classTypeId, session.instructorId].join("|");
+}
 
 /** What bookSession returns with a refusal: the problem and the dog ids that were selected, so a re-render keeps them. */
 export type BookingProblemPayload = { problem: BookingProblem; selected: string[] };

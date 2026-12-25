@@ -11,7 +11,9 @@ import {
 	BOOKING_CANCEL_FAILED_MESSAGE,
 	BOOKING_SAVE_FAILED_MESSAGE,
 	BOOKING_SESSION_GONE_MESSAGE,
+	SHOWN_DETAILS_FIELD,
 	isRecordId,
+	specialDetailsKey,
 	type BookingProblem,
 	type BookingProblemPayload,
 } from "@/lib/bookings/booking-rules";
@@ -63,6 +65,7 @@ export async function bookSession(
 	};
 
 	const dogIds = readDogIds(formData);
+	const shown = formData.get(SHOWN_DETAILS_FIELD);
 	if (dogIds === null) return refuse({ kind: "unbookable" }, []);
 	if (dogIds.length === 0) return refuse({ kind: "no-dogs" }, []);
 
@@ -82,6 +85,8 @@ export async function bookSession(
 					capacity: true,
 					cancelledAt: true,
 					title: true,
+					classTypeId: true,
+					instructorId: true,
 					classType: { select: { name: true, ownerAttends: true } },
 					instructor: { select: { name: true } },
 				},
@@ -89,6 +94,10 @@ export async function bookSession(
 			if (!classSession) return { kind: "missing" };
 			if (classSession.cancelledAt) return { kind: "refused", problem: { kind: "cancelled" } };
 			if (classSession.startsAt.getTime() <= now.getTime()) return { kind: "refused", problem: { kind: "started" } };
+			// Only specials can be moved in place. A form without the field (none of ours) isn't held to it.
+			if (classSession.title && typeof shown === "string" && shown !== specialDetailsKey(classSession)) {
+				return { kind: "refused", problem: { kind: "changed" } };
+			}
 			// Ends lapsed holds first, so the spots counted below are the live ones.
 			events = await settleSession(tx, { demoSessionId, sessionId, now });
 			const dogs = await lockLiveDogs(tx, { demoSessionId, ownerUserId }, dogIds);

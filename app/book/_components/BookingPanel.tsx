@@ -13,7 +13,7 @@ import { ButtonLink } from "@/components/ui/ButtonLink";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { PawIcon } from "@/components/ui/icons";
 import { capacityHint, dogUnavailableReason } from "@/lib/bookings/booking-copy";
-import { problemOf, type BookingStatus } from "@/lib/bookings/booking-rules";
+import { problemOf, SHOWN_DETAILS_FIELD, type BookingStatus } from "@/lib/bookings/booking-rules";
 import { ACCOUNT_PATH } from "@/lib/bookings/flash";
 import type { BookingDogOption } from "@/lib/dal/bookings";
 import { timetableHref } from "@/lib/studio/timetable";
@@ -32,6 +32,8 @@ type BookingPanelProps = {
 	joinAction?: (previous: BookingFormResponse | undefined, formData: FormData) => Promise<BookingFormResponse>;
 	/** The owner has a spot held on this session. The full banner then says the spots left are not free for them. */
 	hasHold?: boolean;
+	/** A special's details as the page showed them, sent back with the booking so a moved special refuses it. */
+	shownDetails?: string;
 };
 
 /** The dog ids a refused response echoes back, so a re-render keeps the ticks. */
@@ -56,6 +58,7 @@ export function BookingPanel({
 	bookAction,
 	joinAction,
 	hasHold = false,
+	shownDetails,
 }: BookingPanelProps) {
 	const [state, formAction, pending] = useActionState(bookAction, undefined);
 	const [joinState, joinFormAction, joining] = useActionState(joinAction ?? bookAction, undefined);
@@ -176,6 +179,7 @@ export function BookingPanel({
 
 	return (
 		<form action={formAction} noValidate className="grid gap-5">
+			{shownDetails ? <input type="hidden" name={SHOWN_DETAILS_FIELD} value={shownDetails} /> : null}
 			{ownerAttends ? (
 				<AlertBanner tone="info" title="You join in." live={false}>
 					<p>{`${className} is for dog and owner together. Bring a mat or borrow one of ours.`}</p>

@@ -88,6 +88,12 @@ export function problemCopy(problem: BookingProblem): { tone: "error" | "info"; 
 			return { tone: "info", title: "This session has already started.", body: "Choose a later session from the timetable." };
 		case "cancelled":
 			return { tone: "info", title: SESSION_CANCELLED_MESSAGE };
+		case "changed":
+			return {
+				tone: "error",
+				title: "This session has changed.",
+				body: "Nothing was booked. Check the details above, then book again if they suit you.",
+			};
 	}
 }
 

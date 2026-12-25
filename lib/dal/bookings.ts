@@ -1,7 +1,7 @@
 import "server-only";
 import { isDalError, requireOwner } from "@/lib/dal";
 import { OWNER_DOG_SELECT, type OwnerDog } from "@/lib/dal/dogs";
-import { isRecordId } from "@/lib/bookings/booking-rules";
+import { isRecordId, specialDetailsKey } from "@/lib/bookings/booking-rules";
 import { addCalendarDays, londonDateOf, londonWallClockToUtc } from "@/lib/dates/london-time";
 import { prisma } from "@/lib/prisma";
 import { sessionName } from "@/lib/studio/session-name";
@@ -30,6 +30,8 @@ export type BookingSession = {
 	instructor: { name: string };
 	/** The studio cancelled it. */
 	cancelled?: boolean;
+	/** Only for a special: its own title and note, and the details the booking form must send back as shown. */
+	special?: { title: string; note: string | null; detailsKey: string };
 };
 
 /** A session in the owner's demo, or null when the id isn't one (another demo's looks the same: missing). */
@@ -45,6 +47,9 @@ export async function findBookingSession(id: string): Promise<BookingSession | n
 			capacity: true,
 			cancelledAt: true,
 			classTypeId: true,
+			instructorId: true,
+			title: true,
+			note: true,
 			classType: { select: { slug: true, name: true, ownerAttends: true } },
 			instructor: { select: { name: true } },
 			_count: { select: { bookingDogs: true, waitlistEntries: HELD_SPOT_COUNT } },
@@ -61,6 +66,15 @@ export async function findBookingSession(id: string): Promise<BookingSession | n
 		classType: session.classType,
 		instructor: session.instructor,
 		...(session.cancelledAt ? { cancelled: true } : {}),
+		...(session.title
+			? {
+					special: {
+						title: session.title,
+						note: session.note,
+						detailsKey: specialDetailsKey(session),
+					},
+				}
+			: {}),
 	};
 }
 
