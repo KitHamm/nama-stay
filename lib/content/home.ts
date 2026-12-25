@@ -3,7 +3,7 @@ export type Testimonial = { quote: string; by: string };
 
 export const HERO_IMAGE: ContentImage = {
 	src: "/images/home/hero.webp",
-	alt: "Soft morning light on a pale wooden floor. A beagle in a long, relaxed downward stretch on a sage mat. Studio window out of focus behind.",
+	alt: "A beagle in a deep downward stretch on a sage mat, front paws towards the camera, eyes closed. Morning light, the studio out of focus behind.",
 };
 
 export const GALLERY_IMAGES: readonly ContentImage[] = [
