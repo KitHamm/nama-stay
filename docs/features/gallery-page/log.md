@@ -11,3 +11,4 @@
 - 2026-12-25 19:27 build: feedback #2 left for Kit: the finding is a check, not a code change, and needs the guest header rendered at 1024px and 1280px to see whether the six links and the sign-in control wrap or crowd; the builder can't render it from the code
 - 2026-12-25 19:31 tests: tests needed about feedback #1, a single click on the lightbox's dialog backdrop still closing it and a double-click (click count 2) not closing it - done
 - 2026-12-25 19:41 pr: advisories issue #35
+- 2026-12-25 19:59 kit: requested changes, round 2 (2 requests)
