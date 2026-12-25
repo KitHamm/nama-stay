@@ -40,15 +40,38 @@ describe("studio DAL, signed out", () => {
 		const now = new Date("2026-06-03T12:00:00Z");
 		const sessions = await listUpcomingSessions(now);
 		expect(prismaMock.classSession.findMany).not.toHaveBeenCalled();
-		expect(sessions).toHaveLength(60);
+		expect(sessions).toHaveLength(61);
 		for (let i = 0; i < sessions.length; i++) {
 			expect(sessions[i].startsAt.getTime()).toBeGreaterThan(now.getTime());
 			if (i > 0) expect(sessions[i].startsAt.getTime()).toBeGreaterThanOrEqual(sessions[i - 1].startsAt.getTime());
+			if (sessions[i].special) continue;
 			const classType = STUDIO_TEMPLATE.classTypes.find((c) => c.slug === sessions[i].classType.slug);
 			expect(sessions[i].capacity).toBe(classType?.capacity);
 			expect(sessions[i].endsAt.getTime() - sessions[i].startsAt.getTime()).toBe((classType?.durationMinutes ?? 0) * 60_000);
 		}
-		expect(new Set(sessions.map((s) => s.id)).size).toBe(60);
+		expect(new Set(sessions.map((s) => s.id)).size).toBe(61);
+	});
+
+	it("includes the seeded special with its own title, note, capacity and length, not its class type's", async () => {
+		const specials = (await listUpcomingSessions(new Date("2026-06-03T12:00:00Z"))).filter((s) => s.special);
+		expect(specials).toHaveLength(1);
+		const [special] = specials;
+		expect(special).toMatchObject({
+			capacity: 8,
+			bookedDogs: 5,
+			slotSlug: null,
+			classType: { slug: "senior-dog-gentle-stretch", name: "Senior Dog Gentle Stretch" },
+			instructor: { name: "Ravi Menon" },
+			special: {
+				title: "The Long Lie Down",
+				note: "Ninety minutes, of which eighty are spent lying down. Blankets are provided. Snoring is permitted.",
+				templateSlug: "long-lie-down",
+			},
+		});
+		// Sunday 14 June, 15:00 to 16:30 London (BST).
+		expect(special.startsAt.toISOString()).toBe("2026-06-14T14:00:00.000Z");
+		expect(special.endsAt.toISOString()).toBe("2026-06-14T15:30:00.000Z");
+		expect(prismaMock.classSession.findMany).not.toHaveBeenCalled();
 	});
 });
 

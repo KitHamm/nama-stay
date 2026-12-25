@@ -5,21 +5,18 @@ import {
 	dayOfWeek,
 	londonDateOf,
 	londonWallClockToUtc,
+	parseCalendarDateKey,
 	type CalendarDate,
 } from "@/lib/dates/london-time";
 import { dayMonthLabel, shortDateLabel } from "@/lib/studio/timetable";
 
 export const WEEK_DAYS = 7;
-const WEEK_KEY = /^(\d{4})-(\d{2})-(\d{2})$/;
 
 /** A "YYYY-MM-DD" Monday, or null for anything else (a list, a bad date, another weekday). */
 export function parseWeekKey(raw: unknown): CalendarDate | null {
 	if (typeof raw !== "string") return null;
-	const match = WEEK_KEY.exec(raw);
-	if (!match) return null;
-	const date = { year: Number(match[1]), month: Number(match[2]), day: Number(match[3]) };
-	// Date.UTC rolls 2026-02-31 over into March, so the key has to read back unchanged.
-	if (calendarDateKey(addCalendarDays(date, 0)) !== raw) return null;
+	const date = parseCalendarDateKey(raw);
+	if (!date) return null;
 	if (dayOfWeek(date) !== 1) return null;
 	return date;
 }

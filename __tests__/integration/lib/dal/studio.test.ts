@@ -72,7 +72,8 @@ describe("studio DAL against the database", () => {
 		getSignedInUser.mockResolvedValue(null);
 		const signedOut = await listUpcomingSessions(NOW);
 		const strip = (list: typeof signedIn) => list.map((s) => ({ ...s, id: "" }));
-		expect(signedOut).toHaveLength(60);
+		expect(signedOut).toHaveLength(61);
+		expect(signedIn).toHaveLength(61);
 		expect(Object.keys(signedOut[0]).sort()).toEqual(Object.keys(signedIn[0]).sort());
 		// Sessions that start at the same moment may differ in order between the two views, so compare as sets.
 		const sortKey = (s: { startsAt: Date; classType: { slug: string } }) => `${s.startsAt.toISOString()}|${s.classType.slug}`;

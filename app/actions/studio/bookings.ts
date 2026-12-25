@@ -18,6 +18,7 @@ import {
 import { sendOwnerEmail } from "@/lib/email/send-owner-email";
 import { studioCancellationEmail } from "@/lib/email/waitlist-emails";
 import { prisma } from "@/lib/prisma";
+import { sessionName } from "@/lib/studio/session-name";
 import { TIMETABLE_PATH } from "@/lib/studio/timetable";
 import { toError } from "@/lib/to-error";
 import { sendWaitlistEmails } from "@/lib/waitlist/send-waitlist-emails";
@@ -68,7 +69,7 @@ export async function cancelBookingAsStudio(bookingId: string): Promise<ActionRe
 				where: { id: bookingId, demoSessionId },
 				select: {
 					ownerUserId: true,
-					classSession: { select: { startsAt: true, cancelledAt: true, classType: { select: { name: true } } } },
+					classSession: { select: { startsAt: true, cancelledAt: true, title: true, classType: { select: { name: true } } } },
 					dogs: {
 						orderBy: [{ dog: { createdAt: "asc" } }, { dog: { id: "asc" } }],
 						select: { dog: { select: { name: true } } },
@@ -86,7 +87,7 @@ export async function cancelBookingAsStudio(bookingId: string): Promise<ActionRe
 				kind: "cancelled",
 				sessionId,
 				ownerUserId: booking.ownerUserId,
-				className: booking.classSession.classType.name,
+				className: sessionName(booking.classSession),
 				startsAt: booking.classSession.startsAt,
 				dogNames: booking.dogs.map((row) => row.dog.name),
 			};

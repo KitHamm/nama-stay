@@ -9,21 +9,26 @@ const TIME_INVALID = `Enter a start time between ${EARLIEST_START} and ${LATEST_
 const CLASS_INVALID = "Pick a class.";
 const INSTRUCTOR_INVALID = "Pick an instructor.";
 
+/** A start time in the studio's hours, as "HH:MM". Shared with the special session form. */
+export const startTimeField = z
+	.string({ error: TIME_INVALID })
+	.trim()
+	.regex(/^([01]\d|2[0-3]):[0-5]\d$/, { error: TIME_INVALID, abort: true })
+	.refine((time) => time >= EARLIEST_START && time <= LATEST_START, { error: TIME_INVALID });
+export const classTypeIdField = z
+	.string({ error: CLASS_INVALID })
+	.trim()
+	.refine((id) => isRecordId(id), { error: CLASS_INVALID });
+export const instructorIdField = z
+	.string({ error: INSTRUCTOR_INVALID })
+	.trim()
+	.refine((id) => isRecordId(id), { error: INSTRUCTOR_INVALID });
+
 export const slotFormSchema = z.object({
 	weekday: z.enum(WEEKDAYS, { error: DAY_INVALID }),
-	startTime: z
-		.string({ error: TIME_INVALID })
-		.trim()
-		.regex(/^([01]\d|2[0-3]):[0-5]\d$/, { error: TIME_INVALID, abort: true })
-		.refine((time) => time >= EARLIEST_START && time <= LATEST_START, { error: TIME_INVALID }),
-	classTypeId: z
-		.string({ error: CLASS_INVALID })
-		.trim()
-		.refine((id) => isRecordId(id), { error: CLASS_INVALID }),
-	instructorId: z
-		.string({ error: INSTRUCTOR_INVALID })
-		.trim()
-		.refine((id) => isRecordId(id), { error: INSTRUCTOR_INVALID }),
+	startTime: startTimeField,
+	classTypeId: classTypeIdField,
+	instructorId: instructorIdField,
 });
 
 // The action's answers for a class or instructor that isn't live in this demo, shown on the same fields.

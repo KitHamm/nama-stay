@@ -12,9 +12,26 @@ export function bookSlotPath(slotSlug: string, startsAt: Date): string {
 	return `${BOOK_PATH}?${new URLSearchParams({ slot: slotSlug, at: startsAt.toISOString() })}`;
 }
 
+/** The signed-out link to a template special. It names the special and not its date, so it still lands after the week rolls over. */
+export function bookSpecialPath(templateSlug: string): string {
+	return `${BOOK_PATH}?${new URLSearchParams({ special: templateSlug })}`;
+}
+
+/** The special a link names, or null when it is missing, repeated or not one of the template's. */
+export function parseSpecialLink(raw: unknown): string | null {
+	return typeof raw === "string" && STUDIO_TEMPLATE.specials.some((special) => special.slug === raw) ? raw : null;
+}
+
 /** Where a timetable card's Book goes: the session by id when signed in, otherwise sign-in and back to the slot link. */
-export function bookHref(session: { id: string; slotSlug: string; startsAt: Date }, signedIn: boolean): string {
-	return signedIn ? bookSessionPath(session.id) : signInPath("OWNER", bookSlotPath(session.slotSlug, session.startsAt));
+export function bookHref(
+	session: { id: string; slotSlug: string | null; startsAt: Date; special?: { templateSlug: string | null } },
+	signedIn: boolean,
+): string {
+	if (signedIn) return bookSessionPath(session.id);
+	if (session.special?.templateSlug) return signInPath("OWNER", bookSpecialPath(session.special.templateSlug));
+	// Signed-out sessions come from the template, so one without a link is a broken template: fail loudly.
+	if (session.slotSlug === null) throw new Error(`Session ${session.id} has no signed-out link`);
+	return signInPath("OWNER", bookSlotPath(session.slotSlug, session.startsAt));
 }
 
 /**

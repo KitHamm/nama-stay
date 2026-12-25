@@ -1,6 +1,6 @@
 import type { Weekday } from "@/lib/prisma";
 import { formatLondonTime, londonDateOf } from "@/lib/dates/london-time";
-import { deadlineLabel, heldForLabel, joinNames, plural, sessionContext } from "@/lib/bookings/booking-copy";
+import { deadlineLabel, heldForLabel, joinNames, plural, sessionContext, shortWhenLabel } from "@/lib/bookings/booking-copy";
 import { shortDateLabel } from "@/lib/studio/timetable";
 import { WEEKDAY_LABELS, minutesOfDay } from "@/lib/studio/weekdays";
 
@@ -41,8 +41,51 @@ export const SLOT_TOTAL_CAP_MESSAGE =
 export const CLASS_TYPE_GONE_MESSAGE = "This class type is no longer in the studio.";
 export const SLOT_GONE_MESSAGE = "This session is no longer in the weekly schedule.";
 export const SLOT_NO_CLASS_TYPE_MESSAGE = "Add a class type first.";
+export const CLASS_TYPE_HAS_SPECIAL_MESSAGE = "This class has an upcoming special session. Change, remove or cancel it first.";
 export const CLASS_TYPE_IN_USE_MESSAGE = "This class is still in the weekly schedule. Remove or change its sessions there first.";
 export const SLOT_PAST_MIDNIGHT_MESSAGE = "This class would end after midnight. Pick an earlier start time.";
+export const SPECIAL_TITLE_MAX = 60;
+export const SPECIAL_NOTE_MAX = 300;
+/** Running, upcoming specials per demo. Started and cancelled ones don't count; MAX_CANCELLED_SESSIONS bounds the cancelled. */
+export const MAX_UPCOMING_SPECIALS = 6;
+export const SPECIAL_ADDED_MESSAGE = "Special session added.";
+export const SPECIAL_SAVED_MESSAGE = "Special session saved.";
+export const SPECIAL_CAP_MESSAGE = `You can have up to ${MAX_UPCOMING_SPECIALS} upcoming special sessions. Remove or cancel one to add another.`;
+export const SPECIAL_GONE_MESSAGE = "This special session is no longer on the timetable.";
+export const SPECIAL_STARTED_MESSAGE = "This special session has already started, so it can't be changed.";
+export const SPECIAL_CANCELLED_MESSAGE = "This special session was cancelled, so it can't be changed.";
+export const SPECIAL_BOOKED_MESSAGE =
+	"A dog is booked, held or waiting in this session, so only its title and note can change. Nothing was saved.";
+export const SPECIAL_BOOKED_REMOVE_MESSAGE =
+	"A dog is booked, held or waiting in this session, so it can't be removed. Cancel the session instead.";
+export const SPECIAL_LOCKED_HINT =
+	"A dog is booked, held or waiting, so only the title and note can change. To change anything else, cancel the session and add a new one.";
+export const SPECIAL_PAST_MESSAGE = "Pick a date and time in the future.";
+export const SPECIAL_PAST_MIDNIGHT_MESSAGE = "This session would end after midnight. Pick an earlier start time or a shorter length.";
+
+/** "Pick a start no later than Fri 22 Jan, 09:31." */
+export function specialWindowMessage(lastStart: Date): string {
+	return `Pick a start no later than ${shortDateLabel(londonDateOf(lastStart))}, ${formatLondonTime(lastStart)}.`;
+}
+
+/** "Ravi Menon already has Doga on Sun 3 Jan, 15:00 to 16:00. Pick another time or instructor." */
+export function specialClashMessage(instructorName: string, sessionTitle: string, startsAt: Date, endsAt: Date): string {
+	return `${instructorName} already has ${sessionTitle} on ${shortWhenLabel(startsAt, endsAt)}. Pick another time or instructor.`;
+}
+
+export function specialRemovedMessage(title: string): string {
+	return `${title} has been removed.`;
+}
+
+const SPECIAL_LEFT_LIST_MESSAGES: readonly string[] = [SPECIAL_GONE_MESSAGE, SPECIAL_STARTED_MESSAGE, SPECIAL_CANCELLED_MESSAGE];
+
+/**
+ * Whether a refusal means the special has left the Special sessions list. Its edit dialog goes with its row, so the message has
+ * to be shown outside the dialog.
+ */
+export function specialLeftList(message: string): boolean {
+	return SPECIAL_LEFT_LIST_MESSAGES.includes(message);
+}
 export const CLASS_TYPE_ADDED_MESSAGE = "Class type added.";
 export const CLASS_TYPE_SAVED_MESSAGE = "Class type saved.";
 export const ATTENDANCE_NOT_OPEN_MESSAGE = "Attendance opens when the session starts.";
@@ -69,10 +112,7 @@ export function countsAsBooked(count: { bookingDogs: number; waitlistEntries: nu
 }
 
 /** A session a slot edit must never delete or replace: a booked or waitlisted one, or a cancelled one, even when empty. */
-export function keptBySlotEdit(session: {
-	cancelledAt: Date | null;
-	_count: { bookingDogs: number; waitlistEntries: number };
-}): boolean {
+export function keptBySlotEdit(session: { cancelledAt: Date | null; _count: { bookingDogs: number; waitlistEntries: number } }): boolean {
 	return session.cancelledAt !== null || countsAsBooked(session._count);
 }
 

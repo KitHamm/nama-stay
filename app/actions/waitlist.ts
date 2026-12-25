@@ -10,6 +10,7 @@ import { lockLiveDogs } from "@/lib/bookings/live-dogs";
 import { lockSessions } from "@/lib/bookings/session-locks";
 import { BOOKING_SAVE_FAILED_MESSAGE, BOOKING_SESSION_GONE_MESSAGE, isRecordId, type BookingProblem } from "@/lib/bookings/booking-rules";
 import { isPrismaError, prisma } from "@/lib/prisma";
+import { sessionName } from "@/lib/studio/session-name";
 import { spotsLeft } from "@/lib/studio/timetable";
 import { toError } from "@/lib/to-error";
 import { sendWaitlistEmails } from "@/lib/waitlist/send-waitlist-emails";
@@ -164,6 +165,7 @@ export async function claimSpots(
 					endsAt: true,
 					capacity: true,
 					cancelledAt: true,
+					title: true,
 					classType: { select: { name: true, ownerAttends: true } },
 					instructor: { select: { name: true } },
 				},
@@ -202,7 +204,7 @@ export async function claimSpots(
 			return {
 				kind: "booked",
 				dogNames: dogs.map((dog) => dog.name),
-				className: classSession.classType.name,
+				className: sessionName(classSession),
 				ownerAttends: classSession.classType.ownerAttends,
 				instructorName: classSession.instructor.name,
 				startsAt: classSession.startsAt,

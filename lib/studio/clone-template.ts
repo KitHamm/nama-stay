@@ -1,8 +1,8 @@
 import { randomUUID } from "node:crypto";
 import type { prisma } from "@/lib/prisma";
-import { generateOccurrences, generatePastWeekOccurrences } from "@/lib/studio/generate-sessions";
+import { generateOccurrences, generatePastWeekOccurrences, templateSpecialOccurrence } from "@/lib/studio/generate-sessions";
 import { fillCount, regularsForSlot } from "@/lib/studio/fill-plan";
-import { resolveTemplateSlots, STUDIO_TEMPLATE } from "@/lib/studio/template";
+import { resolveTemplateSlots, resolveTemplateSpecials, STUDIO_TEMPLATE } from "@/lib/studio/template";
 
 // The transaction client from createDemoSession fits this, as does the prisma singleton.
 type StudioDb = Pick<typeof prisma, "classType" | "instructor" | "weeklySlot" | "classSession">;
@@ -19,8 +19,8 @@ function idFor(ids: Map<string, string>, slug: string): string {
 }
 
 /**
- * Copies the studio template into `demoSessionId`: its class types, instructors and weekly slots, and every session
- * from 7 days before `now` to 28 days ahead. Runs inside createDemoSession's transaction and advisory lock, so a failure leaves no
+ * Copies the studio template into `demoSessionId`: its class types, instructors and weekly slots, every session
+ * from 7 days before `now` to 28 days ahead, and the template's specials (one date each, 8 to 14 days ahead). Runs inside createDemoSession's transaction and advisory lock, so a failure leaves no
  * demo session behind. One bulk insert per model keeps the lock short.
  */
 export async function cloneStudioTemplate(db: StudioDb, demoSessionId: string, now: Date): Promise<void> {
@@ -57,6 +57,23 @@ export async function cloneStudioTemplate(db: StudioDb, demoSessionId: string, n
 			endsAt,
 			capacity: slot.classType.capacity,
 		})),
+	});
+	// The template's specials: one-off sessions with no weekly slot, each with its own title, note, length and capacity.
+	await db.classSession.createMany({
+		data: resolveTemplateSpecials().map((special) => {
+			const { startsAt, endsAt } = templateSpecialOccurrence(special, now);
+			return {
+				demoSessionId,
+				title: special.title,
+				note: special.note,
+				templateSlug: special.slug,
+				classTypeId: idFor(classTypeIds, special.classType.slug),
+				instructorId: idFor(instructorIds, special.instructor.slug),
+				startsAt,
+				endsAt,
+				capacity: special.capacity,
+			};
+		}),
 	});
 }
 
@@ -101,18 +118,25 @@ export async function createRegularsAndBookings(db: RegularsDb, demoSessionId: s
 		if (!id) throw new Error(`Regulars clone has no dog for ${regular.ownerName}`);
 		return id;
 	});
-	const slotIndexBySlug = new Map(STUDIO_TEMPLATE.weeklySlots.map((slot, index) => [slot.slug, index]));
+	// Slots and specials share one rotation of regulars, so a special continues the slots' order.
+	const fills = new Map(
+		[...STUDIO_TEMPLATE.weeklySlots, ...STUDIO_TEMPLATE.specials].map((entry, index) => [
+			entry.slug,
+			{ index, targetSpotsLeft: entry.targetSpotsLeft },
+		]),
+	);
 	const sessions = await db.classSession.findMany({
 		where: { demoSessionId },
-		select: { id: true, capacity: true, weeklySlot: { select: { slug: true } } },
+		select: { id: true, capacity: true, templateSlug: true, weeklySlot: { select: { slug: true } } },
 	});
 	const bookings: { id: string; demoSessionId: string; classSessionId: string; createdAt: Date }[] = [];
 	const bookingDogs: { demoSessionId: string; bookingId: string; classSessionId: string; dogId: string }[] = [];
 	for (const session of sessions) {
-		const slotIndex = slotIndexBySlug.get(session.weeklySlot.slug);
-		if (slotIndex === undefined) throw new Error(`Regulars clone has no template slot ${session.weeklySlot.slug}`);
-		const count = fillCount(session.capacity, STUDIO_TEMPLATE.weeklySlots[slotIndex].targetSpotsLeft);
-		for (const regular of regularsForSlot(slotIndex, count, regularDogIds.length)) {
+		const slug = session.weeklySlot?.slug ?? session.templateSlug;
+		const fill = slug ? fills.get(slug) : undefined;
+		if (!fill) throw new Error(`Regulars clone has no template slot or special ${slug}`);
+		const count = fillCount(session.capacity, fill.targetSpotsLeft);
+		for (const regular of regularsForSlot(fill.index, count, regularDogIds.length)) {
 			const bookingId = randomUUID();
 			bookings.push({ id: bookingId, demoSessionId, classSessionId: session.id, createdAt: now });
 			bookingDogs.push({ demoSessionId, bookingId, classSessionId: session.id, dogId: regularDogIds[regular] });

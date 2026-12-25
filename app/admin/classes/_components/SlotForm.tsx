@@ -13,6 +13,7 @@ import { EARLIEST_START, LATEST_START, SLOT_NO_CLASS_TYPE_MESSAGE } from "@/lib/
 import type { SlotFormResponse } from "@/lib/admin/slot-form";
 import type { AdminSlot } from "@/lib/dal/admin";
 import type { Weekday } from "@/lib/prisma";
+import { formWithoutReset } from "@/lib/site/form-without-reset";
 import { isWeekday, WEEKDAYS, WEEKDAY_LABELS } from "@/lib/studio/weekdays";
 
 export type SlotFormValues = { weekday: Weekday; startTime: string; classTypeId: string; instructorId: string };
@@ -81,7 +82,7 @@ export function SlotForm({ slot, classTypes, instructors, onDone }: SlotFormProp
 			) : failure ? (
 				<AlertBanner ref={alertRef} focusable id="slot-form-error" tone="error" title={failure.message} className="mb-6" />
 			) : null}
-			<form action={dispatch} noValidate className="grid gap-5">
+			<form {...formWithoutReset(dispatch)} noValidate className="grid gap-5">
 				<div className="grid gap-5 sm:grid-cols-2">
 					<Select
 						id="slot-day"

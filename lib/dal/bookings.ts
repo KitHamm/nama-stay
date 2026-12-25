@@ -1,9 +1,10 @@
 import "server-only";
 import { isDalError, requireOwner } from "@/lib/dal";
 import { OWNER_DOG_SELECT, type OwnerDog } from "@/lib/dal/dogs";
-import { isRecordId } from "@/lib/bookings/booking-rules";
+import { isRecordId, specialDetailsKey } from "@/lib/bookings/booking-rules";
 import { addCalendarDays, londonDateOf, londonWallClockToUtc } from "@/lib/dates/london-time";
 import { prisma } from "@/lib/prisma";
+import { sessionName } from "@/lib/studio/session-name";
 import { spotsLeft, TIMETABLE_DAYS } from "@/lib/studio/timetable";
 import { HELD_SPOT_WHERE, ownerPlaceOf, type OwnerPlace, WAITLIST_ORDER } from "@/lib/waitlist/waitlist-rules";
 
@@ -29,6 +30,8 @@ export type BookingSession = {
 	instructor: { name: string };
 	/** The studio cancelled it. */
 	cancelled?: boolean;
+	/** Only for a special: its own title and note, and the details the booking form must send back as shown. */
+	special?: { title: string; note: string | null; detailsKey: string };
 };
 
 /** A session in the owner's demo, or null when the id isn't one (another demo's looks the same: missing). */
@@ -44,6 +47,9 @@ export async function findBookingSession(id: string): Promise<BookingSession | n
 			capacity: true,
 			cancelledAt: true,
 			classTypeId: true,
+			instructorId: true,
+			title: true,
+			note: true,
 			classType: { select: { slug: true, name: true, ownerAttends: true } },
 			instructor: { select: { name: true } },
 			_count: { select: { bookingDogs: true, waitlistEntries: HELD_SPOT_COUNT } },
@@ -60,6 +66,15 @@ export async function findBookingSession(id: string): Promise<BookingSession | n
 		classType: session.classType,
 		instructor: session.instructor,
 		...(session.cancelledAt ? { cancelled: true } : {}),
+		...(session.title
+			? {
+					special: {
+						title: session.title,
+						note: session.note,
+						detailsKey: specialDetailsKey(session),
+					},
+				}
+			: {}),
 	};
 }
 
@@ -68,6 +83,16 @@ export async function findSessionIdBySlot(slotSlug: string, startsAt: Date): Pro
 	const { demoSessionId } = await ownerScope();
 	const session = await prisma.classSession.findFirst({
 		where: { demoSessionId, startsAt, weeklySlot: { slug: slotSlug } },
+		select: { id: true },
+	});
+	return session?.id ?? null;
+}
+
+/** Looked up by template special slug, for the signed-out link to a special (which names it, not its date). */
+export async function findSessionIdByTemplateSlug(templateSlug: string): Promise<string | null> {
+	const { demoSessionId } = await ownerScope();
+	const session = await prisma.classSession.findFirst({
+		where: { demoSessionId, templateSlug },
 		select: { id: true },
 	});
 	return session?.id ?? null;
@@ -110,6 +135,8 @@ export async function listAlternativeSessions(
 			id: { not: session.id },
 			cancelledAt: null,
 			startsAt: { gt: now, lt: end },
+			// The list shows only dates, so a special would look like an ordinary session.
+			weeklySlotId: { not: null },
 		},
 		orderBy: [{ startsAt: "asc" }, { id: "asc" }],
 		select: { id: true, startsAt: true, capacity: true, _count: { select: { bookingDogs: true, waitlistEntries: HELD_SPOT_COUNT } } },
@@ -147,6 +174,7 @@ export async function listOwnerWaitlist(now: Date): Promise<OwnerWaitlistEntry[]
 					id: true,
 					startsAt: true,
 					endsAt: true,
+					title: true,
 					classType: { select: { name: true, ownerAttends: true } },
 					// The line: only waiting dogs have a number, held spots are not in it.
 					waitlistEntries: { where: { holdExpiresAt: null }, orderBy: WAITLIST_ORDER, select: { id: true } },
@@ -166,7 +194,7 @@ export async function listOwnerWaitlist(now: Date): Promise<OwnerWaitlistEntry[]
 			sessionId: classSession.id,
 			startsAt: classSession.startsAt,
 			endsAt: classSession.endsAt,
-			className: classSession.classType.name,
+			className: sessionName(classSession),
 			ownerAttends: classSession.classType.ownerAttends,
 			dog: row.dog,
 			place: place.kind === "waiting" ? { kind: "waiting", number } : { kind: "held", until: place.until },
@@ -200,6 +228,7 @@ export async function listOwnerBookings(now: Date): Promise<{ upcoming: OwnerBoo
 					startsAt: true,
 					endsAt: true,
 					cancelledAt: true,
+					title: true,
 					classType: { select: { name: true, ownerAttends: true } },
 					instructor: { select: { name: true } },
 				},
@@ -212,7 +241,7 @@ export async function listOwnerBookings(now: Date): Promise<{ upcoming: OwnerBoo
 		id: row.id,
 		startsAt: row.classSession.startsAt,
 		endsAt: row.classSession.endsAt,
-		className: row.classSession.classType.name,
+		className: sessionName(row.classSession),
 		ownerAttends: row.classSession.classType.ownerAttends,
 		instructorName: row.classSession.instructor.name,
 		cancelled: Boolean(row.classSession.cancelledAt),

@@ -57,7 +57,7 @@ Detail in [docs/feature-list.md](docs/feature-list.md).
 | demo-maintenance           | MVP   | merged  | Scheduled purge and reseed                                   |
 | waitlist                   | v1    | merged  | Join, hold, claim and decline spots                          |
 | admin-cancel-session       | v1    | merged  | Admin cancels a session, owner notified                      |
-| special-sessions           | v1    | planned | One-off dated sessions                                       |
+| special-sessions           | v1    | merged  | One-off dated sessions alongside the weekly schedule         |
 | gallery-page               | v1    | planned | Gallery with lightbox                                        |
 | pose-quiz                  | v1    | planned | Shareable dog pose quiz                                      |
 | stripe-test-mode           | v2    | planned | Stripe test-mode payments                                    |

@@ -40,10 +40,27 @@ export type TemplateStarterDog = { name: string; breed: string; ageYears: number
 /** A regular marked absent in the past-week seed. Every other past-week dog is marked present. */
 export type TemplateAbsence = { slotSlug: string; ownerName: string };
 
+/** A one-off session every new demo starts with. Its length and capacity are its own, not its class type's. */
+export type TemplateSpecial = {
+	slug: string;
+	title: string;
+	note: string | null;
+	weekday: Weekday;
+	/** Europe/London wall clock, "HH:MM". */
+	startTime: string;
+	durationMinutes: number;
+	capacity: number;
+	classTypeSlug: string;
+	instructorSlug: string;
+	/** Spots left once the regulars' bookings exist, as for a weekly slot. */
+	targetSpotsLeft: number;
+};
+
 export type StudioTemplate = {
 	classTypes: readonly StudioClassType[];
 	instructors: readonly StudioInstructor[];
 	weeklySlots: readonly TemplateWeeklySlot[];
+	specials: readonly TemplateSpecial[];
 	regulars: readonly TemplateRegular[];
 	starterDogs: readonly TemplateStarterDog[];
 	// Regulars marked absent in the past-week seed; every other past-week dog is marked present.
@@ -56,6 +73,8 @@ export type ResolvedTemplateSlot = TemplateWeeklySlot & {
 	instructor: StudioInstructor;
 	durationMinutes: number;
 };
+
+export type ResolvedTemplateSpecial = TemplateSpecial & { classType: StudioClassType; instructor: StudioInstructor };
 
 // The studio every demo session starts from, and what signed-out visitors see. Copied into the database when a demo
 // session is created (lib/studio/clone-template.ts); the seed writes no studio rows.
@@ -298,6 +317,21 @@ export const STUDIO_TEMPLATE: StudioTemplate = {
 		},
 		{ name: "Juniper", breed: "Border Collie", ageYears: 1, notes: "Keen. Rolls over early and often.", avatar: 3 },
 	],
+	// Slugs here must differ from the weekly slots': the regulars are booked by slug across both.
+	specials: [
+		{
+			slug: "long-lie-down",
+			title: "The Long Lie Down",
+			note: "Ninety minutes, of which eighty are spent lying down. Blankets are provided. Snoring is permitted.",
+			weekday: "SUNDAY",
+			startTime: "15:00",
+			durationMinutes: 90,
+			capacity: 8,
+			classTypeSlug: "senior-dog-gentle-stretch",
+			instructorSlug: "ravi-menon",
+			targetSpotsLeft: 3,
+		},
+	],
 	// Each regular is one the fill plan books into that slot, so each matches exactly one past-week booking.
 	pastWeekAbsences: [
 		{ slotSlug: "mon-puppy", ownerName: "Sofia Reyes" },
@@ -313,10 +347,23 @@ export const STUDIO_TEMPLATE: StudioTemplate = {
  */
 export function resolveTemplateSlots(template: StudioTemplate = STUDIO_TEMPLATE): ResolvedTemplateSlot[] {
 	return template.weeklySlots.map((slot) => {
-		const classType = template.classTypes.find((c) => c.slug === slot.classTypeSlug);
-		const instructor = template.instructors.find((i) => i.slug === slot.instructorSlug);
-		if (!classType || !instructor)
-			throw new Error(`Template slot ${slot.slug} names a class type or instructor that is not in the template`);
+		const { classType, instructor } = findClassAndInstructor(template, slot);
 		return { ...slot, classType, instructor, durationMinutes: classType.durationMinutes };
 	});
+}
+
+/** Each template special joined to its class type and instructor, as resolveTemplateSlots does for the weekly slots. */
+export function resolveTemplateSpecials(template: StudioTemplate = STUDIO_TEMPLATE): ResolvedTemplateSpecial[] {
+	return template.specials.map((special) => ({ ...special, ...findClassAndInstructor(template, special) }));
+}
+
+function findClassAndInstructor(
+	template: StudioTemplate,
+	entry: { slug: string; classTypeSlug: string; instructorSlug: string },
+): { classType: StudioClassType; instructor: StudioInstructor } {
+	const classType = template.classTypes.find((c) => c.slug === entry.classTypeSlug);
+	const instructor = template.instructors.find((i) => i.slug === entry.instructorSlug);
+	if (!classType || !instructor)
+		throw new Error(`Template entry ${entry.slug} names a class type or instructor that is not in the template`);
+	return { classType, instructor };
 }

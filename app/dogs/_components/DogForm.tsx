@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { startTransition, useActionState, useEffect, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import type { ActionResponse } from "@kithamm/action-response";
 import { AvatarPicker } from "@/app/dogs/_components/AvatarPicker";
 import { AlertBanner } from "@/components/ui/AlertBanner";
@@ -12,6 +13,7 @@ import { ErrorSummary } from "@/components/ui/ErrorSummary";
 import { Field } from "@/components/ui/Field";
 import { TextArea } from "@/components/ui/TextArea";
 import type { DogFormResponse } from "@/lib/dogs/dog-form";
+import { formWithoutReset } from "@/lib/site/form-without-reset";
 import { useUnsavedChangesGuard } from "@/lib/site/unsaved-changes";
 
 export type DogFormValues = { name: string; breed: string; ageYears: string; notes: string; avatar: number };
@@ -39,6 +41,21 @@ function differs(values: DogFormValues, initial: DogFormValues): boolean {
 	);
 }
 
+/** The fields as submitted, untrimmed, so the form can go on showing exactly what was typed. */
+function submittedValues(formData: FormData): DogFormValues {
+	const text = (name: string) => {
+		const value = formData.get(name);
+		return typeof value === "string" ? value : "";
+	};
+	return {
+		name: text("name"),
+		breed: text("breed"),
+		ageYears: text("ageYears"),
+		notes: text("notes"),
+		avatar: Number(text("avatar")),
+	};
+}
+
 export function DogForm({ initial, saveAction, submitLabel, pendingLabel, remove }: DogFormProps) {
 	const [state, dispatch, pending] = useActionState<DogFormResponse | undefined, Intent>(async (previous, intent) => {
 		if (intent.kind === "remove") return remove ? remove.action() : previous;
@@ -46,7 +63,8 @@ export function DogForm({ initial, saveAction, submitLabel, pendingLabel, remove
 	}, undefined);
 	// Which button started the action in flight, so only that one shows busy. Set in event handlers, never in an effect.
 	const [lastIntent, setLastIntent] = useState<Intent["kind"]>("save");
-	// Controlled, so typed values survive React resetting the form after the action, whatever the failure.
+	// Controlled, so the unsaved-changes guard can compare them with what the
+	// page opened with. formWithoutReset keeps them, the avatar included, after a refused save.
 	const [values, setValues] = useState(initial);
 	// Typed values (up to 500 characters of notes) are lost on any navigation away, so ask first while they differ
 	// from what the page opened with. A successful save or removal leaves by the action's redirect, which isn't a
@@ -73,6 +91,16 @@ export function DogForm({ initial, saveAction, submitLabel, pendingLabel, remove
 		setValues((current) => ({ ...current, [key]: value }));
 	}
 
+	function save(formData: FormData) {
+		// A save made before the page was ready arrives here with values React never saw typed. Take them on at once, before the
+		// pending state renders, or that render would put the opening values back in the fields.
+		flushSync(() => {
+			setValues(submittedValues(formData));
+			setLastIntent("save");
+		});
+		dispatch({ kind: "save", formData });
+	}
+
 	return (
 		<>
 			{fieldErrors.length > 0 ? (
@@ -93,7 +121,7 @@ export function DogForm({ initial, saveAction, submitLabel, pendingLabel, remove
 					) : null}
 				</AlertBanner>
 			) : null}
-			<form action={(formData) => dispatch({ kind: "save", formData })} onSubmit={() => setLastIntent("save")} noValidate>
+			<form {...formWithoutReset(save)} noValidate>
 				<Field
 					id="dog-name"
 					name="name"

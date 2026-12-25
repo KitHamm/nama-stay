@@ -66,7 +66,9 @@ async function laterDog(studio: Studio, name: string, order = 1) {
 
 /** `count` extra cancelled sessions for the demo, far from any real one. */
 async function fillCancelled(studio: Studio, count: number) {
-	const template = await prisma.classSession.findFirstOrThrow({ where: { demoSessionId: studio.demoSessionId } });
+	const template = await prisma.classSession.findFirstOrThrow({
+		where: { demoSessionId: studio.demoSessionId, weeklySlotId: { not: null } },
+	});
 	await prisma.classSession.createMany({
 		data: Array.from({ length: count }, (_, i) => ({
 			demoSessionId: studio.demoSessionId,
@@ -219,7 +221,7 @@ describe("cancelSession against the database", () => {
 
 		it("cancels a session kept from an archived slot", async () => {
 			const session = await makeSession(studio);
-			await prisma.weeklySlot.update({ where: { id: session.weeklySlotId }, data: { archivedAt: NOW } });
+			await prisma.weeklySlot.update({ where: { id: session.weeklySlotId! }, data: { archivedAt: NOW } });
 			expect(await cancelSession(session.id)).toMatchObject(DONE);
 			expect((await row(session.id)).cancelledAt).toEqual(NOW);
 		});

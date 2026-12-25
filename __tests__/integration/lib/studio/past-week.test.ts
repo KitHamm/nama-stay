@@ -41,7 +41,7 @@ describe("the past week seeded at demo creation", () => {
 			expect(s.startsAt.getTime()).toBeGreaterThan(weekAgo.getTime());
 			expect(s.capacity).toBeGreaterThan(0);
 		}
-		expect(await prisma.classSession.count({ where: { demoSessionId: id, startsAt: { gt: NOW } } })).toBe(60);
+		expect(await prisma.classSession.count({ where: { demoSessionId: id, startsAt: { gt: NOW } } })).toBe(61);
 	});
 
 	it("fills past sessions with regulars and no one else's dogs", async () => {
@@ -69,7 +69,7 @@ describe("the past week seeded at demo creation", () => {
 		expect(STUDIO_TEMPLATE.pastWeekAbsences).toHaveLength(4);
 		const absent = rows.filter((r) => r.attendance === "ABSENT");
 		expect(absent).toHaveLength(4);
-		expect(absent.map((r) => `${r.classSession.weeklySlot.slug}|${r.dog.ownerName}`).sort()).toEqual(
+		expect(absent.map((r) => `${r.classSession.weeklySlot!.slug}|${r.dog.ownerName}`).sort()).toEqual(
 			STUDIO_TEMPLATE.pastWeekAbsences.map((a) => `${a.slotSlug}|${a.ownerName}`).sort(),
 		);
 		expect(rows.filter((r) => r.attendance === "PRESENT")).toHaveLength(rows.length - 4);
@@ -93,7 +93,7 @@ describe("the past week seeded at demo creation", () => {
 					include: { dog: true, classSession: { include: { weeklySlot: true } } },
 				})
 			)
-				.map((r) => `${r.classSession.weeklySlot.slug}|${r.dog.name}|${r.attendance}`)
+				.map((r) => `${r.classSession.weeklySlot!.slug}|${r.dog.name}|${r.attendance}`)
 				.sort();
 		expect(await shape(a)).toEqual(await shape(b));
 	});

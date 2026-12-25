@@ -46,7 +46,7 @@ export function Tabs({ label, items, initialId, param }: TabsProps) {
 				role="tablist"
 				aria-label={label}
 				onKeyDown={onKeyDown}
-				className="inline-flex max-w-full flex-wrap gap-1 rounded-full border border-border bg-surface-sunken p-1"
+				className="inline-flex max-w-full flex-wrap gap-1 rounded-full border border-border bg-surface-sunken p-1 max-sm:rounded-xl"
 			>
 				{items.map((item, index) => {
 					const selected = item.id === active;

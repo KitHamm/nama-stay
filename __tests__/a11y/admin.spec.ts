@@ -21,6 +21,34 @@ test.describe("admin pages", () => {
 		await expectNoViolations(page);
 	});
 
+	test("special sessions: the tab, both dialogs, the timetable section and a booking page", async ({ page }) => {
+		await switchToAdmin(page);
+		await page.goto("/admin/classes");
+		await page.getByRole("tab", { name: "Special sessions" }).click();
+		await expect(page.getByRole("table", { name: "Special sessions" })).toBeVisible();
+		await expectNoViolations(page);
+		await page.getByRole("button", { name: "Add special session" }).click();
+		await expect(page.getByRole("dialog", { name: "Add special session" })).toBeVisible();
+		await expectNoViolations(page);
+		await page.getByRole("dialog").getByRole("button", { name: "Cancel" }).click();
+		// The seeded special has dogs booked, so this is the title and note form.
+		await page.getByRole("button", { name: /^Edit\s*The Long Lie Down/ }).click();
+		await expect(page.getByRole("dialog", { name: "Edit special session" })).toBeVisible();
+		await expectNoViolations(page);
+
+		await page.goto("/");
+		await openDrawer(page);
+		await page.getByRole("dialog", { name: "Menu" }).getByRole("button", { name: "Switch to dog owner" }).click();
+		await expect(page).toHaveURL(/\/(account|timetable)$/);
+		await page.goto("/timetable");
+		const specials = page.getByRole("region", { name: "Special sessions" });
+		await expect(specials.getByRole("heading", { name: "The Long Lie Down" })).toBeVisible();
+		await expectNoViolations(page);
+		await specials.getByRole("link", { name: /^Book/ }).click();
+		await expect(page.getByRole("heading", { name: "The Long Lie Down" })).toBeVisible();
+		await expectNoViolations(page);
+	});
+
 	test("/admin/classes, both tabs and an open dialog", async ({ page }) => {
 		await switchToAdmin(page);
 		await page.goto("/admin/classes");
@@ -79,7 +107,8 @@ test.describe("admin pages", () => {
 
 		await createDemo(page);
 		await page.goto("/timetable");
-		await page.getByRole("link", { name: /^Book/ }).first().click();
+		// A session from the week, not the Special sessions section above it: the week is checked for it once cancelled.
+		await page.locator('section:not([aria-labelledby="special-sessions"])').getByRole("link", { name: /^Book/ }).first().click();
 		await expect(page.getByRole("group", { name: "Which dogs are coming?" })).toBeVisible();
 		const sessionId = new URL(page.url()).pathname.split("/").pop();
 		await page.getByRole("checkbox", { name: /Biscuit/ }).check();

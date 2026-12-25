@@ -10,6 +10,7 @@ import { dayTimeLabel, deadlineLabel, sessionContext } from "@/lib/bookings/book
 import { bookingStatus } from "@/lib/bookings/booking-rules";
 import { bookSessionPath } from "@/lib/bookings/links";
 import { requireOwnerPage } from "@/lib/dal";
+import { shownSessionName } from "@/lib/studio/session-name";
 import { findBookingSession, listAlternativeSessions, listBookingDogOptions, type BookingDogOption } from "@/lib/dal/bookings";
 
 export const metadata: Metadata = { title: "Book a session" };
@@ -52,7 +53,7 @@ export default async function BookSessionPage({ params }: PageProps<"/book/[id]"
 			<BookingSummary session={session} />
 			<HeldSpotPanel
 				holds={over ? [] : holds}
-				context={sessionContext(session.classType.name, session.startsAt)}
+				context={sessionContext(shownSessionName(session), session.startsAt)}
 				claimAction={claimSpots.bind(null, session.id)}
 				declineAction={declineSpots.bind(null, session.id)}
 				className={session.classType.name}
@@ -73,6 +74,7 @@ export default async function BookSessionPage({ params }: PageProps<"/book/[id]"
 							alternatives={alternativeSessions}
 							bookAction={bookSession.bind(null, session.id)}
 							joinAction={joinWaitlist.bind(null, session.id)}
+							shownDetails={session.special?.detailsKey}
 						/>
 					)}
 				</div>

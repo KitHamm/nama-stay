@@ -1,5 +1,6 @@
 import "server-only";
 import type { prisma } from "@/lib/prisma";
+import { sessionName } from "@/lib/studio/session-name";
 import { holdDeadline, planSettlement, WAITLIST_ORDER } from "@/lib/waitlist/waitlist-rules";
 
 /** Spots one owner was offered, or lost, in one session with one deadline: one email. */
@@ -34,6 +35,7 @@ export async function settleSession(db: SettleDb, scope: { demoSessionId: string
 			startsAt: true,
 			endsAt: true,
 			capacity: true,
+			title: true,
 			classType: { select: { name: true } },
 			instructor: { select: { name: true } },
 			_count: { select: { bookingDogs: true } },
@@ -67,7 +69,7 @@ export async function settleSession(db: SettleDb, scope: { demoSessionId: string
 		ownerUserId,
 		dogNames: [dogName],
 		deadline: noticeDeadline,
-		className: session.classType.name,
+		className: sessionName(session),
 		instructorName: session.instructor.name,
 		startsAt: session.startsAt,
 		endsAt: session.endsAt,

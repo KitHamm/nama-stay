@@ -40,3 +40,8 @@ Tooling gotchas and decisions, added as they are found.
   (`lib/waitlist/send-waitlist-emails.ts`). A refused action still commits any settling, so it sends its emails too.
 - **A cancelled session (`cancelledAt`) keeps its bookings:** any new code that counts, lists or changes a session's
   bookings must check it, under the session lock when it writes.
+- **Session names:** name a session with `sessionName` (`lib/studio/session-name.ts`), or `shownSessionName` on a page,
+  never `classType.name`: a special has its own title. `weeklySlot` can be null (a special), so expect it in every read.
+- **Forms with a select, checkbox or radio:** spread `formWithoutReset` (`lib/site/form-without-reset.ts`) on the `<form>`, so a
+  refused save doesn't put them back to how they started. Never use `onSubmit` alone: before the page is ready it sends the
+  fields in the URL. A form in the server's HTML also copies the submitted values into its state first, as `DogForm` does.

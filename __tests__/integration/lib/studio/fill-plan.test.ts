@@ -36,16 +36,37 @@ describe("regulars and the fill plan in a new demo", () => {
 		for (const dog of regulars) expect(dog.removedAt).toBeNull();
 	});
 
-	it("books each session's dogs to capacity minus its slot's target spots left", async () => {
+	it("books each session's dogs to capacity minus its slot's or special's target spots left", async () => {
 		const demoSessionId = await create();
 		const sessions = await prisma.classSession.findMany({
 			where: { demoSessionId },
-			select: { capacity: true, weeklySlot: { select: { slug: true } }, _count: { select: { bookingDogs: true } } },
+			select: {
+				capacity: true,
+				templateSlug: true,
+				weeklySlot: { select: { slug: true } },
+				_count: { select: { bookingDogs: true } },
+			},
 		});
-		expect(sessions.length).toBeGreaterThan(0);
+		const entries = [...STUDIO_TEMPLATE.weeklySlots, ...STUDIO_TEMPLATE.specials];
+		expect(sessions.filter((s) => s.templateSlug !== null)).toHaveLength(STUDIO_TEMPLATE.specials.length);
 		for (const session of sessions) {
-			const slot = STUDIO_TEMPLATE.weeklySlots.find((s) => s.slug === session.weeklySlot.slug)!;
-			expect(session.capacity - session._count.bookingDogs).toBe(slot.targetSpotsLeft);
+			const slug = session.weeklySlot?.slug ?? session.templateSlug;
+			const entry = entries.find((e) => e.slug === slug)!;
+			expect(session.capacity - session._count.bookingDogs).toBe(entry.targetSpotsLeft);
+		}
+	});
+
+	it("fills the seeded special with 5 regulars, leaving 3 of its 8 spots", async () => {
+		const demoSessionId = await create();
+		const special = await prisma.classSession.findFirstOrThrow({
+			where: { demoSessionId, templateSlug: "long-lie-down" },
+			select: { capacity: true, bookingDogs: { select: { dog: { select: { ownerName: true, ownerUserId: true } } } } },
+		});
+		expect(special.capacity).toBe(8);
+		expect(special.bookingDogs).toHaveLength(5);
+		for (const row of special.bookingDogs) {
+			expect(row.dog.ownerUserId).toBeNull();
+			expect(row.dog.ownerName).not.toBeNull();
 		}
 	});
 
@@ -150,10 +171,14 @@ describe("regulars and the fill plan in a new demo", () => {
 		const signedOut = await listUpcomingSessions(NOW);
 		expect(findMany).not.toHaveBeenCalled();
 		findMany.mockRestore();
-		const key = (s: { startsAt: Date; slotSlug: string }) => `${s.startsAt.toISOString()}|${s.slotSlug}`;
+		const key = (s: (typeof signedIn)[number]) => `${s.startsAt.toISOString()}|${s.slotSlug ?? s.special?.templateSlug}`;
 		const byKey = (list: typeof signedIn) => new Map(list.map((s) => [key(s), s.capacity - s.bookedDogs]));
 		expect(signedOut).toHaveLength(signedIn.length);
 		expect(byKey(signedOut)).toEqual(byKey(signedIn));
-		expect(signedOut.every((s) => typeof s.slotSlug === "string" && s.slotSlug.length > 0)).toBe(true);
+		// Every signed-out session has a way to be linked: its slot, or the template special it is.
+		expect(signedOut.every((s) => Boolean(s.slotSlug ?? s.special?.templateSlug))).toBe(true);
+		const special = signedOut.filter((s) => s.special);
+		expect(special).toHaveLength(1);
+		expect(special[0].capacity - special[0].bookedDogs).toBe(3);
 	});
 });

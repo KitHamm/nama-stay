@@ -1,0 +1,69 @@
+- 2026-12-25 09:30 kit: description agreed
+- 2026-12-25 09:37 spec: plan written
+- 2026-12-25 09:40 build: `prisma migrate dev --create-only` refuses to run non-interactively, so the migration SQL was written by hand as the plan gives it; `prisma migrate deploy` applied it and `migrate status` is up to date
+- 2026-12-25 09:40 tests needed: __tests__/integration/lib/studio/fill-plan.test.ts - weeklySlot and slotSlug can be null; the fill check and signed-in/out comparison must cover the special
+- 2026-12-25 09:40 tests needed: __tests__/integration/lib/studio/clone-template.test.ts - weeklySlot can be null; 76 sessions, 61 upcoming, 99 studio rows per demo
+- 2026-12-25 09:40 tests needed: __tests__/integration/lib/studio/past-week.test.ts - weeklySlot can be null; 61 upcoming
+- 2026-12-25 09:40 tests needed: __tests__/integration/lib/dal/bookings.test.ts - own.weeklySlot can be null
+- 2026-12-25 09:40 tests needed: __tests__/integration/app/actions/studio/sessions.test.ts - session.weeklySlotId can be null (the archived slot test)
+- 2026-12-25 09:40 tests needed: __tests__/integration/app/actions/studio/cancelled-sessions.test.ts - session.weeklySlotId can be null (the slot link test)
+- 2026-12-25 09:40 tests needed: __tests__/integration/lib/dal/studio.test.ts - 61 signed-out sessions
+- 2026-12-25 09:40 tests needed: __tests__/unit/lib/dal/studio.test.ts - 61 signed-out sessions; the special's capacity and length are its own
+- 2026-12-25 09:40 tests needed: __tests__/a11y/admin.spec.ts - the cancel test must book a session from the week, not the first Book link (now the special); /admin/classes has a third tab
+- 2026-12-25 09:50 build: `npm run test:silent` fails once, __tests__/unit/lib/dal/studio.test.ts expects 60 signed-out sessions and gets 61 (the special); that is the planned change, covered by the tests needed line above. Nothing else fails
+- 2026-12-25 09:50 build: `format:check` also flags lib/auth/client-ip.ts and __tests__/unit/lib/admin/week.test.ts, which this feature doesn't touch and which were unformatted before it; left as they are (the test file can't be edited by the builder)
+- 2026-12-25 10:03 tests: tests needed about __tests__/integration/lib/studio/fill-plan.test.ts (null weeklySlot and slotSlug, fill check and signed-in/out comparison cover the special) - done
+- 2026-12-25 10:03 tests: tests needed about __tests__/integration/lib/studio/clone-template.test.ts (null weeklySlot; 76 sessions, 61 upcoming, 99 studio rows) - done
+- 2026-12-25 10:03 tests: tests needed about __tests__/integration/lib/studio/past-week.test.ts (null weeklySlot; 61 upcoming) - done
+- 2026-12-25 10:03 tests: tests needed about __tests__/integration/lib/dal/bookings.test.ts (own.weeklySlot can be null) - done
+- 2026-12-25 10:03 tests: tests needed about __tests__/integration/app/actions/studio/sessions.test.ts (session.weeklySlotId can be null) - done
+- 2026-12-25 10:03 tests: tests needed about __tests__/integration/app/actions/studio/cancelled-sessions.test.ts (session.weeklySlotId can be null) - done
+- 2026-12-25 10:03 tests: tests needed about __tests__/integration/lib/dal/studio.test.ts (61 signed-out sessions) - done
+- 2026-12-25 10:03 tests: tests needed about __tests__/unit/lib/dal/studio.test.ts (61 signed-out sessions; the special's own capacity and length) - done
+- 2026-12-25 10:03 tests: tests needed about __tests__/a11y/admin.spec.ts (cancel test books from the week; third tab on /admin/classes) - done
+- 2026-12-25 10:03 tests: __tests__/unit/app/admin/specials.test.tsx "keeps the card's spacing and rounded corners" fails - app/admin/_components/AdminSessionLink.tsx has the class `gap-1rounded-sm` (a missing space), so every admin week card lost its gap and rounded corners; description.md only adds a Special badge to the card
+- 2026-12-25 10:19 gate: unit tests failed (fail streak 1)
+- 2026-12-25 10:19 gate: integration tests failed (fail streak 1)
+- 2026-12-25 10:19 fix: unit tests, __tests__/unit/app/admin/specials.test.tsx "keeps the card's spacing and rounded corners" - app/admin/_components/AdminSessionLink.tsx had `gap-1rounded-sm`; added the missing space, the test passes
+- 2026-12-25 10:19 tests needed: __tests__/integration/app/actions/booking-emails.test.ts (both failing tests pick the first session of the demo with findFirstOrThrow and no order, which is now the special "The Long Lie Down"; they expect "Senior Dog Gentle Stretch" - they should pick a regular session explicitly)
+- 2026-12-25 10:19 tests needed: __tests__/integration/app/actions/bookings.test.ts (bookSession and cancelBooking tests take the template from findFirstOrThrow with no order, which is now the special; they expect "Senior Dog Gentle Stretch" - they should pick a regular session explicitly)
+- 2026-12-25 10:26 tests: tests needed about __tests__/integration/app/actions/booking-emails.test.ts (unordered findFirstOrThrow picked the special; pick a regular session explicitly) - done
+- 2026-12-25 10:26 tests: tests needed about __tests__/integration/app/actions/bookings.test.ts (bookSession and cancelBooking templates picked the special; pick a regular session explicitly) - done
+- 2026-12-25 10:41 review: code failed with 1 blocking (reviews/code-1.md)
+- 2026-12-25 10:41 review: ux failed with 1 blocking (reviews/ux-1.md)
+- 2026-12-25 10:56 review: code failed with 1 blocking (reviews/code-2.md)
+- 2026-12-25 10:56 review: ux failed with 1 blocking (reviews/ux-2.md)
+- 2026-12-25 10:56 fix: code and ux reviews, SpecialForm.tsx refused save reset the Class and Instructor selects to the first option - the form submits through onSubmit with startTransition instead of form action, so React no longer resets it
+- 2026-12-25 10:56 tests needed: __tests__/unit/app/admin/specials.test.tsx (a test that both Class and Instructor selects keep their values after a refused save, as the code and ux reviews asked)
+- 2026-12-25 10:59 tests: tests needed about __tests__/unit/app/admin/specials.test.tsx (Class and Instructor selects keep their values after a refused save) - done
+- 2026-12-25 11:16 kit: requested changes, round 1 (14 requests)
+- 2026-12-25 11:16 plan problem: Kit asked in review for every refusal of updateSpecial, updateSpecialText and removeSpecial to refresh the list, reversing plan.md step 5 (feedback.md #7)
+- 2026-12-25 11:18 spec: plan updated for the plan problem about every refusal refreshing the list (feedback.md #7): new step 12, step 5 points to it; step 7's grid now says two columns (feedback.md #12)
+- 2026-12-25 11:24 build: step 12 done: every refused updateSpecial, updateSpecialText and removeSpecial revalidates the studio list; feedback #7 ticked by plan step 12
+- 2026-12-25 11:56 build: feedback #1 - moved the addCalendarDays doc comment back above the function
+- 2026-12-25 11:57 build: feedback #2 - the title input's maxLength is SPECIAL_TITLE_MAX from lib/admin/studio-rules.ts
+- 2026-12-25 11:57 build: feedback #8 - a "Go to the session page" link to adminSessionPath(special.id) sits under the locked hint
+- 2026-12-25 11:57 build: feedback #9 - the tab shows SPECIAL_CAP_MESSAGE under its heading once there are MAX_UPCOMING_SPECIALS upcoming specials
+- 2026-12-25 11:57 build: feedback #3 - the success revalidations of updateSpecial, updateSpecialText and removeSpecial are one private revalidateSpecial(sessionId); refusals still only refresh the studio list
+- 2026-12-25 11:57 build: feedback #4 - the signed-out weekly and special sessions share one private signedOutSession helper; each caller adds slotSlug and special
+- 2026-12-25 11:57 build: feedback #5 - SlotForm submits through onSubmit and startTransition, as SpecialForm does; the submit code is repeated per form, not a shared helper
+- 2026-12-25 11:57 tests needed: feedback #5 - a unit test that the weekly slot form keeps Day, Class and Instructor after a refused save
+- 2026-12-25 11:57 build: feedback #10 - the same SlotForm fix; the other action forms with a select: none (DogForm and ClassTypeForm are handled under #14)
+- 2026-12-25 11:57 build: feedback #6 - SpecialForm.tsx already passes `prettier --check` with its form block indented one level in, so no change was needed
+- 2026-12-25 11:57 build: feedback #13 - the same SpecialForm form block, already prettier-clean; no change was needed
+- 2026-12-25 11:57 build: feedback #14 - read from the code, not reproduced: a refused save reset the owner-attends checkbox in ClassTypeForm and the avatar radios in DogForm, because React restores an action form's checkboxes and radios to their mount-time state; both forms now submit through onSubmit and startTransition, as SpecialForm does. DogForm's text inputs were not affected
+- 2026-12-25 11:57 tests needed: feedback #14 - unit tests that a refused save keeps the owner-attends box in ClassTypeForm and the chosen avatar in DogForm
+- 2026-12-25 11:57 build: feedback #11 - the Special sessions heading has the day headings' border-b border-border pb-2
+- 2026-12-25 11:57 build: feedback #12 - the specials grid is md:grid-cols-2 with no xl:grid-cols-3
+- 2026-12-25 12:01 tests: tests needed about feedback #5 (the weekly slot form keeps Day, Class and Instructor after a refused save) - done
+- 2026-12-25 12:01 tests: tests needed about feedback #14 (a refused save keeps the owner-attends box in ClassTypeForm and the chosen avatar in DogForm) - done
+- 2026-12-25 12:15 pr: advisories issue #33
+- 2026-12-25 12:23 kit: requested changes, round 2 (5 requests)
+- 2026-12-25 12:24 build: feedback #19 - the "Go to the session page" link is `inline-flex min-h-11 items-center` with no underline
+- 2026-12-25 12:24 plan problem: feedback #15 asks DogForm to keep a form action so React holds a save made before hydration, but plan step 14 and feedback #16 rely on onSubmit with startTransition, which has no pre-hydration handling and is what stops React's reset. Requests #15-#18 (and #16, which is the helper for that onSubmit path) can't be built without choosing one: (a) keep onSubmit and accept that an early save is dropped, but have the form never submit as a GET (for example, a no-op until hydration, or disabled until ready), or (b) use `<form action>` and make every field controlled, so the reset changes nothing, which makes the #16 helper unnecessary. Suggest Kit picks one; I stopped without changing DogForm, SpecialForm, SlotForm or ClassTypeForm for #15-#18
+- 2026-12-25 13:18 spec: plan updated for the plan problem about DogForm's early save and the reset (feedback.md #15 to #18): new steps 13 and 14 keep the form action and cancel React's reset event through one shared helper, so neither (a) nor (b) is needed
+- 2026-12-25 13:20 build: step 13 done: the three admin forms (SpecialForm, SlotForm, ClassTypeForm) spread formWithoutReset(dispatch) in place of onSubmit; checks pass
+- 2026-12-25 13:21 build: step 13 follow-up: with the form's onSubmit gone, prettier wants the <form> tag of SpecialForm, SlotForm and ClassTypeForm on one line; collapsed it, no other change
+- 2026-12-25 13:21 build: step 14 done: DogForm saves through formWithoutReset(save), which copies the submitted fields into state with flushSync before dispatch; engineering-conventions bullet added; feedback #15 to #18 ticked by steps 13 and 14
+- 2026-12-25 13:21 tests needed: __tests__/a11y/ - Playwright early-save test for DogForm (plan "Early save"): hold back /_next/static scripts, type a name, notes and a refused age, pick another avatar and press Add dog without waiting for load; the URL gains no query string, the fields keep their values; release the scripts, and the error summary shows with the fields as typed; a second case with valid fields adds the dog with the chosen avatar without another press
+- 2026-12-25 13:27 tests: tests needed about the Playwright early-save test for DogForm (held scripts, nothing in the URL, fields and avatar kept after a refused early save, a valid early save adds the dog) - done

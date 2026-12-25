@@ -10,6 +10,7 @@ import { TextArea } from "@/components/ui/TextArea";
 import { useAdminNotice } from "@/app/admin/_components/AdminNotice";
 import { createClassType, updateClassType } from "@/app/actions/studio/class-types";
 import type { ClassTypeFormResponse } from "@/lib/admin/class-type-form";
+import { formWithoutReset } from "@/lib/site/form-without-reset";
 import type { AdminClassType } from "@/lib/dal/admin";
 
 export type ClassTypeFormValues = {
@@ -90,7 +91,7 @@ export function ClassTypeForm({ classType, onDone }: ClassTypeFormProps) {
 			) : failure ? (
 				<AlertBanner ref={alertRef} focusable id="class-type-form-error" tone="error" title={failure.message} className="mb-6" />
 			) : null}
-			<form action={dispatch} noValidate className="grid gap-5">
+			<form {...formWithoutReset(dispatch)} noValidate className="grid gap-5">
 				<Field
 					id="class-name"
 					name="name"

@@ -28,6 +28,10 @@ reach no one else.
   `cancelledAt` is null while the session runs; once the studio cancels it, the row is kept, never deleted (see Cancelled
   sessions).
 
+A special session is a `ClassSession` with no slot: `weeklySlotId` is null, and it carries its own `title`, optional
+`note`, `capacity` and end, and `templateSlug` when it is the template's seeded special. A check constraint holds that a
+session has a slot or a title, never both and never neither (see Special sessions). Existing sessions needed no backfill.
+
 Slugs (`puppy-flow`, `imogen-aldous`, `tue-senior`) are unique per demo session and the same in the template and
 every clone. Creation generates each slot's one occurrence in the 7 days before it (the past week, filled and marked
 for attendance) and the next 28 days (`lib/studio/generate-sessions.ts`). A demo lives 24 hours, so they are never
@@ -59,6 +63,25 @@ type, instructor or slot that sessions still use fails (`NO ACTION`); deleting t
 - Archived rows are hidden from the admin lists, public lists and new-slot choices, and don't count toward the caps
   (12 live class types, 40 live slots). An instructor can't have two live slots at the same weekday and start time.
 
+### Special sessions
+
+A special is one dated session of a class type, with its own title and note (for example "Solstice Stretch", run as a
+Senior Dog Gentle Stretch). Its length and capacity are its own: class type edits never change them, and a special never
+blocks a class type's new capacity or length. A class type can't be removed while it has an upcoming special.
+
+- Admin writes (`app/actions/studio/specials.ts`) take the studio lock, then the session row lock booking takes, and
+  check everything in the write, never from the page: the class type and instructor are live in this demo, the start is
+  in the future and inside the demo's 28-day window (the one weekly sessions fill), the session ends by 23:59, the
+  instructor has no overlapping running session (weekly or special, touching is allowed), and at most 6 running,
+  upcoming specials exist (cancelled and started ones don't count).
+- Before a dog is booked, held or waiting, every field can change and the special can be removed. After, only the title
+  and note change; a changed date, time, class, instructor, length or capacity is refused and nothing is written.
+  Cancelling the session is the way out. A started or cancelled special can't be changed or removed. Every refused change or
+  removal refreshes the admin's list.
+- The template's special, "The Long Lie Down", is created with each demo session on the Sunday 8 to 14 days ahead, so it
+  is never in the week. Its `templateSlug` (`long-lie-down`) keeps the signed-out link `/book?special=long-lie-down`
+  working whatever its date or title. Its title and note are copied, so an admin's edits don't touch the template.
+
 ### Dogs
 
 - **`Dog`**: name, breed, age in whole years (0 is under one year), optional notes, an avatar (0 to 7, one of the
@@ -86,6 +109,9 @@ type, instructor or slot that sessions still use fails (`NO ACTION`); deleting t
   instead, and shows as cancelled (see Cancelled sessions).
 - **Attendance**: `BookingDog.attendance` (`PRESENT`, `ABSENT`, or null for unmarked) and `attendanceMarkedAt`, set only
   once the session has started. Clearing a mark sets both back to null. Deleted with the booking, as the dog row is.
+- A booking form sends a special's details as the page showed them (`shownDetails`, from `specialDetailsKey`: its start,
+  end, class type and instructor). If the admin has moved the special since, the booking is refused with "This session
+  has changed." and nothing is booked; a racing edit and booking can't both win.
 - Every new demo session gets the template's twelve regulars' dogs (`ownerName`, no login) and their bookings: every
   session of a slot, past week included, is filled until its spots left equals the slot's `targetSpotsLeft`
   (`lib/studio/fill-plan.ts`). The past week is marked present, except `STUDIO_TEMPLATE.pastWeekAbsences`.

@@ -11,7 +11,9 @@ import {
 	BOOKING_CANCEL_FAILED_MESSAGE,
 	BOOKING_SAVE_FAILED_MESSAGE,
 	BOOKING_SESSION_GONE_MESSAGE,
+	SHOWN_DETAILS_FIELD,
 	isRecordId,
+	specialDetailsKey,
 	type BookingProblem,
 	type BookingProblemPayload,
 } from "@/lib/bookings/booking-rules";
@@ -20,6 +22,7 @@ import { sendOwnerEmail } from "@/lib/email/send-owner-email";
 import { isPrismaError, prisma } from "@/lib/prisma";
 import { spotsLeft } from "@/lib/studio/timetable";
 import { toError } from "@/lib/to-error";
+import { sessionName } from "@/lib/studio/session-name";
 import { HELD_SPOT_WHERE } from "@/lib/waitlist/waitlist-rules";
 import { sendWaitlistEmails } from "@/lib/waitlist/send-waitlist-emails";
 import { noWaitlistEvents, settleSession, type WaitlistEvents } from "@/lib/waitlist/settle-session";
@@ -62,6 +65,7 @@ export async function bookSession(
 	};
 
 	const dogIds = readDogIds(formData);
+	const shown = formData.get(SHOWN_DETAILS_FIELD);
 	if (dogIds === null) return refuse({ kind: "unbookable" }, []);
 	if (dogIds.length === 0) return refuse({ kind: "no-dogs" }, []);
 
@@ -80,6 +84,9 @@ export async function bookSession(
 					endsAt: true,
 					capacity: true,
 					cancelledAt: true,
+					title: true,
+					classTypeId: true,
+					instructorId: true,
 					classType: { select: { name: true, ownerAttends: true } },
 					instructor: { select: { name: true } },
 				},
@@ -87,6 +94,10 @@ export async function bookSession(
 			if (!classSession) return { kind: "missing" };
 			if (classSession.cancelledAt) return { kind: "refused", problem: { kind: "cancelled" } };
 			if (classSession.startsAt.getTime() <= now.getTime()) return { kind: "refused", problem: { kind: "started" } };
+			// Only specials can be moved in place. A form without the field (none of ours) isn't held to it.
+			if (classSession.title && typeof shown === "string" && shown !== specialDetailsKey(classSession)) {
+				return { kind: "refused", problem: { kind: "changed" } };
+			}
 			// Ends lapsed holds first, so the spots counted below are the live ones.
 			events = await settleSession(tx, { demoSessionId, sessionId, now });
 			const dogs = await lockLiveDogs(tx, { demoSessionId, ownerUserId }, dogIds);
@@ -107,7 +118,7 @@ export async function bookSession(
 			return {
 				kind: "booked",
 				dogNames: dogs.map((dog) => dog.name),
-				className: classSession.classType.name,
+				className: sessionName(classSession),
 				ownerAttends: classSession.classType.ownerAttends,
 				instructorName: classSession.instructor.name,
 				startsAt: classSession.startsAt,
@@ -169,7 +180,7 @@ export async function cancelBooking(bookingId: string): Promise<ActionResponse> 
 			const booking = await tx.booking.findFirst({
 				where: { id: bookingId, demoSessionId, ownerUserId },
 				select: {
-					classSession: { select: { startsAt: true, cancelledAt: true, classType: { select: { name: true } } } },
+					classSession: { select: { startsAt: true, cancelledAt: true, title: true, classType: { select: { name: true } } } },
 					// Not filtered by removedAt: the email names every dog on the booking.
 					dogs: {
 						orderBy: [{ dog: { createdAt: "asc" } }, { dog: { id: "asc" } }],
@@ -192,7 +203,7 @@ export async function cancelBooking(bookingId: string): Promise<ActionResponse> 
 				? { kind: "already-cancelled" }
 				: {
 						kind: "cancelled",
-						className: booking.classSession.classType.name,
+						className: sessionName(booking.classSession),
 						startsAt: booking.classSession.startsAt,
 						dogNames: booking.dogs.map((row) => row.dog.name),
 					};

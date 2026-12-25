@@ -68,6 +68,18 @@ export function calendarDateKey(date: CalendarDate): string {
 	return `${date.year}-${String(date.month).padStart(2, "0")}-${String(date.day).padStart(2, "0")}`;
 }
 
+const CALENDAR_DATE_KEY = /^(\d{4})-(\d{2})-(\d{2})$/;
+
+/** A "YYYY-MM-DD" date as a calendar date, or null for anything else, including a day that doesn't exist. */
+export function parseCalendarDateKey(raw: string): CalendarDate | null {
+	const match = CALENDAR_DATE_KEY.exec(raw);
+	if (!match) return null;
+	const date = { year: Number(match[1]), month: Number(match[2]), day: Number(match[3]) };
+	// Date.UTC rolls 2026-02-31 over into March, so the key has to read back unchanged.
+	if (calendarDateKey(addCalendarDays(date, 0)) !== raw) return null;
+	return date;
+}
+
 /** `date` moved by `days` calendar days (negative goes back). */
 export function addCalendarDays(date: CalendarDate, days: number): CalendarDate {
 	const moved = new Date(Date.UTC(date.year, date.month - 1, date.day + days));
