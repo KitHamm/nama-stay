@@ -97,9 +97,17 @@ export default async function HomePage() {
 
 			<section aria-labelledby="gallery-title" className="pb-14">
 				<div className="mx-auto w-full max-w-6xl px-5">
-					<h2 id="gallery-title" className="sr-only">
-						Gallery
-					</h2>
+					<div className="mb-8 flex flex-wrap items-end justify-between gap-3">
+						<div>
+							<Eyebrow>Gallery</Eyebrow>
+							<h2 id="gallery-title" className="mt-2 text-2xl sm:text-3xl">
+								The studio, mostly still
+							</h2>
+						</div>
+						<ButtonLink href="/gallery" variant="quiet">
+							See the full gallery <ArrowIcon className="size-4.5" />
+						</ButtonLink>
+					</div>
 					{/* Focusable so keyboard users can scroll it on phones, where it runs sideways. */}
 					<ul
 						aria-label="Studio gallery"

@@ -6,13 +6,14 @@ export type NavLink = { label: string; href: string };
 const CLASSES: NavLink = { label: "Classes", href: "/classes" };
 const TIMETABLE: NavLink = { label: "Timetable", href: "/timetable" };
 const INSTRUCTORS: NavLink = { label: "Instructors", href: "/instructors" };
+const GALLERY: NavLink = { label: "Gallery", href: "/gallery" };
 const FAQ: NavLink = { label: "FAQ", href: "/faq" };
 const CONTACT: NavLink = { label: "Contact", href: "/contact" };
 const DEMO_NOTICE: NavLink = { label: "Demo notice and privacy", href: "/demo-notice" };
 const ACCESSIBILITY: NavLink = { label: "Accessibility", href: "/accessibility" };
 const INBOX: NavLink = { label: "Inbox", href: "/inbox" };
 
-export const GUEST_NAV: readonly NavLink[] = [CLASSES, TIMETABLE, INSTRUCTORS, FAQ, CONTACT];
+export const GUEST_NAV: readonly NavLink[] = [CLASSES, TIMETABLE, INSTRUCTORS, GALLERY, FAQ, CONTACT];
 export const OWNER_NAV: readonly NavLink[] = [
 	CLASSES,
 	TIMETABLE,
@@ -29,7 +30,7 @@ export const ADMIN_NAV: readonly NavLink[] = [
 	INBOX,
 	{ label: "Public site", href: "/" },
 ];
-export const FOOTER_STUDIO_LINKS: readonly NavLink[] = [CLASSES, TIMETABLE, INSTRUCTORS, FAQ, CONTACT];
+export const FOOTER_STUDIO_LINKS: readonly NavLink[] = [CLASSES, TIMETABLE, INSTRUCTORS, GALLERY, FAQ, CONTACT];
 
 /** The header and drawer links for a role; null is a signed-out visitor. */
 export function navFor(role: Role | null): readonly NavLink[] {
