@@ -4,6 +4,7 @@ import type { Attendance, Weekday } from "@/lib/prisma";
 import { isDalError, requireAdmin } from "@/lib/dal";
 import { isRecordId } from "@/lib/bookings/booking-rules";
 import { prisma } from "@/lib/prisma";
+import { sessionName } from "@/lib/studio/session-name";
 import { compareSlots } from "@/lib/studio/weekdays";
 import { WAITLIST_ORDER } from "@/lib/waitlist/waitlist-rules";
 
@@ -24,6 +25,8 @@ export type AdminWeekSession = {
 	bookedDogs: number;
 	/** The studio cancelled it: the week card says so and shows no count. */
 	cancelled?: boolean;
+	/** Only for a special: the class type's name, shown under its own title. */
+	special?: { classTypeName: string };
 };
 
 /** Every session (any slot, archived or not) starting in [from, to), in time order. */
@@ -38,6 +41,7 @@ export async function listAdminWeekSessions(from: Date, to: Date): Promise<Admin
 			endsAt: true,
 			capacity: true,
 			cancelledAt: true,
+			title: true,
 			classType: { select: { name: true } },
 			_count: { select: { bookingDogs: true } },
 		},
@@ -47,9 +51,10 @@ export async function listAdminWeekSessions(from: Date, to: Date): Promise<Admin
 		startsAt: session.startsAt,
 		endsAt: session.endsAt,
 		capacity: session.capacity,
-		className: session.classType.name,
+		className: sessionName(session),
 		bookedDogs: session._count.bookingDogs,
 		...(session.cancelledAt ? { cancelled: true } : {}),
+		...(session.title ? { special: { classTypeName: session.classType.name } } : {}),
 	}));
 }
 
@@ -97,6 +102,8 @@ export type AdminSessionDetail = {
 	attendees: AdminAttendee[];
 	/** Held spots first, then the line; each in line order. */
 	waitlist: AdminWaitlistRow[];
+	/** Only for a special: the class type's name and the note, shown under the title. */
+	special?: { classTypeName: string; note: string | null };
 };
 
 /**
@@ -114,6 +121,8 @@ export const findAdminSession = cache(async (id: string): Promise<AdminSessionDe
 			endsAt: true,
 			capacity: true,
 			cancelledAt: true,
+			title: true,
+			note: true,
 			classType: { select: { name: true } },
 			instructor: { select: { name: true } },
 			bookingDogs: {
@@ -156,9 +165,10 @@ export const findAdminSession = cache(async (id: string): Promise<AdminSessionDe
 		startsAt: session.startsAt,
 		endsAt: session.endsAt,
 		capacity: session.capacity,
-		className: session.classType.name,
+		className: sessionName(session),
 		instructorName: session.instructor.name,
 		cancelled: Boolean(session.cancelledAt),
+		...(session.title ? { special: { classTypeName: session.classType.name, note: session.note } } : {}),
 		// Removed dogs stay listed: their past bookings still reference them.
 		attendees: session.bookingDogs.map((row) => ({
 			id: row.id,

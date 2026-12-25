@@ -8,6 +8,7 @@ import { AttendanceToggle } from "@/app/admin/sessions/[id]/_components/Attendan
 import { CancelBookingButton } from "@/app/admin/sessions/[id]/_components/CancelBookingButton";
 import { CancelledSessionNotice } from "@/app/admin/sessions/[id]/_components/CancelledSessionNotice";
 import { CancelSessionButton } from "@/app/admin/sessions/[id]/_components/CancelSessionButton";
+import { SpecialBadge } from "@/components/SpecialBadge";
 import { Badge } from "@/components/ui/Badge";
 import { DataCell, DataRow, DataTable } from "@/components/ui/DataTable";
 import { EmptyState } from "@/components/ui/EmptyState";
@@ -66,6 +67,19 @@ export default async function AdminSessionPage({ params }: PageProps<"/admin/ses
 				title={session.className}
 				lead={`${longDateLabel(day)}, ${formatLondonTime(session.startsAt)} to ${formatLondonTime(session.endsAt)}. ${session.instructorName}`}
 				topClassName="pt-2"
+				details={
+					session.special ? (
+						<div className="mt-2 grid gap-2">
+							<p className="flex flex-wrap items-center gap-2 text-sm text-ink-muted">
+								<SpecialBadge />
+								{session.special.classTypeName}
+							</p>
+							{session.special.note ? (
+								<p className="max-w-2xl wrap-anywhere whitespace-pre-line">{session.special.note}</p>
+							) : null}
+						</div>
+					) : undefined
+				}
 			>
 				<div className="flex flex-wrap items-center gap-x-8 gap-y-4">
 					<dl className="flex flex-wrap gap-x-8 gap-y-2">
