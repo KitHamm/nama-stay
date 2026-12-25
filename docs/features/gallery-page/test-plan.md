@@ -1,4 +1,4 @@
-Tests written up to: 47633d6a2fe5827aeccd5a03ff42d10b4db93e33
+Tests written up to: 75eb7060e6c37861587aadfea0c393b18ed50de3
 
 ## Covered
 - 12 photos in the description's order with its names, alt text and captions; unique names and files; 600x800 and 1200x1600 webp files; home strip is the original five - `__tests__/unit/lib/content/gallery.test.ts` (unit)
@@ -9,6 +9,8 @@ Tests written up to: 47633d6a2fe5827aeccd5a03ff42d10b4db93e33
 - Home strip eyebrow, heading, link, five photos, nothing opening from it - `__tests__/unit/app/page.test.tsx` (unit)
 - Gallery after Instructors in the signed-out header, drawer and footer, not in the owner or admin header - `__tests__/unit/lib/site/navigation.test.ts`, `__tests__/unit/components/SiteHeader.test.tsx`, `__tests__/unit/components/SiteFooter.test.tsx` (unit)
 - In a real browser, desktop and phone: axe with the lightbox closed and open; grid columns; button names; no large request until opened; failed large file; native focus, Escape and backdrop; page held still with no sideways shift; Back leaves the page; reduced motion; whole photo, caption and 44px buttons at 375x812 and 667x375 for all 12; no JavaScript; header on one line from 1024px; owner and admin - `__tests__/a11y/gallery.spec.ts`, `__tests__/a11y/public-pages.spec.ts` (Playwright)
+- Round 2, request 3 (shared modal wiring, `Dialog` as before): opens and closes with `open`, onClose on the browser's close, a backdrop click closes at any click count, panel clicks don't, a confirm dialog inside closing leaves it open - `__tests__/unit/components/ui/Dialog.test.tsx` (unit). The lightbox's side is covered by the `PhotoGallery.test.tsx` tests above, unchanged.
+- Round 2, request 4: a hovered photo tile lifts with the shadow, eased, matching a class card on the home page, desktop and phone projects with a hovering pointer - `__tests__/a11y/gallery.spec.ts` (Playwright)
 
 ## Changed existing tests
 - `navigation.test.ts` and `SiteHeader.test.tsx`: the guest and footer lists now include Gallery, and `gallery` is no longer an unbuilt word for signed-out visitors, as the plan lists.

@@ -267,6 +267,45 @@ test.describe("gallery, signed out", () => {
 	}
 });
 
+test.describe("gallery photo hover", () => {
+	// Hover needs a pointer that can hover, which the phone project's touch screen isn't: set here, so it runs in every project.
+	test.use({ hasTouch: false, isMobile: false });
+
+	/** How the element looks under the pointer, and how it gets there. */
+	async function hovered(page: Page, locator: Locator) {
+		await locator.scrollIntoViewIfNeeded();
+		await page.mouse.move(0, 0);
+		const resting = await locator.evaluate((el) => getComputedStyle(el).boxShadow);
+		await locator.hover();
+		// The shadow and the lift are eased, so wait for them to arrive.
+		await locator.evaluate((el) => Promise.all(el.getAnimations().map((animation) => animation.finished)));
+		const style = await locator.evaluate((el) => {
+			const { translate, boxShadow, transitionProperty, transitionDuration, transitionTimingFunction } = getComputedStyle(el);
+			return { translate, boxShadow, transitionProperty, transitionDuration, transitionTimingFunction };
+		});
+		return { ...style, resting };
+	}
+
+	test("lifts a photo tile as a class card lifts, with the shadow, eased", async ({ page }) => {
+		// The config asks for reduced motion, which would hide how the lift is eased.
+		await page.emulateMedia({ reducedMotion: "no-preference" });
+		await page.goto("/");
+		const classCards = page.locator('a[href^="/classes"]').filter({ has: page.locator("h3") });
+		const card = await hovered(page, classCards.first());
+		await page.goto("/gallery");
+		const tile = photoButtons(page).first();
+		await expect(tile).toHaveCSS("translate", "none");
+		const photo = await hovered(page, tile);
+		expect(photo.translate).toBe("0px -2px");
+		expect(photo.boxShadow).not.toBe(photo.resting);
+		expect(photo.transitionProperty).toContain("translate");
+		expect(photo.transitionProperty).toContain("box-shadow");
+		expect(parseFloat(photo.transitionDuration)).toBeGreaterThan(0.1);
+		const { translate, boxShadow, transitionDuration, transitionTimingFunction } = card;
+		expect(photo).toMatchObject({ translate, boxShadow, transitionDuration, transitionTimingFunction });
+	});
+});
+
 test.describe("gallery without JavaScript", () => {
 	test.use({ javaScriptEnabled: false });
 
