@@ -102,10 +102,7 @@ export function countsAsBooked(count: { bookingDogs: number; waitlistEntries: nu
 }
 
 /** A session a slot edit must never delete or replace: a booked or waitlisted one, or a cancelled one, even when empty. */
-export function keptBySlotEdit(session: {
-	cancelledAt: Date | null;
-	_count: { bookingDogs: number; waitlistEntries: number };
-}): boolean {
+export function keptBySlotEdit(session: { cancelledAt: Date | null; _count: { bookingDogs: number; waitlistEntries: number } }): boolean {
 	return session.cancelledAt !== null || countsAsBooked(session._count);
 }
 

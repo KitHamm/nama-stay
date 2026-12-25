@@ -10,4 +10,4 @@
 - [x] 8. The booking page
 - [x] 9. The admin week and session page
 - [x] 10. The Special sessions tab
-- [ ] 11. Docs
+- [x] 11. Docs

@@ -40,3 +40,5 @@ Tooling gotchas and decisions, added as they are found.
   (`lib/waitlist/send-waitlist-emails.ts`). A refused action still commits any settling, so it sends its emails too.
 - **A cancelled session (`cancelledAt`) keeps its bookings:** any new code that counts, lists or changes a session's
   bookings must check it, under the session lock when it writes.
+- **Session names:** name a session with `sessionName` (`lib/studio/session-name.ts`), or `shownSessionName` on a page,
+  never `classType.name`: a special has its own title. `weeklySlot` can be null (a special), so expect it in every read.
