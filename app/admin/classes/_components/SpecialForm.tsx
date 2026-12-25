@@ -3,6 +3,7 @@
 import { startTransition, useActionState, useEffect, useRef, useState } from "react";
 import { AlertBanner } from "@/components/ui/AlertBanner";
 import { Button } from "@/components/ui/Button";
+import Link from "next/link";
 import { ErrorSummary } from "@/components/ui/ErrorSummary";
 import { Field } from "@/components/ui/Field";
 import { Select } from "@/components/ui/Select";
@@ -10,7 +11,15 @@ import { TextArea } from "@/components/ui/TextArea";
 import { useAdminNotice } from "@/app/admin/_components/AdminNotice";
 import { RemoveSpecialButton } from "@/app/admin/classes/_components/RemoveSpecialButton";
 import { createSpecial, updateSpecial, updateSpecialText } from "@/app/actions/studio/specials";
-import { EARLIEST_START, LATEST_START, SLOT_NO_CLASS_TYPE_MESSAGE, SPECIAL_LOCKED_HINT, specialLeftList } from "@/lib/admin/studio-rules";
+import { adminSessionPath } from "@/lib/admin/paths";
+import {
+	EARLIEST_START,
+	LATEST_START,
+	SLOT_NO_CLASS_TYPE_MESSAGE,
+	SPECIAL_LOCKED_HINT,
+	SPECIAL_TITLE_MAX,
+	specialLeftList,
+} from "@/lib/admin/studio-rules";
 import type { SpecialFormResponse } from "@/lib/admin/special-form";
 import type { AdminSpecial } from "@/lib/dal/admin";
 import { calendarDateKey, formatLondonTime, londonDateOf } from "@/lib/dates/london-time";
@@ -148,7 +157,7 @@ export function SpecialForm({ special, classTypes, instructors, dateRange, onDon
 					name="title"
 					label="Title"
 					required
-					maxLength={60}
+					maxLength={SPECIAL_TITLE_MAX}
 					value={values.title}
 					onChange={(event) => update("title", event.target.value)}
 					error={fields?.title}
@@ -164,7 +173,14 @@ export function SpecialForm({ special, classTypes, instructors, dateRange, onDon
 					error={fields?.note}
 				/>
 				{locked ? (
-					<p className="text-sm text-ink-muted">{SPECIAL_LOCKED_HINT}</p>
+					<>
+						<p className="text-sm text-ink-muted">{SPECIAL_LOCKED_HINT}</p>
+						{special ? (
+							<Link href={adminSessionPath(special.id)} className="text-sm font-semibold underline underline-offset-4">
+								Go to the session page
+							</Link>
+						) : null}
+					</>
 				) : (
 					<>
 						<div className="grid gap-5 sm:grid-cols-2">

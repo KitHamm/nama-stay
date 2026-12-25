@@ -41,3 +41,5 @@
 - 2026-12-25 11:18 spec: plan updated for the plan problem about every refusal refreshing the list (feedback.md #7): new step 12, step 5 points to it; step 7's grid now says two columns (feedback.md #12)
 - 2026-12-25 11:24 build: step 12 done: every refused updateSpecial, updateSpecialText and removeSpecial revalidates the studio list; feedback #7 ticked by plan step 12
 - 2026-12-25 11:56 build: feedback #1 - moved the addCalendarDays doc comment back above the function
+- 2026-12-25 11:57 build: feedback #2 - the title input's maxLength is SPECIAL_TITLE_MAX from lib/admin/studio-rules.ts
+- 2026-12-25 11:57 build: feedback #8 - a "Go to the session page" link to adminSessionPath(special.id) sits under the locked hint
