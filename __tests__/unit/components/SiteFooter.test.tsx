@@ -34,6 +34,15 @@ describe("SiteFooter", () => {
 		expect(classes.compareDocumentPosition(timetable) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
 	});
 
+	it.each([null, "OWNER", "ADMIN"] as const)("links Gallery straight after Instructors in the Studio column for %s", async (role) => {
+		getSignedInUser.mockResolvedValue(role ? { id: "u", role, demoSessionId: "d" } : null);
+		render(await SiteFooter());
+		const gallery = screen.getByRole("link", { name: "Gallery" });
+		expect(gallery).toHaveAttribute("href", "/gallery");
+		const links = screen.getAllByRole("link");
+		expect(links.indexOf(gallery)).toBe(links.indexOf(screen.getByRole("link", { name: "Instructors" })) + 1);
+	});
+
 	it("shows the compact footer on admin paths", async () => {
 		usePathname.mockReturnValue("/admin");
 		render(await SiteFooter());
