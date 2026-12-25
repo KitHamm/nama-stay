@@ -168,6 +168,51 @@ describe("the Special sessions tab", () => {
 		expect(await within(dialog).findByText("You can have up to 6 upcoming special sessions.")).toBeInTheDocument();
 	});
 
+	it.each([
+		["field errors", { ok: false, code: "VALIDATION", message: "Fix the problems with this form.", fields: { date: "Pick a date." } }],
+		["a refusal message", { ok: false, code: "INTERNAL", message: "The save failed. Try again." }],
+	])("keeps the class and instructor picked when an add is refused with %s, and sends them again", async (_, refusal) => {
+		createSpecial.mockResolvedValue(refusal);
+		const user = userEvent.setup();
+		panel([]);
+		const dialog = await openAdd(user);
+		await user.selectOptions(within(dialog).getByLabelText(/^Class/), "c2");
+		await user.selectOptions(within(dialog).getByLabelText(/^Instructor/), "i2");
+		await user.click(within(dialog).getByRole("button", { name: "Add special session" }));
+		await within(dialog).findByRole("alert");
+
+		expect(within(dialog).getByLabelText(/^Class/)).toHaveValue("c2");
+		expect(within(dialog).getByLabelText(/^Instructor/)).toHaveValue("i2");
+
+		await user.click(within(dialog).getByRole("button", { name: "Add special session" }));
+		await waitFor(() => expect(createSpecial).toHaveBeenCalledTimes(2));
+		expect(Object.fromEntries(createSpecial.mock.calls[1][1] as FormData)).toMatchObject({
+			classTypeId: "c2",
+			instructorId: "i2",
+			durationMinutes: "75",
+			capacity: "6",
+		});
+	});
+
+	it("keeps the saved class and instructor when an edit is refused, so saving again doesn't change them", async () => {
+		updateSpecial.mockResolvedValue({ ok: false, code: "INTERNAL", message: "The save failed. Try again." });
+		const user = userEvent.setup();
+		panel([special({ classType: { id: "c2", name: "Doga" } })]);
+		const dialog = await openEdit(user);
+		await user.click(within(dialog).getByRole("button", { name: "Save" }));
+		await within(dialog).findByRole("alert");
+
+		expect(within(dialog).getByLabelText(/^Class/)).toHaveValue("c2");
+		expect(within(dialog).getByLabelText(/^Instructor/)).toHaveValue("i2");
+
+		await user.click(within(dialog).getByRole("button", { name: "Save" }));
+		await waitFor(() => expect(updateSpecial).toHaveBeenCalledTimes(2));
+		expect(Object.fromEntries(updateSpecial.mock.calls[1][2] as FormData)).toMatchObject({
+			classTypeId: "c2",
+			instructorId: "i2",
+		});
+	});
+
 	it("starts an edit from the saved values, with London times, and can remove it after a confirmation", async () => {
 		removeSpecial.mockResolvedValue({ ok: true, message: "Solstice Stretch has been removed." });
 		const user = userEvent.setup();

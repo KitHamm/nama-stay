@@ -1,4 +1,4 @@
-Tests written up to: d4f6d8952ee6774d09c5e2952c41e42eb7534cf2
+Tests written up to: 17d4bb927f6c33dc5fb5fbb9d4e92db01ffe723d
 
 ## Covered
 - All four special actions refuse signed out, owner and expired demo before any database work; another demo's special, class type or instructor behaves as missing; a weekly, made-up or malformed id is refused - `__tests__/integration/app/actions/studio/specials.test.ts` (integration)
@@ -14,6 +14,7 @@ Tests written up to: d4f6d8952ee6774d09c5e2952c41e42eb7534cf2
 - Timetable section: order, date, note, badge, filter, hidden when empty, in the week without its note, cancelled, above both empty states, announcement, signed-out link, escaped HTML - `__tests__/unit/app/timetable/specials.test.tsx` (unit)
 - Booking page heading, class, note, time and the hidden details field - `__tests__/unit/app/book/specials.test.tsx` (unit)
 - Tab, empty state, add and edit form, class defaults, locked form, error summary, refusal message, pending submit, removal confirmation, admin week card - `__tests__/unit/app/admin/specials.test.tsx` (unit)
+- A refused add or edit (field errors or a message) keeps the class and instructor picked, and saving again sends them; checked to fail against the form before the fix - `__tests__/unit/app/admin/specials.test.tsx` (unit)
 - Admin session page title, badge, class and note - `__tests__/unit/app/admin/special-session-page.test.tsx` (unit)
 - Seeded special's Sunday 8 to 14 days ahead for every weekday and both clock changes, its details, links and naming helpers - `__tests__/unit/lib/studio/special-sessions.test.ts`, `__tests__/unit/lib/dal/studio.test.ts` (unit)
 - The seeded special in a new demo, 5 regulars and 3 spots, same signed in and out, deleted with the demo - `__tests__/integration/lib/studio/fill-plan.test.ts`, `clone-template.test.ts` (integration)
