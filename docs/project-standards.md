@@ -21,9 +21,6 @@ whole project, or set it up, and you read them all.
 - [standards/single-app.md](standards/single-app.md): where files go
 - [standards/database.md](standards/database.md): the schema, queries, migrations, integration tests and local Postgres
 - [standards/auth.md](standards/auth.md): sign-in, sessions, the DAL or anything protected
-- [standards/installable.md](standards/installable.md): the manifest, service worker or push
-- [standards/uploads.md](standards/uploads.md): uploading or showing images and video
-- [standards/uploads-local.md](standards/uploads-local.md): where uploads live, and private files
 - [standards/design.md](standards/design.md): working from a design (Claude Design or Figma)
 - [standards/seo.md](standards/seo.md): public pages: metadata, sitemap and structured data
 

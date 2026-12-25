@@ -3,7 +3,7 @@
   "migrated": "0.47.2",
   "files": {
     "docs/project-standards.md": {
-      "hash": "b3db4694fe3eb71dc2c9ba09ac1816c2db6a2547e0a9e837cc019a17557aa51f",
+      "hash": "dbf1c43382115c598c9101d0e4cdd285455f319a96638e3de40039e1945dda56",
       "entry": "docs"
     },
     ".editorconfig": {
@@ -186,18 +186,6 @@
       "hash": "54fca8efe1efbea584ec0e51d44d8c3a9d2302642c4498806fa03fb0de094a6f",
       "entry": "docs"
     },
-    "docs/standards/installable.md": {
-      "hash": "7548128b7ce85f79016f5ccbe8952191672c2d66d010fad40f7f9e14aa2edda3",
-      "entry": "docs"
-    },
-    "docs/standards/uploads.md": {
-      "hash": "5b88549248194330492a417c68b93d0eb6ae15be21de636e473661eef4ae9db3",
-      "entry": "docs"
-    },
-    "docs/standards/uploads-local.md": {
-      "hash": "aebd41613678beecebeaee5686c13fd8277d180e0ee25c4d75f0b97b9385d75b",
-      "entry": "docs"
-    },
     "docs/standards/design.md": {
       "hash": "c11cd12bb3f895b5ae3cd77f2fb86dda11ca7395610123676c1c6373bf3c4ce2",
       "entry": "docs"
@@ -228,8 +216,6 @@
   "options": [
     "database",
     "auth",
-    "installable",
-    "uploads-local",
     "design",
     "seo"
   ]

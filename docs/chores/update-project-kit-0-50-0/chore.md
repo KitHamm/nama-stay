@@ -86,7 +86,7 @@ Out of scope: the major versions the stack table now names (TypeScript 6, ESLint
 
 ## Checklist
 - [x] 1. Run `update` and check the diff only touches kit-managed files
-- [ ] 2. Remove the `installable` and `uploads-local` options
+- [x] 2. Remove the `installable` and `uploads-local` options
 - [ ] 3. Add the security headers to `next.config.ts`
 - [ ] 4. Add `app/api/health/route.ts`
 - [ ] 5. Add the `rollback:server` script
