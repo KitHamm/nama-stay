@@ -94,4 +94,4 @@ Out of scope: the major versions the stack table now names (TypeScript 6, ESLint
 - [x] 7. Add `HEALTH_PATH` to `scripts/.deploy.env`
 - [x] 8. Update `docs/deployment.md`
 - [x] 9. Kit edits `scripts/pr-gate.config.sh`: remove `--if-present` from the test steps and set `STEPS_MAIN`
-- [ ] 10. Run `changelog`, the Verify checks, then `changelog --done`
+- [x] 10. Run `changelog`, the Verify checks, then `changelog --done`
