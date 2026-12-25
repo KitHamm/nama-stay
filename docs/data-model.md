@@ -39,8 +39,9 @@ topped up, and existing demos have no past week. Wall-clock times are converted 
 Owner pages and the public timetable show only upcoming sessions.
 
 Reads go through `lib/dal/studio.ts`: a signed-in visitor gets their own demo session's rows, live rows only for class
-types; a signed-out visitor gets the template, computed in code at full capacity, in the same shape. Deleting a class
-type, instructor or slot that sessions still use fails (`NO ACTION`); deleting the demo session removes all of them.
+types; a signed-out visitor gets the template, computed in code with the fill plan's bookings
+(`lib/studio/fill-plan.ts`), in the same shape. Deleting a class type, instructor or slot that sessions still use fails
+(`NO ACTION`); deleting the demo session removes all of them.
 
 ### Admin edits
 
