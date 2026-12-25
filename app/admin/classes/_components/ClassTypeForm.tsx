@@ -91,11 +91,7 @@ export function ClassTypeForm({ classType, onDone }: ClassTypeFormProps) {
 			) : failure ? (
 				<AlertBanner ref={alertRef} focusable id="class-type-form-error" tone="error" title={failure.message} className="mb-6" />
 			) : null}
-			<form
-				{...formWithoutReset(dispatch)}
-				noValidate
-				className="grid gap-5"
-			>
+			<form {...formWithoutReset(dispatch)} noValidate className="grid gap-5">
 				<Field
 					id="class-name"
 					name="name"

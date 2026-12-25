@@ -82,11 +82,7 @@ export function SlotForm({ slot, classTypes, instructors, onDone }: SlotFormProp
 			) : failure ? (
 				<AlertBanner ref={alertRef} focusable id="slot-form-error" tone="error" title={failure.message} className="mb-6" />
 			) : null}
-			<form
-				{...formWithoutReset(dispatch)}
-				noValidate
-				className="grid gap-5"
-			>
+			<form {...formWithoutReset(dispatch)} noValidate className="grid gap-5">
 				<div className="grid gap-5 sm:grid-cols-2">
 					<Select
 						id="slot-day"

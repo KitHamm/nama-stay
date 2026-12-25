@@ -143,11 +143,7 @@ export function SpecialForm({ special, classTypes, instructors, dateRange, onDon
 			) : alertMessage ? (
 				<AlertBanner ref={alertRef} focusable id="special-form-error" tone="error" title={alertMessage} className="mb-6" />
 			) : null}
-			<form
-				{...formWithoutReset(dispatch)}
-				noValidate
-				className="grid gap-5"
-			>
+			<form {...formWithoutReset(dispatch)} noValidate className="grid gap-5">
 				<Field
 					id="special-title"
 					name="title"
