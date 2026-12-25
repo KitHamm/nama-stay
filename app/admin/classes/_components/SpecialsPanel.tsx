@@ -4,6 +4,7 @@ import { DataCell, DataRow, DataTable } from "@/components/ui/DataTable";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { SpecialEditor } from "@/app/admin/classes/_components/SpecialEditor";
 import { adminSessionPath } from "@/lib/admin/paths";
+import { MAX_UPCOMING_SPECIALS, SPECIAL_CAP_MESSAGE } from "@/lib/admin/studio-rules";
 import { shortWhenLabel } from "@/lib/bookings/booking-copy";
 import type { AdminClassType, AdminSpecial } from "@/lib/dal/admin";
 
@@ -32,6 +33,8 @@ export function SpecialsPanel({ specials, classTypes, instructors, dateRange }: 
 				<h2 className="font-sans text-lg font-bold">Special sessions</h2>
 				<SpecialEditor classTypes={classChoices} instructors={instructors} dateRange={dateRange} />
 			</div>
+			{/* Shown before the admin fills in the form; the action still does the real check. */}
+			{specials.length >= MAX_UPCOMING_SPECIALS ? <p className="mb-4 text-sm text-ink-muted">{SPECIAL_CAP_MESSAGE}</p> : null}
 			{specials.length > 0 ? (
 				<DataTable
 					caption="Special sessions"

@@ -43,3 +43,4 @@
 - 2026-12-25 11:56 build: feedback #1 - moved the addCalendarDays doc comment back above the function
 - 2026-12-25 11:57 build: feedback #2 - the title input's maxLength is SPECIAL_TITLE_MAX from lib/admin/studio-rules.ts
 - 2026-12-25 11:57 build: feedback #8 - a "Go to the session page" link to adminSessionPath(special.id) sits under the locked hint
+- 2026-12-25 11:58 build: feedback #9 - the tab shows SPECIAL_CAP_MESSAGE under its heading once there are MAX_UPCOMING_SPECIALS upcoming specials
