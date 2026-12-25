@@ -51,7 +51,11 @@ function form(dogIds: string[]) {
 const HOUR = 3_600_000;
 
 async function openSession(studio: Studio, capacity = 6, startsInHours = 48) {
-	const template = await prisma.classSession.findFirstOrThrow({ where: { demoSessionId: studio.demoSessionId } });
+	// A weekly session, never the special: the special's emails name its title, not its class.
+	const template = await prisma.classSession.findFirstOrThrow({
+		where: { demoSessionId: studio.demoSessionId, weeklySlotId: { not: null }, classType: { slug: "senior-dog-gentle-stretch" } },
+		orderBy: [{ startsAt: "desc" }, { id: "asc" }],
+	});
 	await prisma.booking.deleteMany({ where: { classSessionId: template.id } });
 	return prisma.classSession.update({
 		where: { id: template.id },

@@ -1,4 +1,4 @@
-Tests written up to: 9c64ed76311ae85e322ff807d1b818761430a273
+Tests written up to: d4f6d8952ee6774d09c5e2952c41e42eb7534cf2
 
 ## Covered
 - All four special actions refuse signed out, owner and expired demo before any database work; another demo's special, class type or instructor behaves as missing; a weekly, made-up or malformed id is refused - `__tests__/integration/app/actions/studio/specials.test.ts` (integration)
@@ -22,6 +22,8 @@ Tests written up to: 9c64ed76311ae85e322ff807d1b818761430a273
 ## Existing tests changed on purpose
 The nine files in the plan's table: counts now include the special, `weeklySlot` can be null, and the a11y cancel test books a session from the week.
 
+`__tests__/integration/app/actions/bookings.test.ts` and `booking-emails.test.ts`: their setup took any session of the demo, which could be the special; it now takes a weekly Senior Dog Gentle Stretch session. No assertion changed.
+
 ## Not covered
 - Emails already sent keep their old title - stored text in the demo inbox that no code rewrites
 - `?tab=specials` opening the third tab, and focus moving to the error summary or notice - not tested at this layer
@@ -29,4 +31,4 @@ The nine files in the plan's table: counts now include the special, `weeklySlot`
 - The layout at 375px (one, two and three columns; wrapped tabs) - visual, checked only by the a11y scan
 
 ## Failing on purpose
-- `__tests__/unit/app/admin/specials.test.tsx` "keeps the card's spacing and rounded corners" - `AdminSessionLink.tsx` has `gap-1rounded-sm` where it needs `gap-1 rounded-sm`
+- none
