@@ -22,3 +22,5 @@
 - 2026-12-25 10:03 tests: tests needed about __tests__/unit/lib/dal/studio.test.ts (61 signed-out sessions; the special's own capacity and length) - done
 - 2026-12-25 10:03 tests: tests needed about __tests__/a11y/admin.spec.ts (cancel test books from the week; third tab on /admin/classes) - done
 - 2026-12-25 10:03 tests: __tests__/unit/app/admin/specials.test.tsx "keeps the card's spacing and rounded corners" fails - app/admin/_components/AdminSessionLink.tsx has the class `gap-1rounded-sm` (a missing space), so every admin week card lost its gap and rounded corners; description.md only adds a Special badge to the card
+- 2026-12-25 10:19 gate: unit tests failed (fail streak 1)
+- 2026-12-25 10:19 gate: integration tests failed (fail streak 1)
