@@ -32,5 +32,9 @@ Postgres on the same box.
    of Cloudflare's published ranges (https://www.cloudflare.com/ips/) and `real_ip_header CF-Connecting-IP;`. Without
    it `$remote_addr`, and so `X-Real-IP`, is Cloudflare's edge address, and every per-IP limit is shared by all
    visitors on that edge. Refresh the ranges when Cloudflare changes them.
-8. The health check and the nightly backup: the DigitalOcean uptime check on `/api/health` and the nightly backup are
-   steps 14 and 13 of `deploy/droplet-hardening.md`.
+8. The uptime check: add the DigitalOcean check on `/api/health` (step 14 of `deploy/droplet-hardening.md`).
+9. Leave this app's database out of the nightly backup (step 13 of that guide), before the first deploy: add its name
+   (the database in `PROD_DATABASE_URL`) to `SKIP_DATABASES` in `/etc/server-backup.env`, keeping any names already
+   listed. The reason: the demo notice promises that a demo's data is deleted after 24 hours, and a dump would keep it
+   for weeks. The contact form's messages and each demo's IP hash would sit in dumps on the server and in the off-site
+   copies. The schema comes back from the migrations, and visitors create their own demos.
