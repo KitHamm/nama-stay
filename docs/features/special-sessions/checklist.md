@@ -7,7 +7,7 @@
 - [x] 5. The special session form rules and actions
 - [x] 6. Booking refuses a special that changed after its page was shown
 - [x] 7. Special badge, timetable cards and the Special sessions section
-- [ ] 8. The booking page
+- [x] 8. The booking page
 - [ ] 9. The admin week and session page
 - [ ] 10. The Special sessions tab
 - [ ] 11. Docs
