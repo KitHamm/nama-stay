@@ -1,4 +1,4 @@
-Tests written up to: 17d4bb927f6c33dc5fb5fbb9d4e92db01ffe723d
+Tests written up to: 2a578872b3aef4fb5a3f9c70a80356efb9e26261
 
 ## Covered
 - All four special actions refuse signed out, owner and expired demo before any database work; another demo's special, class type or instructor behaves as missing; a weekly, made-up or malformed id is refused - `__tests__/integration/app/actions/studio/specials.test.ts` (integration)
@@ -15,6 +15,8 @@ Tests written up to: 17d4bb927f6c33dc5fb5fbb9d4e92db01ffe723d
 - Booking page heading, class, note, time and the hidden details field - `__tests__/unit/app/book/specials.test.tsx` (unit)
 - Tab, empty state, add and edit form, class defaults, locked form, error summary, refusal message, pending submit, removal confirmation, admin week card - `__tests__/unit/app/admin/specials.test.tsx` (unit)
 - A refused add or edit (field errors or a message) keeps the class and instructor picked, and saving again sends them; checked to fail against the form before the fix - `__tests__/unit/app/admin/specials.test.tsx` (unit)
+- Refused change or removal (request 7, plan step 12): update, text update and remove each refresh `/admin/classes` when refused as gone, started or cancelled; update also when booked or on a clash, remove when booked; invalid fields and a malformed id don't - `__tests__/integration/app/actions/studio/specials.test.ts` (integration)
+- In the form: gone, started or cancelled closes the dialog and shows a focused notice (no dialog open as focus moves), also when the row has already left the list; a booked save or removal keeps the dialog open with the message and switches to title and note; the next save replaces that message; a refused removal's message replaces earlier field errors - `__tests__/unit/app/admin/specials.test.tsx` (unit)
 - Admin session page title, badge, class and note - `__tests__/unit/app/admin/special-session-page.test.tsx` (unit)
 - Seeded special's Sunday 8 to 14 days ahead for every weekday and both clock changes, its details, links and naming helpers - `__tests__/unit/lib/studio/special-sessions.test.ts`, `__tests__/unit/lib/dal/studio.test.ts` (unit)
 - The seeded special in a new demo, 5 regulars and 3 spots, same signed in and out, deleted with the demo - `__tests__/integration/lib/studio/fill-plan.test.ts`, `clone-template.test.ts` (integration)
@@ -26,6 +28,8 @@ The nine files in the plan's table: counts now include the special, `weeklySlot`
 `__tests__/integration/app/actions/bookings.test.ts` and `booking-emails.test.ts`: their setup took any session of the demo, which could be the special; it now takes a weekly Senior Dog Gentle Stretch session. No assertion changed.
 
 ## Not covered
+- Feedback round 1 requests other than 7 - not built yet (unticked); 5 and 14 ask for tests of their own when built
+- That a real browser's modal makes the page inert, and the server refresh arriving with the action's result - jsdom models neither; the tests check the dialog is closed before focus moves, and remove the row by re-rendering
 - Emails already sent keep their old title - stored text in the demo inbox that no code rewrites
 - `?tab=specials` opening the third tab, and focus moving to the error summary or notice - not tested at this layer
 - The signed-out visitor's whole journey through sign-in to the special - covered in its parts (link, return path, landing), no end-to-end journey exists

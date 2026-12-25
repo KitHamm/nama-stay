@@ -516,6 +516,63 @@ describe("special session actions against the database", () => {
 		});
 	});
 
+	describe("a refused change or removal refreshes the admin's list", () => {
+		const actions: [string, (id: string) => Promise<Result>][] = [
+			["updateSpecial", (id) => edit(id)],
+			["updateSpecialText", (id) => editText(id, { title: "Renamed" })],
+			["removeSpecial", (id) => removeSpecial(id) as Promise<Result>],
+		];
+		const refusals: [string, () => Promise<string>, object][] = [
+			["gone", async () => "made-up", GONE],
+			["started", async () => (await makeSpecial(mine, { startsAt: new Date(NOW.getTime()) })).id, STARTED],
+			["cancelled", async () => (await makeSpecial(mine, { cancelledAt: NOW })).id, CANCELLED],
+		];
+
+		describe.each(actions)("%s", (_action, call) => {
+			it.each(refusals)("when refused as %s", async (_reason, arrange, refusal) => {
+				const id = await arrange();
+				expect(await call(id)).toMatchObject(refusal);
+				expect(revalidatePath).toHaveBeenCalledWith("/admin/classes");
+			});
+		});
+
+		it("when a change is refused because a dog is booked", async () => {
+			const special = await added();
+			await bookDogs(mine, special.id, 1);
+			revalidatePath.mockClear();
+			expect(await edit(special.id, { capacity: "7" })).toMatchObject(BOOKED);
+			expect(revalidatePath).toHaveBeenCalledWith("/admin/classes");
+		});
+
+		it("when a removal is refused because a dog is booked", async () => {
+			const special = await added();
+			await bookDogs(mine, special.id, 1);
+			revalidatePath.mockClear();
+			expect(await removeSpecial(special.id)).toMatchObject(BOOKED_REMOVE);
+			expect(revalidatePath).toHaveBeenCalledWith("/admin/classes");
+		});
+
+		it("when a change is refused on a field, such as an instructor clash", async () => {
+			const special = await added();
+			await makeSpecial(mine, { title: "Already there", startsAt: new Date("2026-06-05T13:00:00Z") });
+			const there = await prisma.classSession.findFirstOrThrow({ where: { title: "Already there" } });
+			revalidatePath.mockClear();
+			const result = await edit(special.id, { instructorId: there.instructorId, startTime: "14:00" });
+			expect(result.ok).toBe(false);
+			expect(result.fields).toBeDefined();
+			expect(revalidatePath).toHaveBeenCalledWith("/admin/classes");
+		});
+
+		it("but not for invalid fields or a malformed id, where nothing was learned about the special", async () => {
+			const special = await added();
+			revalidatePath.mockClear();
+			expect((await edit(special.id, { title: "" })).ok).toBe(false);
+			expect((await editText(special.id, { title: "" })).ok).toBe(false);
+			for (const [, call] of actions) expect(await call("x".repeat(200))).toMatchObject(GONE);
+			expect(revalidatePath).not.toHaveBeenCalled();
+		});
+	});
+
 	describe("racing a booking", () => {
 		/** Starts `run` while the row lock is held, books a dog under that lock, then lets `run` go on. */
 		async function afterABooking<T>(sessionId: string, run: () => Promise<T>) {

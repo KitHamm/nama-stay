@@ -258,6 +258,160 @@ describe("the Special sessions tab", () => {
 		await waitFor(() => expect(updateSpecialText).toHaveBeenCalled());
 		expect(updateSpecial).not.toHaveBeenCalled();
 	});
+
+	describe("when a change or removal is refused", () => {
+		const tree = (specials: AdminSpecial[]) => (
+			<AdminNoticeProvider>
+				<SpecialsPanel
+					specials={specials}
+					classTypes={classTypes}
+					instructors={instructors}
+					dateRange={{ min: "2026-12-19", max: "2027-01-16" }}
+				/>
+			</AdminNoticeProvider>
+		);
+		const gone = { ok: false, code: "NOT_FOUND", message: "This special session is no longer on the timetable." };
+		const started = { ok: false, code: "CONFLICT", message: "This special session has already started, so it can't be changed." };
+		const cancelled = { ok: false, code: "CONFLICT", message: "This special session was cancelled, so it can't be changed." };
+		const booked = {
+			ok: false,
+			code: "CONFLICT",
+			message: "A dog is booked, held or waiting in this session, so only its title and note can change. Nothing was saved.",
+		};
+		const bookedRemove = {
+			ok: false,
+			code: "CONFLICT",
+			message: "A dog is booked, held or waiting in this session, so it can't be removed. Cancel the session instead.",
+		};
+		const leftList: [string, typeof gone][] = [
+			["gone", gone],
+			["started", started],
+			["cancelled", cancelled],
+		];
+
+		const remove = async (user: ReturnType<typeof userEvent.setup>, dialog: HTMLElement) => {
+			await user.click(within(dialog).getByRole("button", { name: "Remove" }));
+			await user.click(screen.getByRole("button", { name: "Remove special session" }));
+		};
+		const save = (user: ReturnType<typeof userEvent.setup>, dialog: HTMLElement) =>
+			user.click(within(dialog).getByRole("button", { name: "Save" }));
+
+		// The page behind an open modal is inert in a browser, which jsdom doesn't model: record what was open as focus moved.
+		const watchFocus = (message: string) => {
+			const openDialogs: number[] = [];
+			document.addEventListener("focusin", (event) => {
+				const target = event.target as HTMLElement;
+				if (!target.closest("dialog") && target.textContent?.includes(message)) {
+					openDialogs.push(document.querySelectorAll("dialog[open]").length);
+				}
+			});
+			return openDialogs;
+		};
+
+		const expectNotice = async (message: string, openDialogs: number[]) => {
+			await waitFor(() => expect(screen.queryByRole("dialog", { name: "Edit special session" })).not.toBeInTheDocument());
+			await waitFor(() => expect(document.activeElement).toHaveTextContent(message));
+			expect(document.activeElement?.closest("dialog")).toBeNull();
+			expect(openDialogs).toEqual([0]);
+		};
+
+		describe.each(leftList)("because the special is %s", (_reason, refusal) => {
+			it.each([
+				["a save", false, updateSpecial, save],
+				["a title and note save", true, updateSpecialText, save],
+				["a removal", false, removeSpecial, remove],
+			])("closes the dialog after %s and shows why in a focused notice", async (_what, locked, action, act) => {
+				action.mockResolvedValue(refusal);
+				const user = userEvent.setup();
+				panel([special({ locked })]);
+				const dialog = await openEdit(user);
+				const openDialogs = watchFocus(refusal.message);
+				await act(user, dialog);
+				await expectNotice(refusal.message, openDialogs);
+			});
+
+			it.each([
+				["a save", updateSpecial, save],
+				["a removal", removeSpecial, remove],
+			])("still shows why after %s when the row has already left the list", async (_what, action, act) => {
+				let finish!: (result: unknown) => void;
+				action.mockReturnValue(new Promise((resolve) => (finish = resolve)));
+				const user = userEvent.setup();
+				const view = render(tree([special()]));
+				const dialog = await openEdit(user);
+				await act(user, dialog);
+				await waitFor(() => expect(action).toHaveBeenCalled());
+				view.rerender(tree([]));
+				finish(refusal);
+				await waitFor(() => expect(document.activeElement).toHaveTextContent(refusal.message));
+				expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+			});
+		});
+
+		it.each([
+			["a save", booked, updateSpecial, save],
+			["a removal", bookedRemove, removeSpecial, remove],
+		])(
+			"keeps the dialog open with the message after %s of a now booked special, then offers only title and note",
+			async (_what, refusal, action, act) => {
+				action.mockResolvedValue(refusal);
+				const user = userEvent.setup();
+				const view = render(tree([special()]));
+				const dialog = await openEdit(user);
+				await act(user, dialog);
+				const alert = await within(dialog).findByRole("alert");
+				expect(alert).toHaveTextContent(refusal.message);
+				await waitFor(() => expect(alert).toHaveFocus());
+
+				view.rerender(tree([special({ locked: true, bookedDogs: 1 })]));
+				expect(screen.getByRole("dialog", { name: "Edit special session" })).toBe(dialog);
+				expect(within(dialog).getByRole("alert")).toHaveTextContent(refusal.message);
+				expect(within(dialog).getByLabelText(/^Title/)).toBeInTheDocument();
+				expect(within(dialog).queryByLabelText(/^Date/)).not.toBeInTheDocument();
+				expect(within(dialog).queryByRole("button", { name: "Remove" })).not.toBeInTheDocument();
+				// The message is in the dialog only, not repeated as a notice behind it.
+				expect(screen.getAllByText(refusal.message)).toHaveLength(1);
+			},
+		);
+
+		it.each([
+			["a refusal message", { ok: false, code: "INTERNAL", message: "The save failed. Try again." }, "The save failed. Try again."],
+			[
+				"field errors",
+				{ ok: false, code: "VALIDATION", message: "Fix the problems with this form.", fields: { date: "Pick a date." } },
+				"Pick a date.",
+			],
+		])("replaces a refused removal's message with the next save's %s", async (_what, result, shown) => {
+			removeSpecial.mockResolvedValue(bookedRemove);
+			updateSpecial.mockResolvedValue(result);
+			const user = userEvent.setup();
+			panel([special()]);
+			const dialog = await openEdit(user);
+			await remove(user, dialog);
+			await within(dialog).findByText(bookedRemove.message);
+			await save(user, dialog);
+			expect((await within(dialog).findAllByText(shown)).length).toBeGreaterThan(0);
+			expect(within(dialog).queryByText(bookedRemove.message)).not.toBeInTheDocument();
+		});
+
+		it("shows a refused removal's message in place of the last save's field errors", async () => {
+			updateSpecial.mockResolvedValue({
+				ok: false,
+				code: "VALIDATION",
+				message: "Fix the problems with this form.",
+				fields: { date: "Pick a date." },
+			});
+			removeSpecial.mockResolvedValue(bookedRemove);
+			const user = userEvent.setup();
+			panel([special()]);
+			const dialog = await openEdit(user);
+			await save(user, dialog);
+			await within(dialog).findAllByText("Pick a date.");
+			await remove(user, dialog);
+			await waitFor(() => expect(within(dialog).getByRole("alert")).toHaveTextContent(bookedRemove.message));
+			await waitFor(() => expect(within(dialog).getByRole("alert")).toHaveFocus());
+		});
+	});
 });
 
 describe("a special on the admin week", () => {
