@@ -2,7 +2,8 @@ import { createHmac } from "node:crypto";
 
 /**
  * The visitor's IP as nginx saw it: X-Real-IP, or the last X-Forwarded-For entry (the one nginx appended). Never the
- * first entry, which the client controls. "unknown" when neither is present (only outside nginx).
+ * first entry, which the client controls. "unknown" when neither is present (only outside nginx). Behind Cloudflare
+ * this is the visitor only with nginx's real_ip step (docs/deployment.md step 7).
  */
 export function getClientIp(headers: Pick<Headers, "get"> | null | undefined): string {
 	const real = headers?.get("x-real-ip")?.trim();
