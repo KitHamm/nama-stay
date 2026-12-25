@@ -105,4 +105,4 @@ Differs from the design: the home strip gets a visible heading and a link; the d
 - Lighthouse on `/gallery` scores 90+ in every category except SEO (which noindex lowers by design).
 
 ## Open questions
-- Are the 7 new photos, the captions and the page copy right?
+- None.
