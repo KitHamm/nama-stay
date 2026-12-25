@@ -58,7 +58,8 @@ export function Lightbox({ photo, position, count, moved, onMove, onClose }: Lig
 			data-locks-scroll=""
 			onClose={onClose}
 			onClick={(event) => {
-				if (event.target === event.currentTarget) event.currentTarget.close();
+				// detail is the click count: the second click of a double-click that opened the lightbox must not close it.
+				if (event.target === event.currentTarget && event.detail <= 1) event.currentTarget.close();
 			}}
 			// Never a display utility on the dialog itself: it would override display: none.
 			className="m-0 h-dvh max-h-dvh w-full max-w-full bg-transparent p-3 text-ink backdrop:bg-ink/45 open:animate-fade sm:p-6"
