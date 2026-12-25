@@ -36,7 +36,7 @@ export function PhotoGallery({ photos }: { photos: readonly GalleryPhoto[] }) {
 								openerRef.current = event.currentTarget;
 								setView({ index, moved: false });
 							}}
-							className="block w-full cursor-pointer rounded-lg transition-shadow duration-360 ease-calm hover:shadow-raised"
+							className="block w-full cursor-pointer rounded-lg transition duration-360 ease-calm hover:-translate-y-0.5 hover:shadow-raised"
 						>
 							<span className="sr-only">View larger: </span>
 							<Image

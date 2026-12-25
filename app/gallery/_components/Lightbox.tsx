@@ -1,10 +1,11 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { ICON_BUTTON_CLASSES } from "@/components/ui/button-classes";
 import { ArrowIcon, BackIcon, CloseIcon } from "@/components/ui/icons";
+import { closeOnBackdropClick, useModalDialog } from "@/components/ui/useModalDialog";
 import type { GalleryPhoto } from "@/lib/content/gallery";
 
 type LightboxProps = {
@@ -26,17 +27,11 @@ type LightboxProps = {
  * whatever the caption and buttons leave, so the whole photo and every control fit on a phone held either way.
  */
 export function Lightbox({ photo, position, count, moved, onMove, onClose }: LightboxProps) {
-	const dialogRef = useRef<HTMLDialogElement>(null);
-	const positionId = useId();
-	const captionId = useId();
 	const open = photo !== null;
 	// Syncs the DOM to the prop. The content is already rendered, so focus lands on Close, the first control.
-	useEffect(() => {
-		const dialog = dialogRef.current;
-		if (!dialog) return;
-		if (open && !dialog.open) dialog.showModal();
-		if (!open && dialog.open) dialog.close();
-	}, [open]);
+	const dialogRef = useModalDialog(open);
+	const positionId = useId();
+	const captionId = useId();
 	// On the document, not the dialog: after a click on the photo or caption nothing in the dialog has focus, and the arrow
 	// keys must still work. With a modifier they belong to the browser (Alt and left arrow is Back).
 	useEffect(() => {
@@ -59,7 +54,7 @@ export function Lightbox({ photo, position, count, moved, onMove, onClose }: Lig
 			onClose={onClose}
 			onClick={(event) => {
 				// detail is the click count: the second click of a double-click that opened the lightbox must not close it.
-				if (event.target === event.currentTarget && event.detail <= 1) event.currentTarget.close();
+				if (event.detail <= 1) closeOnBackdropClick(event);
 			}}
 			// Never a display utility on the dialog itself: it would override display: none.
 			className="m-0 h-dvh max-h-dvh w-full max-w-full bg-transparent p-3 text-ink backdrop:bg-ink/45 open:animate-fade sm:p-6"

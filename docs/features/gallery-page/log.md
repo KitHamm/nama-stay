@@ -12,3 +12,5 @@
 - 2026-12-25 19:31 tests: tests needed about feedback #1, a single click on the lightbox's dialog backdrop still closing it and a double-click (click count 2) not closing it - done
 - 2026-12-25 19:41 pr: advisories issue #35
 - 2026-12-25 19:59 kit: requested changes, round 2 (2 requests)
+- 2026-12-25 20:01 build: feedback #3 - new components/ui/useModalDialog.ts with useModalDialog(open), which returns the dialog ref and syncs showModal()/close(), and closeOnBackdropClick(event); Dialog and Lightbox both use them. Lightbox keeps its event.detail <= 1 check and calls the helper only past it, so behaviour is unchanged
+- 2026-12-25 20:01 build: feedback #4 - photo tiles in PhotoGallery.tsx lift on hover (hover:-translate-y-0.5) and their transition now covers transform as well as shadow, as ClassCard does
