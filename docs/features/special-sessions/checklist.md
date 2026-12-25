@@ -12,5 +12,5 @@
 - [x] 10. The Special sessions tab
 - [x] 11. Docs
 - [x] 12. A refused change or removal refreshes the list and keeps its message
-- [ ] 13. The admin forms keep their form action and cancel React's reset
+- [x] 13. The admin forms keep their form action and cancel React's reset
 - [ ] 14. A dog saved before the page is ready is held, and keeps what was typed

@@ -1,6 +1,6 @@
 "use client";
 
-import { startTransition, useActionState, useEffect, useRef, useState } from "react";
+import { useActionState, useEffect, useRef, useState } from "react";
 import { AlertBanner } from "@/components/ui/AlertBanner";
 import { Button } from "@/components/ui/Button";
 import { ErrorSummary } from "@/components/ui/ErrorSummary";
@@ -13,6 +13,7 @@ import { EARLIEST_START, LATEST_START, SLOT_NO_CLASS_TYPE_MESSAGE } from "@/lib/
 import type { SlotFormResponse } from "@/lib/admin/slot-form";
 import type { AdminSlot } from "@/lib/dal/admin";
 import type { Weekday } from "@/lib/prisma";
+import { formWithoutReset } from "@/lib/site/form-without-reset";
 import { isWeekday, WEEKDAYS, WEEKDAY_LABELS } from "@/lib/studio/weekdays";
 
 export type SlotFormValues = { weekday: Weekday; startTime: string; classTypeId: string; instructorId: string };
@@ -81,13 +82,8 @@ export function SlotForm({ slot, classTypes, instructors, onDone }: SlotFormProp
 			) : failure ? (
 				<AlertBanner ref={alertRef} focusable id="slot-form-error" tone="error" title={failure.message} className="mb-6" />
 			) : null}
-			{/* Not a form action: React resets an action form after every submit, refused ones included, and would show the first day, class and instructor. */}
 			<form
-				onSubmit={(event) => {
-					event.preventDefault();
-					const formData = new FormData(event.currentTarget);
-					startTransition(() => dispatch(formData));
-				}}
+				{...formWithoutReset(dispatch)}
 				noValidate
 				className="grid gap-5"
 			>

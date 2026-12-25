@@ -1,6 +1,6 @@
 "use client";
 
-import { startTransition, useActionState, useEffect, useRef, useState } from "react";
+import { useActionState, useEffect, useRef, useState } from "react";
 import { AlertBanner } from "@/components/ui/AlertBanner";
 import { Button } from "@/components/ui/Button";
 import Link from "next/link";
@@ -23,6 +23,7 @@ import {
 import type { SpecialFormResponse } from "@/lib/admin/special-form";
 import type { AdminSpecial } from "@/lib/dal/admin";
 import { calendarDateKey, formatLondonTime, londonDateOf } from "@/lib/dates/london-time";
+import { formWithoutReset } from "@/lib/site/form-without-reset";
 
 type SpecialFormValues = {
 	title: string;
@@ -142,13 +143,8 @@ export function SpecialForm({ special, classTypes, instructors, dateRange, onDon
 			) : alertMessage ? (
 				<AlertBanner ref={alertRef} focusable id="special-form-error" tone="error" title={alertMessage} className="mb-6" />
 			) : null}
-			{/* Not a form action: React resets an action form after every submit, refused ones included, and would show the first class and instructor. */}
 			<form
-				onSubmit={(event) => {
-					event.preventDefault();
-					const formData = new FormData(event.currentTarget);
-					startTransition(() => dispatch(formData));
-				}}
+				{...formWithoutReset(dispatch)}
 				noValidate
 				className="grid gap-5"
 			>
