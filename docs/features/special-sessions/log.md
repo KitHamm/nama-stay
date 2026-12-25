@@ -43,6 +43,9 @@
 - 2026-12-25 11:56 build: feedback #1 - moved the addCalendarDays doc comment back above the function
 - 2026-12-25 11:57 build: feedback #2 - the title input's maxLength is SPECIAL_TITLE_MAX from lib/admin/studio-rules.ts
 - 2026-12-25 11:57 build: feedback #8 - a "Go to the session page" link to adminSessionPath(special.id) sits under the locked hint
-- 2026-12-25 11:58 build: feedback #9 - the tab shows SPECIAL_CAP_MESSAGE under its heading once there are MAX_UPCOMING_SPECIALS upcoming specials
-- 2026-12-25 11:59 build: feedback #3 - the success revalidations of updateSpecial, updateSpecialText and removeSpecial are one private revalidateSpecial(sessionId); refusals still only refresh the studio list
-- 2026-12-25 12:00 build: feedback #4 - the signed-out weekly and special sessions share one private signedOutSession helper; each caller adds slotSlug and special
+- 2026-12-25 11:57 build: feedback #9 - the tab shows SPECIAL_CAP_MESSAGE under its heading once there are MAX_UPCOMING_SPECIALS upcoming specials
+- 2026-12-25 11:57 build: feedback #3 - the success revalidations of updateSpecial, updateSpecialText and removeSpecial are one private revalidateSpecial(sessionId); refusals still only refresh the studio list
+- 2026-12-25 11:57 build: feedback #4 - the signed-out weekly and special sessions share one private signedOutSession helper; each caller adds slotSlug and special
+- 2026-12-25 11:57 build: feedback #5 - SlotForm submits through onSubmit and startTransition, as SpecialForm does; the submit code is repeated per form, not a shared helper
+- 2026-12-25 11:57 tests needed: feedback #5 - a unit test that the weekly slot form keeps Day, Class and Instructor after a refused save
+- 2026-12-25 11:57 build: feedback #10 - the same SlotForm fix; the other action forms with a select: none (DogForm and ClassTypeForm are handled under #14)
