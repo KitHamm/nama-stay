@@ -45,3 +45,4 @@
 - 2026-12-25 11:57 build: feedback #8 - a "Go to the session page" link to adminSessionPath(special.id) sits under the locked hint
 - 2026-12-25 11:58 build: feedback #9 - the tab shows SPECIAL_CAP_MESSAGE under its heading once there are MAX_UPCOMING_SPECIALS upcoming specials
 - 2026-12-25 11:59 build: feedback #3 - the success revalidations of updateSpecial, updateSpecialText and removeSpecial are one private revalidateSpecial(sessionId); refusals still only refresh the studio list
+- 2026-12-25 12:00 build: feedback #4 - the signed-out weekly and special sessions share one private signedOutSession helper; each caller adds slotSlug and special

@@ -83,43 +83,46 @@ export type TimetableSession = UpcomingSession & {
 	cancelled?: boolean;
 };
 
+/**
+ * The fields a signed-out session shares, whether it comes from a weekly slot or a special. Each caller adds `slotSlug`, and a
+ * special its `special`.
+ */
+function signedOutSession(
+	entry: { slug: string; capacity: number; targetSpotsLeft: number; classType: StudioClassType; instructor: StudioInstructor },
+	startsAt: Date,
+	endsAt: Date,
+) {
+	return {
+		// Not a database id (the template has no rows), but stable for a slot and start time, so it works as a list key.
+		id: `template-${entry.slug}-${startsAt.toISOString()}`,
+		startsAt,
+		endsAt,
+		capacity: entry.capacity,
+		classType: {
+			slug: entry.classType.slug,
+			name: entry.classType.name,
+			durationMinutes: entry.classType.durationMinutes,
+			ownerAttends: entry.classType.ownerAttends,
+		},
+		instructor: { slug: entry.instructor.slug, name: entry.instructor.name },
+		bookedDogs: fillCount(entry.capacity, entry.targetSpotsLeft),
+	};
+}
+
 /** Sessions starting after `now`, in time order. Signed out, they are computed from the template, with the fill plan's bookings. */
 export async function listUpcomingSessions(now: Date = new Date()): Promise<TimetableSession[]> {
 	const user = await getSignedInUser();
 	if (!user) {
 		const weekly = generateOccurrences(resolveTemplateSlots(), now).map(({ slot, startsAt, endsAt }) => ({
-			// Not a database id (the template has no rows), but stable for a slot and start time, so it works as a list key.
-			id: `template-${slot.slug}-${startsAt.toISOString()}`,
-			startsAt,
-			endsAt,
-			capacity: slot.classType.capacity,
-			classType: {
-				slug: slot.classType.slug,
-				name: slot.classType.name,
-				durationMinutes: slot.classType.durationMinutes,
-				ownerAttends: slot.classType.ownerAttends,
-			},
-			instructor: { slug: slot.instructor.slug, name: slot.instructor.name },
+			...signedOutSession({ ...slot, capacity: slot.classType.capacity }, startsAt, endsAt),
 			slotSlug: slot.slug,
-			bookedDogs: fillCount(slot.classType.capacity, slot.targetSpotsLeft),
 		}));
 		const specials = resolveTemplateSpecials().map((special) => {
 			const { startsAt, endsAt } = templateSpecialOccurrence(special, now);
 			return {
-				id: `template-${special.slug}-${startsAt.toISOString()}`,
-				startsAt,
-				endsAt,
-				capacity: special.capacity,
-				classType: {
-					slug: special.classType.slug,
-					name: special.classType.name,
-					durationMinutes: special.classType.durationMinutes,
-					ownerAttends: special.classType.ownerAttends,
-				},
-				instructor: { slug: special.instructor.slug, name: special.instructor.name },
+				...signedOutSession(special, startsAt, endsAt),
 				// A special has no weekly slot, so its signed-out Book link is named by its template slug.
 				slotSlug: null,
-				bookedDogs: fillCount(special.capacity, special.targetSpotsLeft),
 				special: { title: special.title, note: special.note, templateSlug: special.slug },
 			};
 		});
