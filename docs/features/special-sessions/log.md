@@ -49,3 +49,5 @@
 - 2026-12-25 11:57 build: feedback #5 - SlotForm submits through onSubmit and startTransition, as SpecialForm does; the submit code is repeated per form, not a shared helper
 - 2026-12-25 11:57 tests needed: feedback #5 - a unit test that the weekly slot form keeps Day, Class and Instructor after a refused save
 - 2026-12-25 11:57 build: feedback #10 - the same SlotForm fix; the other action forms with a select: none (DogForm and ClassTypeForm are handled under #14)
+- 2026-12-25 11:57 build: feedback #6 - SpecialForm.tsx already passes `prettier --check` with its form block indented one level in, so no change was needed
+- 2026-12-25 11:57 build: feedback #13 - the same SpecialForm form block, already prettier-clean; no change was needed
