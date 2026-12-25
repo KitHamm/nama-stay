@@ -1,2 +1,4 @@
 - 2026-12-25 20:25 kit: chore agreed
 - 2026-12-25 20:30 build: step 9 left for Kit: the workflow hook blocks builder edits to scripts/pr-gate.config.sh (the plan has Kit edit it by hand, though allowed-changes lists it). Kit to remove ` --if-present` from the unit and integration test steps and set STEPS_MAIN as in the chore. Step 10 (changelog and its Verify checks) waits for step 9. Steps 7 and 8 are done. Also the comment in that file (lines 27-30) says the main tier does not re-run STEPS_CHECKS; after step 9 it does.
+- 2026-12-25 20:43 kit: step 9 done by hand (0eafc98): --if-present removed from the test steps and STEPS_MAIN set
+- 2026-12-25 20:43 kit: picked up 1 commit of Kit's own work (0eafc98..0eafc98)
