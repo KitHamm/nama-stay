@@ -70,6 +70,7 @@ Detail in [docs/feature-list.md](docs/feature-list.md).
 | override-effect-audit      | -     | merged  | Override effect to 3.22.1 to clear the npm audit advisory    |
 | accept-demo-auth-migration | -     | merged  | Accept the demo_auth migration for v0.2.0                    |
 | document-nginx-real-ip     | -     | merged  | Document the nginx real_ip step for Cloudflare               |
+| advisory-doc-drift         | -     | merged  | Fix doc drift from the v0.2.0 release review                 |
 
 <!-- /kit:tracker -->
 
