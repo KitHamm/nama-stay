@@ -41,5 +41,5 @@ comment changed, and the gate's checks run as usual.
 ## Checklist
 
 - [x] 1. Correct the signed-out timetable sentence in `docs/data-model.md`
-- [ ] 2. Name the nginx `real_ip` dependency in the Client IP bullet of `docs/engineering-conventions.md`
+- [x] 2. Name the nginx `real_ip` dependency in the Client IP bullet of `docs/engineering-conventions.md`
 - [ ] 3. Add the same pointer to the `getClientIp` doc comment in `lib/auth/client-ip.ts`
