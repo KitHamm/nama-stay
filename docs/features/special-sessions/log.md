@@ -58,3 +58,4 @@
 - 2026-12-25 12:01 tests: tests needed about feedback #5 (the weekly slot form keeps Day, Class and Instructor after a refused save) - done
 - 2026-12-25 12:01 tests: tests needed about feedback #14 (a refused save keeps the owner-attends box in ClassTypeForm and the chosen avatar in DogForm) - done
 - 2026-12-25 12:15 pr: advisories issue #33
+- 2026-12-25 12:23 kit: requested changes, round 2 (5 requests)
