@@ -10,4 +10,5 @@
 - 2026-12-25 09:40 tests needed: __tests__/integration/lib/dal/studio.test.ts - 61 signed-out sessions
 - 2026-12-25 09:40 tests needed: __tests__/unit/lib/dal/studio.test.ts - 61 signed-out sessions; the special's capacity and length are its own
 - 2026-12-25 09:40 tests needed: __tests__/a11y/admin.spec.ts - the cancel test must book a session from the week, not the first Book link (now the special); /admin/classes has a third tab
+- 2026-12-25 09:50 build: `npm run test:silent` fails once, __tests__/unit/lib/dal/studio.test.ts expects 60 signed-out sessions and gets 61 (the special); that is the planned change, covered by the tests needed line above. Nothing else fails
 - 2026-12-25 09:50 build: `format:check` also flags lib/auth/client-ip.ts and __tests__/unit/lib/admin/week.test.ts, which this feature doesn't touch and which were unformatted before it; left as they are (the test file can't be edited by the builder)
