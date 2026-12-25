@@ -1,6 +1,6 @@
 # Gallery page: checklist
 
-- [ ] 1. Photo files
+- [x] 1. Photo files
 - [ ] 2. One list of photos
 - [ ] 3. The lightbox
 - [ ] 4. The gallery page
