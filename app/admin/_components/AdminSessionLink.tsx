@@ -15,7 +15,7 @@ export function AdminSessionLink({ session, past }: { session: AdminWeekSession;
 	return (
 		<Link
 			href={adminSessionPath(session.id)}
-			className={`grid wrap-anywhere min-h-11 gap-1rounded-sm border border-border px-3 py-2.5 text-sm text-ink no-underline transition-colors hover:bg-brand-soft hover:text-ink ${past || session.cancelled ? "bg-surface-sunken" : "bg-surface-raised"}`}
+			className={`grid wrap-anywhere min-h-11 gap-1 rounded-sm border border-border px-3 py-2.5 text-sm text-ink no-underline transition-colors hover:bg-brand-soft hover:text-ink ${past || session.cancelled ? "bg-surface-sunken" : "bg-surface-raised"}`}
 		>
 			<span className="flex flex-wrap items-center gap-x-1.5 gap-y-1">
 				<b className="tabular-nums">{formatLondonTime(session.startsAt)}</b> {session.className}

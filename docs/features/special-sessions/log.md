@@ -24,3 +24,6 @@
 - 2026-12-25 10:03 tests: __tests__/unit/app/admin/specials.test.tsx "keeps the card's spacing and rounded corners" fails - app/admin/_components/AdminSessionLink.tsx has the class `gap-1rounded-sm` (a missing space), so every admin week card lost its gap and rounded corners; description.md only adds a Special badge to the card
 - 2026-12-25 10:19 gate: unit tests failed (fail streak 1)
 - 2026-12-25 10:19 gate: integration tests failed (fail streak 1)
+- 2026-12-25 10:19 fix: unit tests, __tests__/unit/app/admin/specials.test.tsx "keeps the card's spacing and rounded corners" - app/admin/_components/AdminSessionLink.tsx had `gap-1rounded-sm`; added the missing space, the test passes
+- 2026-12-25 10:19 tests needed: __tests__/integration/app/actions/booking-emails.test.ts (both failing tests pick the first session of the demo with findFirstOrThrow and no order, which is now the special "The Long Lie Down"; they expect "Senior Dog Gentle Stretch" - they should pick a regular session explicitly)
+- 2026-12-25 10:19 tests needed: __tests__/integration/app/actions/bookings.test.ts (bookSession and cancelBooking tests take the template from findFirstOrThrow with no order, which is now the special; they expect "Senior Dog Gentle Stretch" - they should pick a regular session explicitly)
