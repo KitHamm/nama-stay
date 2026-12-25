@@ -176,7 +176,7 @@ export function SpecialForm({ special, classTypes, instructors, dateRange, onDon
 					<>
 						<p className="text-sm text-ink-muted">{SPECIAL_LOCKED_HINT}</p>
 						{special ? (
-							<Link href={adminSessionPath(special.id)} className="text-sm font-semibold underline underline-offset-4">
+							<Link href={adminSessionPath(special.id)} className="inline-flex min-h-11 items-center text-sm font-semibold">
 								Go to the session page
 							</Link>
 						) : null}
