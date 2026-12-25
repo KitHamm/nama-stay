@@ -174,11 +174,17 @@ test.describe("gallery, signed out", () => {
 	});
 
 	// Headless Chromium hides scrollbars by default, so this needs a browser of its own to have one that takes up room.
-	test("does not shift sideways when the scrollbar goes", async ({ playwright, baseURL }, testInfo) => {
-		test.skip(isPhone(testInfo), "phones have no scrollbar that takes up room");
+	test("does not shift sideways when the scrollbar goes", async ({ playwright, baseURL }) => {
 		const browser = await playwright.chromium.launch({ ignoreDefaultArgs: ["--hide-scrollbars"] });
 		try {
-			const page = await browser.newPage({ baseURL, viewport: { width: 1280, height: 800 } });
+			// A desktop window in every project: phones have no scrollbar that takes up room.
+			const page = await browser.newPage({
+				baseURL,
+				viewport: { width: 1280, height: 800 },
+				isMobile: false,
+				hasTouch: false,
+				deviceScaleFactor: 1,
+			});
 			await page.goto("/gallery");
 			expect(await page.evaluate(() => window.innerWidth - document.documentElement.clientWidth)).toBeGreaterThan(0);
 			const headingX = () => page.evaluate(() => document.querySelector("h1")!.getBoundingClientRect().x);
@@ -213,9 +219,8 @@ test.describe("gallery, signed out", () => {
 		[375, 812],
 		[667, 375],
 	]) {
-		test(`fits every photo, caption and button at ${width}x${height}`, async ({ page }, testInfo) => {
-			// The sizes are a phone's, so one project is enough.
-			test.skip(!isPhone(testInfo), "phone sizes");
+		test(`fits every photo, caption and button at ${width}x${height}`, async ({ page }) => {
+			// A phone's sizes, set here so that they hold in every project.
 			await page.setViewportSize({ width, height });
 			await page.goto("/gallery");
 			await openPhoto(page, 1);
@@ -263,8 +268,8 @@ test.describe("gallery without JavaScript", () => {
 });
 
 test.describe("gallery links", () => {
-	test("the signed-out header stays on one line wherever it shows its links", async ({ page }, testInfo) => {
-		test.skip(isPhone(testInfo), "the header's links show from 1024px");
+	test("the signed-out header stays on one line wherever it shows its links", async ({ page }) => {
+		// The header's links show from 1024px, so each width is set here.
 		for (const width of [1024, 1100, 1280]) {
 			await page.setViewportSize({ width, height: 800 });
 			await page.goto("/");
