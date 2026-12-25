@@ -48,10 +48,10 @@ export default async function TimetablePage({ searchParams }: PageProps<"/timeta
 			<TimetableSummary text={summary} />
 			{specials.length > 0 ? (
 				<section aria-labelledby="special-sessions" className="mb-10">
-					<h2 id="special-sessions" className="mb-3.5 text-xl">
+					<h2 id="special-sessions" className="mb-3.5 border-b border-border pb-2 text-xl">
 						Special sessions
 					</h2>
-					<div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+					<div className="grid gap-3 md:grid-cols-2">
 						{specials.map((session) => (
 							<SessionCard
 								key={session.id}

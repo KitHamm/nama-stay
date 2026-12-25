@@ -53,3 +53,5 @@
 - 2026-12-25 11:57 build: feedback #13 - the same SpecialForm form block, already prettier-clean; no change was needed
 - 2026-12-25 11:57 build: feedback #14 - read from the code, not reproduced: a refused save reset the owner-attends checkbox in ClassTypeForm and the avatar radios in DogForm, because React restores an action form's checkboxes and radios to their mount-time state; both forms now submit through onSubmit and startTransition, as SpecialForm does. DogForm's text inputs were not affected
 - 2026-12-25 11:57 tests needed: feedback #14 - unit tests that a refused save keeps the owner-attends box in ClassTypeForm and the chosen avatar in DogForm
+- 2026-12-25 11:57 build: feedback #11 - the Special sessions heading has the day headings' border-b border-border pb-2
+- 2026-12-25 11:57 build: feedback #12 - the specials grid is md:grid-cols-2 with no xl:grid-cols-3
