@@ -1,6 +1,6 @@
 # Deployment
 
-Hosting follows the standards (§10): a standalone Next build run by PM2 behind nginx on the DigitalOcean droplet,
+Hosting follows `docs/standards/deployment.md`: a standalone Next build run by PM2 behind nginx on the DigitalOcean droplet,
 Postgres on the same box.
 
 - Public hostname: `nama-stay.kitmakesthings.com` (a subdomain app: no `www` block).
@@ -19,7 +19,10 @@ Postgres on the same box.
 ## One-time server set-up (done by Kit, not by tooling)
 
 1. `mkdir -p /var/www/nama-stay /var/www/nama-stay-db`, owned by the deploy user.
-2. Add the PM2 entry from `deploy/ecosystem.config.example.js` to the server's ecosystem file (unique `PORT`).
+2. Set up PM2 as the `deploy` user, following step 11 of `deploy/droplet-hardening.md`. The ecosystem file is
+   `~/ecosystem.config.js`, copied from `deploy/ecosystem.config.example.js` with a unique `PORT` and `cwd`
+   `/var/www/nama-stay/current`. The `KMT_LOG_ENDPOINT`, `KMT_LOG_SOURCE_ID` and `KMT_LOG_API_KEY` values go in
+   `env_production`. The first deploy starts the app. `npm run rollback:server` goes back to the previous release.
 3. Add the nginx vhost from `deploy/nginx-vhost.conf` for `nama-stay.kitmakesthings.com` and run
    `certbot -d nama-stay.kitmakesthings.com`.
 4. Create the Postgres role and database, then fill `scripts/.deploy.env` (`REMOTE`, `KEY`, `PROD_DATABASE_URL`).
@@ -29,3 +32,5 @@ Postgres on the same box.
    of Cloudflare's published ranges (https://www.cloudflare.com/ips/) and `real_ip_header CF-Connecting-IP;`. Without
    it `$remote_addr`, and so `X-Real-IP`, is Cloudflare's edge address, and every per-IP limit is shared by all
    visitors on that edge. Refresh the ranges when Cloudflare changes them.
+8. The health check and the nightly backup: the DigitalOcean uptime check on `/api/health` and the nightly backup are
+   steps 14 and 13 of `deploy/droplet-hardening.md`.
