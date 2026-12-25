@@ -196,6 +196,31 @@ describe("PhotoGallery and its lightbox", () => {
 			expect(opener(2)).toHaveFocus();
 		});
 
+		// A click event's detail is its click count. A real single click is 1.
+		it("closes on a single click on the backdrop", async () => {
+			await open(2);
+			fireEvent.click(dialog(), { detail: 1 });
+			expect(close).toHaveBeenCalledTimes(1);
+			expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+			expect(opener(2)).toHaveFocus();
+		});
+
+		// The first click of a double-click on a photo opens the dialog, so the later ones can land on its backdrop.
+		it.each([2, 3])("stays open on click %i of a multi-click that reaches the backdrop", async (detail) => {
+			await open(2);
+			fireEvent.click(dialog(), { detail });
+			expect(close).not.toHaveBeenCalled();
+			expectShowing(2);
+		});
+
+		it("still closes on a new single click after ignoring a double-click", async () => {
+			await open(2);
+			fireEvent.click(dialog(), { detail: 2 });
+			fireEvent.click(dialog(), { detail: 1 });
+			expect(close).toHaveBeenCalledTimes(1);
+			expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+		});
+
 		it("stays open on a click on the panel, the photo or the caption", async () => {
 			await open(2);
 			const shown = within(dialog());

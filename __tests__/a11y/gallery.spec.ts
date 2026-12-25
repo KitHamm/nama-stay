@@ -152,6 +152,22 @@ test.describe("gallery, signed out", () => {
 		await expect(photoButtons(page).nth(5)).toBeFocused();
 	});
 
+	test("stays open after a double-click on a photo where the backdrop will be", async ({ page }) => {
+		// Wide enough for the grid's outer edge to lie outside the viewer's panel.
+		await page.setViewportSize({ width: 1280, height: 800 });
+		await page.goto("/gallery");
+		const box = (await photoButtons(page).first().boundingBox())!;
+		const point = { x: box.x + 4, y: box.y + box.height / 2 };
+		await page.mouse.dblclick(point.x, point.y);
+		await expect(viewer(page)).toBeVisible();
+		await expect(viewer(page).getByText("1 of 12", { exact: true })).toBeVisible();
+		// Without this the second click would have missed the backdrop, and the test would prove nothing.
+		expect(await page.evaluate(({ x, y }) => document.elementFromPoint(x, y)?.tagName, point)).toBe("DIALOG");
+		// One click there, on its own, still closes it.
+		await page.mouse.click(point.x, point.y);
+		await expect(viewer(page)).toBeHidden();
+	});
+
 	test("holds the page still while open and leaves it where it was", async ({ page }) => {
 		await page.goto("/gallery");
 		const scrollY = () => page.evaluate(() => Math.round(window.scrollY));
