@@ -1,9 +1,9 @@
 {
-  "version": "0.47.2",
+  "version": "0.50.0",
   "migrated": "0.47.2",
   "files": {
     "docs/project-standards.md": {
-      "hash": "b10510f3cc9002de475c9df5bb7178283256ab106784cc6519bb56cb6c761f99",
+      "hash": "b3db4694fe3eb71dc2c9ba09ac1816c2db6a2547e0a9e837cc019a17557aa51f",
       "entry": "docs"
     },
     ".editorconfig": {
@@ -23,15 +23,15 @@
       "entry": "config"
     },
     "scripts/local-pr.sh": {
-      "hash": "012d6700f08a4be60b198e8cc2240d82562be9721cd1b9c03957e2a14c4f317f",
+      "hash": "eb39d5d279f98a07600cf060ee920f50c18e223fb97075df4e84a86c74fb8423",
       "entry": "pr-gate"
     },
     "scripts/release-check.sh": {
-      "hash": "6932c9bb995cb0266dc70fe9ed317821d912cab4d8e897e30d1ac69d4bb9926f",
+      "hash": "6026d1b7a40be235ed0de60cb15a25d9d02b3f53977f5dd7ee07eee9f5c2265b",
       "entry": "pr-gate"
     },
     "scripts/check-ui-tokens.mjs": {
-      "hash": "ee18b2c113681d42901ad62a6f7f1bdce22571bdde1683ef3397291d24a31ff2",
+      "hash": "39276d52912cc998d70723a860e4b24e9920c3dcab8543cf084ae9e1170f6a8b",
       "entry": "pr-gate"
     },
     "scripts/apply-rulesets.sh": {
@@ -59,28 +59,28 @@
       "entry": "pr-gate"
     },
     ".claude/release-review-checklist.md": {
-      "hash": "a877380345a1a098453a82bccc3f7bb409e9375a26f3dc9535fe3262cdce8fec",
+      "hash": "fe9f1039d0daf4f2e55c7fdbc452e287eb33b47aff7a63c1fb3c2514a908421d",
       "entry": "pr-gate"
     },
     "docs/branch-protection.md": {
-      "hash": "c8e725e32589ed4e0e0cc6b2875ffd1883992cc2774aaa91f45eb481d6edc21c",
+      "hash": "eb605ad4f973f0ae03b9c3104514646a5de2e0eb05ad15e0accad25dc94ce36a",
       "entry": "pr-gate"
     },
     "docs/project-kit-changelog.md": {
-      "hash": "33da9f3b68703ade3111b030ab573844589a060541192619ba77211de8df5052",
+      "hash": "dc0165ffe6c8f3a888ed68e17ec8fcbe0aa68277fad72f7fb7c8bbb593cbb38a",
       "entry": "changelog"
     },
     "scripts/_common.sh": {
-      "hash": "ab3f8882f0074f2bf4a7a0f9bdb690e7bd89b88684b2df939cad1e179106a753",
-      "entry": "app-scripts"
+      "hash": "a76f10da0f99d9cb6c30b28b491dcbed99b2726c85711a6a92454bbbe8c7120a",
+      "entry": "db-scripts"
     },
     "scripts/.deploy.env.example": {
-      "hash": "2dec18a3a476c160bf817e4d63569d1dce6fb33231d7dffdf279f4c60b279fae",
-      "entry": "app-scripts"
+      "hash": "1c55dc50ae0b7be3f764571b0257a2b6d12bb4d9677ee93edf39e610475d4fb1",
+      "entry": "db-scripts"
     },
     "scripts/README.md": {
-      "hash": "f226f9a02021bae484d81df3c81d556aba2ef31053a67df383f1fccf1cfb1a3b",
-      "entry": "app-scripts"
+      "hash": "a8b2facd5a444a2dc6bd13d462a89367794ebef470e148e698b80d372f32851d",
+      "entry": "db-scripts"
     },
     "scripts/_build-standalone.sh": {
       "hash": "fb781d9b62f6968bc6bea590e8fd04491411689c13a19c1e067327d88416630d",
@@ -91,7 +91,7 @@
       "entry": "app-scripts"
     },
     "scripts/build-standalone-deploy.sh": {
-      "hash": "c588239a677db1340b08057898ac4e5e3028c11bb7240248ff2bd3c5b9d493d5",
+      "hash": "f7a96897ac55a3027af403d6c0ba0f70c3974f861a4dbc06fdaffddc0edcb707",
       "entry": "app-scripts"
     },
     "scripts/_migrate.sh": {
@@ -111,15 +111,111 @@
       "entry": "docker"
     },
     "deploy/nginx-vhost.conf": {
-      "hash": "83b96d0ae0859bc3ab748a4c9d6655747c3da3a710227f686b874625fcf513dc",
+      "hash": "7241b79a6d93f7c0fe739c68466271fbfed6a9fd6b61930d5ca75c588a36c269",
       "entry": "server"
     },
     "deploy/ecosystem.config.example.js": {
-      "hash": "e96f7550acd409f22686cb95526f87ed0b95fc6b5b931379b98902ffa80dec43",
+      "hash": "91590ed8817a7917c84c750cfbe7174fcda5301830a8144b1433f95c065b4f02",
       "entry": "server"
     },
     "deploy/droplet-hardening.md": {
-      "hash": "7d9d07891b2109bd644077ea600bd264728e64f873187f6a434a7ab0d68e5a32",
+      "hash": "32d4b109d43c51922359672a4eafee864be6bb8845801a960c32dbcf659496d4",
+      "entry": "server"
+    },
+    "docs/standards/core.md": {
+      "hash": "31dd9dfc0c0f2a5797ccbf19b518f60b2718bd92a9b0840a752e6387f8e7d796",
+      "entry": "docs"
+    },
+    "docs/standards/nextjs.md": {
+      "hash": "034a38db894ce22e64b0172c1bd2cb59cd29a962eefb3e3f4600e44878f6fbb5",
+      "entry": "docs"
+    },
+    "docs/standards/server.md": {
+      "hash": "8a3c010298c6cb4fe1143b052fb0bca59fc81abe5e13791b0c113a78c8dd9333",
+      "entry": "docs"
+    },
+    "docs/standards/environment.md": {
+      "hash": "29ffbf7282f670330491c39ccf637124765bf043ea0889d784d6f750138c9e7e",
+      "entry": "docs"
+    },
+    "docs/standards/testing.md": {
+      "hash": "e5e41c6eadaa7d568afb0e7a50b7030879d0b45eb890541184c675603124f11a",
+      "entry": "docs"
+    },
+    "docs/standards/git.md": {
+      "hash": "ccab05dabae1a62c93b7b73cfa8ca2391abc8008a47edcc671733fa08a535a25",
+      "entry": "docs"
+    },
+    "docs/standards/pr-flow.md": {
+      "hash": "51781b7cdf013ef1b0be01c4a87d3677fe7a4ba4997361898bab833daededcfa",
+      "entry": "docs"
+    },
+    "docs/standards/deployment.md": {
+      "hash": "5b761a1c013352e2135809f1068c783461082ae62c4d9dcb029495de5d885670",
+      "entry": "docs"
+    },
+    "docs/standards/packages.md": {
+      "hash": "010b825e75be8d45a3c37d46f15a647dfd650b472a9e38ecc76f1e16277c17b8",
+      "entry": "docs"
+    },
+    "docs/standards/ui.md": {
+      "hash": "056e3b5b3f7d4cbb45e25600bdb09ee4923e2f8cbd14b3a6db73c2983f30ac2f",
+      "entry": "docs"
+    },
+    "docs/standards/docs.md": {
+      "hash": "7b66b7a24f333eb998b2f37e4482d4ac12361afdc2b004edf2563b85036f96b3",
+      "entry": "docs"
+    },
+    "docs/standards/new-project.md": {
+      "hash": "ae31b3c6ae8e875a987a70bb00d2d863f7dc61f476bf9f877413083270038532",
+      "entry": "docs"
+    },
+    "docs/standards/workflow.md": {
+      "hash": "157ab782c8d77e22db8219a380c4f02806f9b88eb064612b0560e5b2ef9a9139",
+      "entry": "docs"
+    },
+    "docs/standards/single-app.md": {
+      "hash": "fb6a630bf735543f274f2672a8733b4673083bb5f19eab016ee9b60d55988a85",
+      "entry": "docs"
+    },
+    "docs/standards/database.md": {
+      "hash": "46829755590c16a65985e6941a014e3a2736879c88dafb77e0aa5ae1b153bbf0",
+      "entry": "docs"
+    },
+    "docs/standards/auth.md": {
+      "hash": "54fca8efe1efbea584ec0e51d44d8c3a9d2302642c4498806fa03fb0de094a6f",
+      "entry": "docs"
+    },
+    "docs/standards/installable.md": {
+      "hash": "7548128b7ce85f79016f5ccbe8952191672c2d66d010fad40f7f9e14aa2edda3",
+      "entry": "docs"
+    },
+    "docs/standards/uploads.md": {
+      "hash": "5b88549248194330492a417c68b93d0eb6ae15be21de636e473661eef4ae9db3",
+      "entry": "docs"
+    },
+    "docs/standards/uploads-local.md": {
+      "hash": "aebd41613678beecebeaee5686c13fd8277d180e0ee25c4d75f0b97b9385d75b",
+      "entry": "docs"
+    },
+    "docs/standards/design.md": {
+      "hash": "c11cd12bb3f895b5ae3cd77f2fb86dda11ca7395610123676c1c6373bf3c4ce2",
+      "entry": "docs"
+    },
+    "docs/standards/seo.md": {
+      "hash": "bc42e8a2cad611335d923169bf5011473b4a7db385f7006b5b76493a61ae1556",
+      "entry": "docs"
+    },
+    "scripts/_server-release.sh": {
+      "hash": "65f130588c59fe262a9b9d2325847b74147362a463cee788e39848e7fc63925d",
+      "entry": "app-scripts"
+    },
+    "deploy/server-backup.sh": {
+      "hash": "8d394886115cac367e9226e2fe8d4a93762bbe773f1a2bd829b17635adce0210",
+      "entry": "server"
+    },
+    "deploy/server-backup.env.example": {
+      "hash": "8d57e1f18d0d253c74b43ba0afea916eae87ef302e74920346f9477df1bd1e28",
       "entry": "server"
     }
   },
@@ -128,5 +224,13 @@
   "appScripts": [
     "scripts"
   ],
-  "dbScripts": "scripts"
+  "dbScripts": "scripts",
+  "options": [
+    "database",
+    "auth",
+    "installable",
+    "uploads-local",
+    "design",
+    "seo"
+  ]
 }

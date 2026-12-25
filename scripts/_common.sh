@@ -48,7 +48,7 @@ open_ssh() {
     CONTROL_DIR="$(mktemp -d)"
     SSH="ssh -p $SSH_PORT -o StrictHostKeyChecking=accept-new -o ControlPath=$CONTROL_DIR/ctl"
     trap 'ssh -o ControlPath="$CONTROL_DIR/ctl" -O exit "$REMOTE" 2>/dev/null; rm -rf "$CONTROL_DIR"; $STARTED_AGENT && ssh-agent -k >/dev/null 2>&1' EXIT
-    $SSH -o ControlMaster=yes -o ControlPersist=120 -fN "$REMOTE"
+    $SSH -o ControlMaster=yes -o ControlPersist=600 -fN "$REMOTE"
 
     # nvm lives in the login user's home; load it so node/npm/pm2 are on PATH.
     NVM_INIT='export NVM_DIR=$HOME/.nvm; [ -s $NVM_DIR/nvm.sh ] && . $NVM_DIR/nvm.sh;'
