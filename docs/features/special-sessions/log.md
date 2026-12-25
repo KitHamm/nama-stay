@@ -29,3 +29,5 @@
 - 2026-12-25 10:19 tests needed: __tests__/integration/app/actions/bookings.test.ts (bookSession and cancelBooking tests take the template from findFirstOrThrow with no order, which is now the special; they expect "Senior Dog Gentle Stretch" - they should pick a regular session explicitly)
 - 2026-12-25 10:26 tests: tests needed about __tests__/integration/app/actions/booking-emails.test.ts (unordered findFirstOrThrow picked the special; pick a regular session explicitly) - done
 - 2026-12-25 10:26 tests: tests needed about __tests__/integration/app/actions/bookings.test.ts (bookSession and cancelBooking templates picked the special; pick a regular session explicitly) - done
+- 2026-12-25 10:41 review: code failed with 1 blocking (reviews/code-1.md)
+- 2026-12-25 10:41 review: ux failed with 1 blocking (reviews/ux-1.md)
