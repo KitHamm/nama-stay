@@ -10,7 +10,7 @@
         "passes": 1,
         "fails": 0,
         "failStreak": 0,
-        "currentlyPassed": true,
+        "currentlyPassed": false,
         "lastReviewedCommit": "849858b90760b860205f1f0b24b58b295ddb425d"
     },
     "ux": {
@@ -24,7 +24,7 @@
         "passes": 1,
         "fails": 0,
         "failStreak": 0,
-        "currentlyPassed": true,
+        "currentlyPassed": false,
         "lastReviewedCommit": "849858b90760b860205f1f0b24b58b295ddb425d"
     }
 }
