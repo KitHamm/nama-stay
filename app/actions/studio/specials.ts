@@ -204,6 +204,14 @@ export async function createSpecial(_prev: SpecialFormResponse | undefined, form
 	return ok(outcome.message);
 }
 
+/** Refreshes what a saved or removed special shows: the admin list, the account, and both of its session pages. */
+function revalidateSpecial(sessionId: string) {
+	revalidateStudio();
+	revalidatePath(ACCOUNT_PATH);
+	revalidatePath(adminSessionPath(sessionId));
+	revalidatePath(bookSessionPath(sessionId));
+}
+
 export async function updateSpecial(
 	sessionId: string,
 	_prev: SpecialFormResponse | undefined,
@@ -258,10 +266,7 @@ export async function updateSpecial(
 		return outcome.response;
 	}
 	log.info("Saved special", { userId, sessionId });
-	revalidateStudio();
-	revalidatePath(ACCOUNT_PATH);
-	revalidatePath(adminSessionPath(sessionId));
-	revalidatePath(bookSessionPath(sessionId));
+	revalidateSpecial(sessionId);
 	return ok(outcome.message);
 }
 
@@ -302,10 +307,7 @@ export async function updateSpecialText(
 		return outcome.response;
 	}
 	log.info("Saved special text", { userId, sessionId });
-	revalidateStudio();
-	revalidatePath(ACCOUNT_PATH);
-	revalidatePath(adminSessionPath(sessionId));
-	revalidatePath(bookSessionPath(sessionId));
+	revalidateSpecial(sessionId);
 	return ok(outcome.message);
 }
 
@@ -337,9 +339,6 @@ export async function removeSpecial(sessionId: string): Promise<ActionResponse> 
 		return outcome.response;
 	}
 	log.info("Removed special", { userId, sessionId });
-	revalidateStudio();
-	revalidatePath(ACCOUNT_PATH);
-	revalidatePath(adminSessionPath(sessionId));
-	revalidatePath(bookSessionPath(sessionId));
+	revalidateSpecial(sessionId);
 	return ok(outcome.message);
 }
