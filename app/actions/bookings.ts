@@ -20,6 +20,7 @@ import { sendOwnerEmail } from "@/lib/email/send-owner-email";
 import { isPrismaError, prisma } from "@/lib/prisma";
 import { spotsLeft } from "@/lib/studio/timetable";
 import { toError } from "@/lib/to-error";
+import { sessionName } from "@/lib/studio/session-name";
 import { HELD_SPOT_WHERE } from "@/lib/waitlist/waitlist-rules";
 import { sendWaitlistEmails } from "@/lib/waitlist/send-waitlist-emails";
 import { noWaitlistEvents, settleSession, type WaitlistEvents } from "@/lib/waitlist/settle-session";
@@ -80,6 +81,7 @@ export async function bookSession(
 					endsAt: true,
 					capacity: true,
 					cancelledAt: true,
+					title: true,
 					classType: { select: { name: true, ownerAttends: true } },
 					instructor: { select: { name: true } },
 				},
@@ -107,7 +109,7 @@ export async function bookSession(
 			return {
 				kind: "booked",
 				dogNames: dogs.map((dog) => dog.name),
-				className: classSession.classType.name,
+				className: sessionName(classSession),
 				ownerAttends: classSession.classType.ownerAttends,
 				instructorName: classSession.instructor.name,
 				startsAt: classSession.startsAt,
@@ -169,7 +171,7 @@ export async function cancelBooking(bookingId: string): Promise<ActionResponse> 
 			const booking = await tx.booking.findFirst({
 				where: { id: bookingId, demoSessionId, ownerUserId },
 				select: {
-					classSession: { select: { startsAt: true, cancelledAt: true, classType: { select: { name: true } } } },
+					classSession: { select: { startsAt: true, cancelledAt: true, title: true, classType: { select: { name: true } } } },
 					// Not filtered by removedAt: the email names every dog on the booking.
 					dogs: {
 						orderBy: [{ dog: { createdAt: "asc" } }, { dog: { id: "asc" } }],
@@ -192,7 +194,7 @@ export async function cancelBooking(bookingId: string): Promise<ActionResponse> 
 				? { kind: "already-cancelled" }
 				: {
 						kind: "cancelled",
-						className: booking.classSession.classType.name,
+						className: sessionName(booking.classSession),
 						startsAt: booking.classSession.startsAt,
 						dogNames: booking.dogs.map((row) => row.dog.name),
 					};

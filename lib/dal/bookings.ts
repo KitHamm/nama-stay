@@ -4,6 +4,7 @@ import { OWNER_DOG_SELECT, type OwnerDog } from "@/lib/dal/dogs";
 import { isRecordId } from "@/lib/bookings/booking-rules";
 import { addCalendarDays, londonDateOf, londonWallClockToUtc } from "@/lib/dates/london-time";
 import { prisma } from "@/lib/prisma";
+import { sessionName } from "@/lib/studio/session-name";
 import { spotsLeft, TIMETABLE_DAYS } from "@/lib/studio/timetable";
 import { HELD_SPOT_WHERE, ownerPlaceOf, type OwnerPlace, WAITLIST_ORDER } from "@/lib/waitlist/waitlist-rules";
 
@@ -147,6 +148,7 @@ export async function listOwnerWaitlist(now: Date): Promise<OwnerWaitlistEntry[]
 					id: true,
 					startsAt: true,
 					endsAt: true,
+					title: true,
 					classType: { select: { name: true, ownerAttends: true } },
 					// The line: only waiting dogs have a number, held spots are not in it.
 					waitlistEntries: { where: { holdExpiresAt: null }, orderBy: WAITLIST_ORDER, select: { id: true } },
@@ -166,7 +168,7 @@ export async function listOwnerWaitlist(now: Date): Promise<OwnerWaitlistEntry[]
 			sessionId: classSession.id,
 			startsAt: classSession.startsAt,
 			endsAt: classSession.endsAt,
-			className: classSession.classType.name,
+			className: sessionName(classSession),
 			ownerAttends: classSession.classType.ownerAttends,
 			dog: row.dog,
 			place: place.kind === "waiting" ? { kind: "waiting", number } : { kind: "held", until: place.until },
@@ -200,6 +202,7 @@ export async function listOwnerBookings(now: Date): Promise<{ upcoming: OwnerBoo
 					startsAt: true,
 					endsAt: true,
 					cancelledAt: true,
+					title: true,
 					classType: { select: { name: true, ownerAttends: true } },
 					instructor: { select: { name: true } },
 				},
@@ -212,7 +215,7 @@ export async function listOwnerBookings(now: Date): Promise<{ upcoming: OwnerBoo
 		id: row.id,
 		startsAt: row.classSession.startsAt,
 		endsAt: row.classSession.endsAt,
-		className: row.classSession.classType.name,
+		className: sessionName(row.classSession),
 		ownerAttends: row.classSession.classType.ownerAttends,
 		instructorName: row.classSession.instructor.name,
 		cancelled: Boolean(row.classSession.cancelledAt),

@@ -16,11 +16,12 @@ import {
 	SESSION_CANCEL_LIMIT_MESSAGE,
 	SESSION_CANCEL_STARTED_MESSAGE,
 } from "@/lib/admin/studio-rules";
-import { ADMIN_PATH, adminSessionPath } from "@/lib/admin/paths";
+import { ADMIN_CLASSES_PATH, ADMIN_PATH, adminSessionPath } from "@/lib/admin/paths";
 import { lockStudio } from "@/lib/admin/studio-locks";
 import { sessionCancelledEmail } from "@/lib/email/booking-emails";
 import { sendOwnerEmail } from "@/lib/email/send-owner-email";
 import { prisma } from "@/lib/prisma";
+import { sessionName } from "@/lib/studio/session-name";
 import { TIMETABLE_PATH } from "@/lib/studio/timetable";
 import { toError } from "@/lib/to-error";
 import { WAITLIST_ORDER } from "@/lib/waitlist/waitlist-rules";
@@ -68,6 +69,7 @@ export async function cancelSession(sessionId: string): Promise<ActionResponse> 
 				select: {
 					startsAt: true,
 					cancelledAt: true,
+					title: true,
 					classType: { select: { name: true } },
 					// The visitor's dogs only: a studio regular has no login, so there is nobody to write to.
 					bookingDogs: {
@@ -88,7 +90,7 @@ export async function cancelSession(sessionId: string): Promise<ActionResponse> 
 			await tx.waitlistEntry.deleteMany({ where: { classSessionId: sessionId, demoSessionId } });
 			return {
 				kind: "cancelled",
-				className: session.classType.name,
+				className: sessionName(session),
 				startsAt: session.startsAt,
 				// A demo has exactly one owner login, so the first row's owner is everyone's.
 				ownerUserId: session.bookingDogs[0]?.booking.ownerUserId ?? session.waitlistEntries[0]?.ownerUserId ?? null,
@@ -117,6 +119,8 @@ export async function cancelSession(sessionId: string): Promise<ActionResponse> 
 
 	// Whatever the outcome, so a stale page catches up.
 	revalidatePath(ADMIN_PATH);
+	// A cancelled special leaves the Special sessions tab.
+	revalidatePath(ADMIN_CLASSES_PATH);
 	revalidatePath(TIMETABLE_PATH);
 	revalidatePath(ACCOUNT_PATH);
 	revalidatePath(adminSessionPath(sessionId));

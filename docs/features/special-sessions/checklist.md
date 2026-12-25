@@ -1,7 +1,7 @@
 # Special sessions: checklist
 
 - [x] 1. Data model and migration
-- [ ] 2. Name every session through one helper
+- [x] 2. Name every session through one helper
 - [ ] 3. The seeded special
 - [ ] 4. Class type edits and other sessions leave specials alone
 - [ ] 5. The special session form rules and actions
