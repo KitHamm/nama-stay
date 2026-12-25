@@ -65,7 +65,8 @@ export async function listInstructors(): Promise<StudioInstructor[]> {
  * and, for a signed-in owner with a place in it, that place. `cancelled` is set only when the studio cancelled the session.
  */
 export type TimetableSession = UpcomingSession & {
-	slotSlug: string;
+	/** Null for a special session, which has no weekly slot. */
+	slotSlug: string | null;
 	bookedDogs: number;
 	ownerPlace?: OwnerPlace["kind"];
 	cancelled?: boolean;
@@ -113,7 +114,7 @@ export async function listUpcomingSessions(now: Date = new Date()): Promise<Time
 		const ownerPlace = strongestPlace(waitlistEntries, now);
 		return {
 			...session,
-			slotSlug: weeklySlot.slug,
+			slotSlug: weeklySlot?.slug ?? null,
 			bookedDogs: _count.bookingDogs + _count.waitlistEntries,
 			// Only set when there is one: the signed-out and signed-in objects must have the same keys.
 			...(ownerPlace ? { ownerPlace } : {}),

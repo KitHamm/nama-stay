@@ -1,2 +1,12 @@
 - 2026-12-25 09:30 kit: description agreed
 - 2026-12-25 09:37 spec: plan written
+- 2026-12-25 09:40 build: `prisma migrate dev --create-only` refuses to run non-interactively, so the migration SQL was written by hand as the plan gives it; `prisma migrate deploy` applied it and `migrate status` is up to date
+- 2026-12-25 09:40 tests needed: __tests__/integration/lib/studio/fill-plan.test.ts - weeklySlot and slotSlug can be null; the fill check and signed-in/out comparison must cover the special
+- 2026-12-25 09:40 tests needed: __tests__/integration/lib/studio/clone-template.test.ts - weeklySlot can be null; 76 sessions, 61 upcoming, 99 studio rows per demo
+- 2026-12-25 09:40 tests needed: __tests__/integration/lib/studio/past-week.test.ts - weeklySlot can be null; 61 upcoming
+- 2026-12-25 09:40 tests needed: __tests__/integration/lib/dal/bookings.test.ts - own.weeklySlot can be null
+- 2026-12-25 09:40 tests needed: __tests__/integration/app/actions/studio/sessions.test.ts - session.weeklySlotId can be null (the archived slot test)
+- 2026-12-25 09:40 tests needed: __tests__/integration/app/actions/studio/cancelled-sessions.test.ts - session.weeklySlotId can be null (the slot link test)
+- 2026-12-25 09:40 tests needed: __tests__/integration/lib/dal/studio.test.ts - 61 signed-out sessions
+- 2026-12-25 09:40 tests needed: __tests__/unit/lib/dal/studio.test.ts - 61 signed-out sessions; the special's capacity and length are its own
+- 2026-12-25 09:40 tests needed: __tests__/a11y/admin.spec.ts - the cancel test must book a session from the week, not the first Book link (now the special); /admin/classes has a third tab

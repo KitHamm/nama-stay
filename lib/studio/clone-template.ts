@@ -109,8 +109,9 @@ export async function createRegularsAndBookings(db: RegularsDb, demoSessionId: s
 	const bookings: { id: string; demoSessionId: string; classSessionId: string; createdAt: Date }[] = [];
 	const bookingDogs: { demoSessionId: string; bookingId: string; classSessionId: string; dogId: string }[] = [];
 	for (const session of sessions) {
-		const slotIndex = slotIndexBySlug.get(session.weeklySlot.slug);
-		if (slotIndex === undefined) throw new Error(`Regulars clone has no template slot ${session.weeklySlot.slug}`);
+		const slug = session.weeklySlot?.slug;
+		const slotIndex = slug === undefined ? undefined : slotIndexBySlug.get(slug);
+		if (slotIndex === undefined) throw new Error(`Regulars clone has no template slot ${slug}`);
 		const count = fillCount(session.capacity, STUDIO_TEMPLATE.weeklySlots[slotIndex].targetSpotsLeft);
 		for (const regular of regularsForSlot(slotIndex, count, regularDogIds.length)) {
 			const bookingId = randomUUID();

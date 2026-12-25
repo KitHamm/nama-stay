@@ -13,8 +13,11 @@ export function bookSlotPath(slotSlug: string, startsAt: Date): string {
 }
 
 /** Where a timetable card's Book goes: the session by id when signed in, otherwise sign-in and back to the slot link. */
-export function bookHref(session: { id: string; slotSlug: string; startsAt: Date }, signedIn: boolean): string {
-	return signedIn ? bookSessionPath(session.id) : signInPath("OWNER", bookSlotPath(session.slotSlug, session.startsAt));
+export function bookHref(session: { id: string; slotSlug: string | null; startsAt: Date }, signedIn: boolean): string {
+	if (signedIn) return bookSessionPath(session.id);
+	// Signed-out sessions come from the template, so one without a link is a broken template: fail loudly.
+	if (session.slotSlug === null) throw new Error(`Session ${session.id} has no signed-out link`);
+	return signInPath("OWNER", bookSlotPath(session.slotSlug, session.startsAt));
 }
 
 /**

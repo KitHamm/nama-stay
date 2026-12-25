@@ -189,15 +189,16 @@ model WeeklySlot {
   @@index([instructorId])
 }
 
-// One dated occurrence of a weekly slot. Generated once, when the demo session is created, for the next 28 days. It
-// snapshots its times, capacity and instructor, so editing the slot or class type later never silently moves or
+// One dated occurrence of a weekly slot, or a special session with no slot. Generated once, when the demo session is
+// created, for the next 28 days. It snapshots its times, capacity and instructor, so editing the slot or class type later never silently moves or
 // shrinks a session someone has booked (admin-timetable regenerates only upcoming unbooked sessions).
 model ClassSession {
   id            String       @id @default(cuid())
   demoSessionId String
   demoSession   DemoSession  @relation(fields: [demoSessionId], references: [id], onDelete: Cascade)
-  weeklySlotId  String
-  weeklySlot    WeeklySlot   @relation(fields: [weeklySlotId], references: [id], onDelete: NoAction)
+  // Null for a special session (special-sessions): a one-off with no weekly slot, which has a title instead.
+  weeklySlotId  String?
+  weeklySlot    WeeklySlot?  @relation(fields: [weeklySlotId], references: [id], onDelete: NoAction)
   classTypeId   String
   classType     ClassType    @relation(fields: [classTypeId], references: [id], onDelete: NoAction)
   instructorId  String
@@ -206,6 +207,14 @@ model ClassSession {
   startsAt      DateTime
   endsAt        DateTime
   capacity      Int
+  // A special session's own name, shown in place of the class type's. Set exactly when weeklySlotId is null: a check
+  // constraint in the special_sessions migration holds that, because Prisma can't express it.
+  title         String?
+  // A special session's optional plain-text note.
+  note          String?
+  // The template special this row was copied from ("long-lie-down"), so the signed-out Book link finds it whatever its date
+  // or title. Null for weekly sessions and for specials the admin adds.
+  templateSlug  String?
   // When the studio cancelled the whole session (admin-cancel-session). Null while it runs. The row is never deleted: the
   // next edit to its slot would generate the session again. Its bookings stay as a record and count as cancelled.
   cancelledAt   DateTime?
@@ -217,6 +226,8 @@ model ClassSession {
 
   // At most one session per slot per start time.
   @@unique([weeklySlotId, startsAt])
+  // Nulls are distinct in Postgres, so only template specials are held to one per demo.
+  @@unique([demoSessionId, templateSlug])
   // Upcoming sessions for one demo session, in time order.
   @@index([demoSessionId, startsAt])
   @@index([classTypeId])
