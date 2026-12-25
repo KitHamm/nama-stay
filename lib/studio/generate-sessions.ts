@@ -1,5 +1,5 @@
 import type { Weekday } from "@/lib/prisma";
-import { addCalendarDays, dayOfWeek, londonDateOf, londonWallClockToUtc } from "@/lib/dates/london-time";
+import { addCalendarDays, dayOfWeek, formatLondonTime, londonDateOf, londonWallClockToUtc } from "@/lib/dates/london-time";
 
 /** How far ahead sessions are generated, in days. A demo lives 24 hours, so they are never topped up. */
 export const SESSION_HORIZON_DAYS = 28;
@@ -79,6 +79,14 @@ export function generateOccurrences<S extends SlotForGeneration>(slots: readonly
 	}
 	// Array.prototype.sort is stable, so occurrences at the same time keep their slot order.
 	return occurrences.sort((a, b) => a.startsAt.getTime() - b.startsAt.getTime());
+}
+
+/**
+ * The last start in a demo's window: the London wall-clock minute of `windowStart`, SESSION_HORIZON_DAYS days later. The same
+ * bound generateOccurrences holds the weekly sessions to.
+ */
+export function sessionWindowEnd(windowStart: Date): Date {
+	return londonWallClockToUtc(addCalendarDays(londonDateOf(windowStart), SESSION_HORIZON_DAYS), formatLondonTime(windowStart));
 }
 
 /**

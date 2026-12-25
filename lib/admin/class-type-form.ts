@@ -15,13 +15,13 @@ const NAME_TOO_LONG = `Use ${CLASS_NAME_MAX} characters or fewer.`;
 const NAME_HAS_CONTROL = "The name can't contain line breaks or hidden characters.";
 const DESCRIPTION_REQUIRED = "Enter a description.";
 const TEXT_TOO_LONG = `Use ${CLASS_TEXT_MAX} characters or fewer.`;
-const TEXT_HAS_CONTROL = "Remove hidden characters from this text.";
+export const TEXT_HAS_CONTROL = "Remove hidden characters from this text.";
 const DURATION_RANGE = `Enter minutes from ${DURATION_MIN} to ${DURATION_MAX}, in steps of ${DURATION_STEP}.`;
 const CAPACITY_RANGE = `Enter a capacity from ${CAPACITY_MIN} to ${CAPACITY_MAX}.`;
 
 // Line breaks are normalised to \n before measuring (browsers send \r\n). \n is the only control character allowed in
 // the multi-line fields; the name allows none (as in contact-form).
-const MULTI_LINE_CONTROL = /^(?:\n|[^\p{Cc}])*$/u;
+export const MULTI_LINE_CONTROL = /^(?:\n|[^\p{Cc}])*$/u;
 
 function requiredText(required: string) {
 	return z
@@ -50,6 +50,18 @@ function wholeNumber(message: string) {
 		.regex(/^\d{1,3}$/, { error: message, abort: true })
 		.transform(Number);
 }
+
+/** A class type's length and capacity, the same limits for a special session's own. */
+export const durationField = wholeNumber(DURATION_RANGE).pipe(
+	z
+		.number()
+		.min(DURATION_MIN, { error: DURATION_RANGE })
+		.max(DURATION_MAX, { error: DURATION_RANGE })
+		.multipleOf(DURATION_STEP, { error: DURATION_RANGE }),
+);
+export const capacityField = wholeNumber(CAPACITY_RANGE).pipe(
+	z.number().min(CAPACITY_MIN, { error: CAPACITY_RANGE }).max(CAPACITY_MAX, { error: CAPACITY_RANGE }),
+);
 
 export const classTypeFormSchema = z.object({
 	name: z
