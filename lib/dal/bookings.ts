@@ -74,6 +74,16 @@ export async function findSessionIdBySlot(slotSlug: string, startsAt: Date): Pro
 	return session?.id ?? null;
 }
 
+/** Looked up by template special slug, for the signed-out link to a special (which names it, not its date). */
+export async function findSessionIdByTemplateSlug(templateSlug: string): Promise<string | null> {
+	const { demoSessionId } = await ownerScope();
+	const session = await prisma.classSession.findFirst({
+		where: { demoSessionId, templateSlug },
+		select: { id: true },
+	});
+	return session?.id ?? null;
+}
+
 export type BookingDogOption = OwnerDog & { alreadyBooked: boolean; place?: OwnerPlace };
 
 /**
