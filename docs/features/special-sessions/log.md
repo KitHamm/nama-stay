@@ -33,3 +33,5 @@
 - 2026-12-25 10:41 review: ux failed with 1 blocking (reviews/ux-1.md)
 - 2026-12-25 10:56 review: code failed with 1 blocking (reviews/code-2.md)
 - 2026-12-25 10:56 review: ux failed with 1 blocking (reviews/ux-2.md)
+- 2026-12-25 10:56 fix: code and ux reviews, SpecialForm.tsx refused save reset the Class and Instructor selects to the first option - the form submits through onSubmit with startTransition instead of form action, so React no longer resets it
+- 2026-12-25 10:56 tests needed: __tests__/unit/app/admin/specials.test.tsx (a test that both Class and Instructor selects keep their values after a refused save, as the code and ux reviews asked)

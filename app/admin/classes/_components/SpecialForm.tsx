@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useRef, useState } from "react";
+import { startTransition, useActionState, useEffect, useRef, useState } from "react";
 import { AlertBanner } from "@/components/ui/AlertBanner";
 import { Button } from "@/components/ui/Button";
 import { ErrorSummary } from "@/components/ui/ErrorSummary";
@@ -122,7 +122,16 @@ export function SpecialForm({ special, classTypes, instructors, dateRange, onDon
 			) : failure ? (
 				<AlertBanner ref={alertRef} focusable id="special-form-error" tone="error" title={failure.message} className="mb-6" />
 			) : null}
-			<form action={dispatch} noValidate className="grid gap-5">
+			{/* Not a form action: React resets an action form after every submit, refused ones included, and would show the first class and instructor. */}
+				<form
+					onSubmit={(event) => {
+						event.preventDefault();
+						const formData = new FormData(event.currentTarget);
+						startTransition(() => dispatch(formData));
+					}}
+					noValidate
+					className="grid gap-5"
+				>
 				<Field
 					id="special-title"
 					name="title"
