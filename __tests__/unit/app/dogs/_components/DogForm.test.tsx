@@ -165,6 +165,52 @@ describe("DogForm", () => {
 		expect((save.mock.calls[1][1] as FormData).get("avatar")).toBe("5");
 	});
 
+	// An early save reaches the action with values React never saw typed: set the DOM without firing change events.
+	it("keeps and sends the submitted fields when React never saw them typed, and the save is refused", async () => {
+		const save = renderAdd(vi.fn().mockResolvedValue(fieldError({ ageYears: "Enter a whole number from 0 to 30." })));
+		const name = screen.getByLabelText<HTMLInputElement>(/^Name/);
+		const breed = screen.getByLabelText<HTMLInputElement>(/^Breed/);
+		const age = screen.getByLabelText<HTMLInputElement>(/^Age in years/);
+		const notes = screen.getByLabelText<HTMLTextAreaElement>(/^Notes/);
+		name.value = " Rex ";
+		breed.value = "Lab";
+		age.value = "two";
+		notes.value = "Shy of hats.";
+		screen.getByRole<HTMLInputElement>("radio", { name: "Avatar 6" }).checked = true;
+
+		await userEvent.click(screen.getByRole("button", { name: "Add dog" }));
+		await screen.findByRole("alert");
+
+		expect(Object.fromEntries(save.mock.calls[0][1].entries())).toEqual({
+			name: " Rex ",
+			breed: "Lab",
+			ageYears: "two",
+			notes: "Shy of hats.",
+			avatar: "5",
+		});
+		expect(name).toHaveValue(" Rex ");
+		expect(breed).toHaveValue("Lab");
+		expect(age).toHaveValue("two");
+		expect(notes).toHaveValue("Shy of hats.");
+		expect(screen.getByRole("radio", { name: "Avatar 6" })).toBeChecked();
+	});
+
+	it("after a refused removal, a save shows the save button as busy, not Remove", async () => {
+		let finish: (value: DogFormResponse) => void = () => undefined;
+		const save = vi.fn().mockReturnValue(new Promise<DogFormResponse>((resolve) => (finish = resolve)));
+		const removeAction = vi.fn().mockResolvedValue(failure("We could not remove your dog.", "SERVER"));
+		renderEdit(save, removeAction);
+		await userEvent.click(screen.getByRole("button", { name: "Remove dog" }));
+		await userEvent.click(screen.getByRole("dialog").querySelectorAll("button")[1]);
+		await screen.findByText("We could not remove your dog.");
+
+		await userEvent.click(screen.getByRole("button", { name: "Save changes" }));
+		expect(await screen.findByRole("button", { name: "Saving…" })).toHaveAttribute("aria-busy", "true");
+		expect(screen.queryByRole("button", { name: "Removing…" })).not.toBeInTheDocument();
+		finish(failure("x", "SERVER"));
+		expect(await screen.findByRole("button", { name: "Save changes" })).not.toBeDisabled();
+	});
+
 	it("shows the busy label and aria-busy while saving, and disables the button", async () => {
 		let finish: (value: DogFormResponse) => void = () => undefined;
 		const save = vi.fn().mockReturnValue(new Promise<DogFormResponse>((resolve) => (finish = resolve)));

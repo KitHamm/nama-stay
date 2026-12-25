@@ -273,6 +273,15 @@ describe("the Special sessions tab", () => {
 		expect(within(dialog).getByRole("link", { name: "Go to the session page" })).toHaveAttribute("href", "/admin/sessions/s1");
 	});
 
+	it("gives the session page link a 44px touch target and no underline", async () => {
+		const user = userEvent.setup();
+		panel([special({ locked: true, bookedDogs: 1 })]);
+		const dialog = await openEdit(user);
+		const link = within(dialog).getByRole("link", { name: "Go to the session page" });
+		expect(link).toHaveClass("inline-flex", "min-h-11", "items-center");
+		expect(link).not.toHaveClass("underline");
+	});
+
 	it("has no session page link in the form of an unbooked special", async () => {
 		const user = userEvent.setup();
 		panel([special()]);

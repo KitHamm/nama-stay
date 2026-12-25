@@ -1,4 +1,4 @@
-Tests written up to: 1d4e3aa4d686c281c9d53648e62e84eb19e8b811
+Tests written up to: d6e697c4c3b833f2ae7c46266bd51a663b0fc64d
 
 ## Covered
 - All four special actions refuse signed out, owner and expired demo before any database work; another demo's special, class type or instructor behaves as missing; a weekly, made-up or malformed id is refused - `__tests__/integration/app/actions/studio/specials.test.ts` (integration)
@@ -27,6 +27,10 @@ Tests written up to: 1d4e3aa4d686c281c9d53648e62e84eb19e8b811
 - A refused save keeps the owner-attends box, ticked or unticked, and the chosen avatar, and saving again sends them (request 14) - `__tests__/unit/app/admin/classes/_components/ClassTypeForm.test.tsx`, `__tests__/unit/app/dogs/_components/DogForm.test.tsx` (unit)
 - The Special sessions heading's rule and the two-column grid (requests 11, 12) - `__tests__/unit/app/timetable/specials.test.tsx` (unit)
 - The form, heading, grid, link and limit message tests above fail against the code before round 1's fixes (`a24e30b`)
+- A dog saved before the page is ready (requests 15, 17, 18): no navigation and nothing in the URL, fields and avatar kept after a refused early save, a valid one adds the dog with one press - `__tests__/a11y/early-save.spec.ts` (browser; 4 passed on 2026-12-25, desktop and phone; not run against the code before the fix)
+- Fields that reach the save without React having seen them typed are sent and kept as they were; after a refused removal a save shows Saving, not Removing - `__tests__/unit/app/dogs/_components/DogForm.test.tsx` (unit)
+- The locked special's session page link has the 44px touch target and no underline (request 19) - `__tests__/unit/app/admin/specials.test.tsx` (unit)
+- The shared no-reset helper (request 16) - through the existing refused-save tests of all four forms, unchanged
 
 ## Existing tests changed on purpose
 The nine files in the plan's table: counts now include the special, `weeklySlot` can be null, and the a11y cancel test books a session from the week.
