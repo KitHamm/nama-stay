@@ -147,6 +147,24 @@ describe("DogForm", () => {
 		expect(screen.getByLabelText(/^Name/)).toHaveValue("Rex");
 	});
 
+	it.each([
+		["field errors", fieldError({ name: "Use 30 characters or fewer." })],
+		["a failure message", failure("We could not save your dog. Try again in a moment.", "SERVER")],
+	])("keeps the chosen avatar after a save refused with %s, and sends it again", async (_, refusal) => {
+		const save = vi.fn().mockResolvedValue(refusal);
+		renderEdit(save);
+		await userEvent.click(screen.getByRole("radio", { name: "Avatar 6" }));
+		await userEvent.click(screen.getByRole("button", { name: "Save changes" }));
+		await screen.findByRole("alert");
+
+		expect(screen.getByRole("radio", { name: "Avatar 6" })).toBeChecked();
+		expect(screen.getByRole("radio", { name: "Avatar 4" })).not.toBeChecked();
+
+		await userEvent.click(screen.getByRole("button", { name: "Save changes" }));
+		await waitFor(() => expect(save).toHaveBeenCalledTimes(2));
+		expect((save.mock.calls[1][1] as FormData).get("avatar")).toBe("5");
+	});
+
 	it("shows the busy label and aria-busy while saving, and disables the button", async () => {
 		let finish: (value: DogFormResponse) => void = () => undefined;
 		const save = vi.fn().mockReturnValue(new Promise<DogFormResponse>((resolve) => (finish = resolve)));

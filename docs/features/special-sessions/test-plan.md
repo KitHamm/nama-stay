@@ -1,4 +1,4 @@
-Tests written up to: 2a578872b3aef4fb5a3f9c70a80356efb9e26261
+Tests written up to: 1d4e3aa4d686c281c9d53648e62e84eb19e8b811
 
 ## Covered
 - All four special actions refuse signed out, owner and expired demo before any database work; another demo's special, class type or instructor behaves as missing; a weekly, made-up or malformed id is refused - `__tests__/integration/app/actions/studio/specials.test.ts` (integration)
@@ -21,6 +21,12 @@ Tests written up to: 2a578872b3aef4fb5a3f9c70a80356efb9e26261
 - Seeded special's Sunday 8 to 14 days ahead for every weekday and both clock changes, its details, links and naming helpers - `__tests__/unit/lib/studio/special-sessions.test.ts`, `__tests__/unit/lib/dal/studio.test.ts` (unit)
 - The seeded special in a new demo, 5 regulars and 3 spots, same signed in and out, deleted with the demo - `__tests__/integration/lib/studio/fill-plan.test.ts`, `clone-template.test.ts` (integration)
 - Accessibility of the third tab, both dialogs, the timetable section and a special's booking page - `__tests__/a11y/admin.spec.ts` (a11y; 12 passed on 2026-12-25)
+- A successful change, title and note change and removal each refresh the lists, the account and both session pages (request 3) - `__tests__/integration/app/actions/studio/specials.test.ts` (integration)
+- The title field's limit, the session page link on a locked special only, and the limit message at 6 upcoming but not 5 (requests 2, 8, 9) - `__tests__/unit/app/admin/specials.test.tsx` (unit)
+- A refused save keeps the weekly slot form's Day, Class and Instructor, on add and edit (requests 5, 10) - `__tests__/unit/app/admin/classes/_components/SlotForm.test.tsx` (unit)
+- A refused save keeps the owner-attends box, ticked or unticked, and the chosen avatar, and saving again sends them (request 14) - `__tests__/unit/app/admin/classes/_components/ClassTypeForm.test.tsx`, `__tests__/unit/app/dogs/_components/DogForm.test.tsx` (unit)
+- The Special sessions heading's rule and the two-column grid (requests 11, 12) - `__tests__/unit/app/timetable/specials.test.tsx` (unit)
+- The form, heading, grid, link and limit message tests above fail against the code before round 1's fixes (`a24e30b`)
 
 ## Existing tests changed on purpose
 The nine files in the plan's table: counts now include the special, `weeklySlot` can be null, and the a11y cancel test books a session from the week.
@@ -28,7 +34,7 @@ The nine files in the plan's table: counts now include the special, `weeklySlot`
 `__tests__/integration/app/actions/bookings.test.ts` and `booking-emails.test.ts`: their setup took any session of the demo, which could be the special; it now takes a weekly Senior Dog Gentle Stretch session. No assertion changed.
 
 ## Not covered
-- Feedback round 1 requests other than 7 - not built yet (unticked); 5 and 14 ask for tests of their own when built
+- Feedback requests 1, 6 and 13 (comment placement and formatting) - no behaviour to test; request 4 is a refactor covered by the signed-out DAL tests
 - That a real browser's modal makes the page inert, and the server refresh arriving with the action's result - jsdom models neither; the tests check the dialog is closed before focus moves, and remove the row by re-rendering
 - Emails already sent keep their old title - stored text in the demo inbox that no code rewrites
 - `?tab=specials` opening the third tab, and focus moving to the error summary or notice - not tested at this layer

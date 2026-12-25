@@ -85,6 +85,19 @@ describe("the timetable's special sessions", () => {
 		expect(section().compareDocumentPosition(today) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
 	});
 
+	it("rules off the Special sessions heading like a day heading", async () => {
+		await renderPage();
+		const heading = screen.getByRole("heading", { level: 2, name: "Special sessions" });
+		expect(heading).toHaveClass("border-b", "border-border", "pb-2");
+	});
+
+	it("lays the specials out in two columns from md, never three", async () => {
+		await renderPage();
+		const grid = within(section()).getAllByRole("article")[0].parentElement;
+		expect(grid).toHaveClass("md:grid-cols-2");
+		expect(grid?.className).not.toContain("grid-cols-3");
+	});
+
 	it("also puts a special in the next seven days on its day, marked Special, without its note", async () => {
 		await renderPage();
 		const day = screen.getByRole("region", { name: /Monday/ });

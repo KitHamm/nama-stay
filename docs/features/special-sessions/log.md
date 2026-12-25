@@ -55,3 +55,5 @@
 - 2026-12-25 11:57 tests needed: feedback #14 - unit tests that a refused save keeps the owner-attends box in ClassTypeForm and the chosen avatar in DogForm
 - 2026-12-25 11:57 build: feedback #11 - the Special sessions heading has the day headings' border-b border-border pb-2
 - 2026-12-25 11:57 build: feedback #12 - the specials grid is md:grid-cols-2 with no xl:grid-cols-3
+- 2026-12-25 12:01 tests: tests needed about feedback #5 (the weekly slot form keeps Day, Class and Instructor after a refused save) - done
+- 2026-12-25 12:01 tests: tests needed about feedback #14 (a refused save keeps the owner-attends box in ClassTypeForm and the chosen avatar in DogForm) - done

@@ -259,6 +259,39 @@ describe("the Special sessions tab", () => {
 		expect(updateSpecial).not.toHaveBeenCalled();
 	});
 
+	it("limits the title field to the same length the action accepts", async () => {
+		const user = userEvent.setup();
+		panel([]);
+		const dialog = await openAdd(user);
+		expect(within(dialog).getByLabelText(/^Title/)).toHaveAttribute("maxlength", "60");
+	});
+
+	it("links to the session page from a locked special's form", async () => {
+		const user = userEvent.setup();
+		panel([special({ locked: true, bookedDogs: 1 })]);
+		const dialog = await openEdit(user);
+		expect(within(dialog).getByRole("link", { name: "Go to the session page" })).toHaveAttribute("href", "/admin/sessions/s1");
+	});
+
+	it("has no session page link in the form of an unbooked special", async () => {
+		const user = userEvent.setup();
+		panel([special()]);
+		const dialog = await openEdit(user);
+		expect(within(dialog).queryByRole("link", { name: "Go to the session page" })).not.toBeInTheDocument();
+	});
+
+	it.each([
+		[5, false],
+		[6, true],
+	])("with %i upcoming specials, says the limit is reached before the form is filled in: %s", (count, shown) => {
+		panel(Array.from({ length: count }, (_, index) => special({ id: `s${index}`, title: `Special ${index}` })));
+		const message = screen.queryByText("You can have up to 6 upcoming special sessions. Remove or cancel one to add another.");
+		if (shown) expect(message).toBeInTheDocument();
+		else expect(message).not.toBeInTheDocument();
+		// The action is still the real check, so the button stays.
+		expect(screen.getByRole("button", { name: "Add special session" })).toBeEnabled();
+	});
+
 	describe("when a change or removal is refused", () => {
 		const tree = (specials: AdminSpecial[]) => (
 			<AdminNoticeProvider>

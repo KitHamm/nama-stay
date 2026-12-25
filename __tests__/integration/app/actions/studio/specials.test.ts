@@ -194,6 +194,19 @@ describe("special session actions against the database", () => {
 			expect(revalidatePath).toHaveBeenCalledWith("/timetable");
 		});
 
+		it.each([
+			["a change", (id: string) => edit(id, { capacity: "7" })],
+			["a title and note change", (id: string) => editText(id, { title: "Renamed", note: "" })],
+			["a removal", (id: string) => removeSpecial(id)],
+		])("refreshes the lists, the account and both session pages after %s", async (_what, change) => {
+			const special = await added();
+			revalidatePath.mockClear();
+			expect(await change(special.id)).toMatchObject({ ok: true });
+			for (const path of ["/admin/classes", "/timetable", "/account", `/admin/sessions/${special.id}`, `/book/${special.id}`]) {
+				expect(revalidatePath).toHaveBeenCalledWith(path);
+			}
+		});
+
 		it("accepts a 60 character title and a 300 character note, trimmed", async () => {
 			const result = await add({ title: `  ${"t".repeat(60)}  `, note: "n".repeat(300) });
 			expect(result).toMatchObject({ ok: true });
