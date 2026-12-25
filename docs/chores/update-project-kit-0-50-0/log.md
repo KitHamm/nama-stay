@@ -3,3 +3,4 @@
 - 2026-12-25 20:43 kit: step 9 done by hand (0eafc98): --if-present removed from the test steps and STEPS_MAIN set
 - 2026-12-25 20:43 kit: picked up 1 commit of Kit's own work (0eafc98..0eafc98)
 - 2026-12-25 20:44 build: step 10 done: changelog run and --done recorded 0.50.0 in .project-kit.json; both Verify checks pass (STEPS_MAIN lists lint and test steps before release checks, no unscoped revalidateTag calls, standards/core.md and Fix the cause present). The 0.48.0 and 0.49.0 migrate steps were covered by chore steps 1-2 and 0.50.0 steps 1, 2, 4, 5, 6, 8 and 9 by hand or by the chore; step 7 (PM2_USE_SUDO) is not needed per the chore. Kit may still want to update the comment in scripts/pr-gate.config.sh (lines 27-30) that says the main tier does not re-run STEPS_CHECKS.
+- 2026-12-25 20:53 review: security failed with 1 blocking (reviews/security-1.md)
