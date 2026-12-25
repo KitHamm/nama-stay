@@ -520,9 +520,8 @@ The actions:
   `countsAsBooked`; delete the row; answer `specialRemovedMessage(special.title ?? "")`.
 
 After a success: `revalidateStudio()`, and for update and remove also `revalidatePath` of `ACCOUNT_PATH`,
-`adminSessionPath(sessionId)` and `bookSessionPath(sessionId)`. After a refusal, call `revalidateStudio()` only when the reason is
-`"booked"`, so the open form switches to title and note. Don't revalidate for the others: the row would leave the table and take
-the open dialog and its message with it.
+`adminSessionPath(sessionId)` and `bookSessionPath(sessionId)`. After a refusal, see step 12: Kit asked in review for every refusal
+to refresh the list, which replaces the "only when booked" rule first built here.
 
 Done when: checks pass.
 
@@ -608,13 +607,13 @@ Directly after `<TimetableSummary>`, whatever the week shows (so it also sits ab
 		<h2 id="special-sessions" className="mb-3.5 text-xl">
 			Special sessions
 		</h2>
-		<div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">{/* a SessionCard per special */}</div>
+		<div className="grid gap-3 md:grid-cols-2">{/* a SessionCard per special */}</div>
 	</section>
 ) : null}
 ```
 
 Each card gets the props the week's cards get, plus `detailed` and `dayLabel={shortDateLabel(londonDateOf(session.startsAt))}`.
-One column at 375px, two from `md`, three from `xl`.
+One column at 375px, two from `md` up (Kit's choice in review, `feedback.md` request 12; first built with three from `xl`).
 
 Done when: checks pass; signed out, `/timetable` shows The Long Lie Down above the week with its date, note, Special badge and 3
 spots left, and Book leads through sign-in to its page; the Doga filter hides the section.
@@ -748,6 +747,112 @@ Then run `npm run test:silent`. The only failures should be in tests listed in t
 
 Done when: checks and `npm run format:check` pass.
 
+### 12. A refused change or removal refreshes the list and keeps its message
+Files: `app/actions/studio/specials.ts`, `lib/admin/studio-rules.ts`, `app/admin/classes/_components/SpecialEditor.tsx`,
+`app/admin/classes/_components/SpecialForm.tsx`, `app/admin/classes/_components/RemoveSpecialButton.tsx`, `docs/data-model.md`
+(change)
+
+Builds request 7 in `feedback.md` (tick it with this step). The other requests need no plan step: build them from `feedback.md`.
+
+Once the list refreshes, a special that is gone, started or cancelled leaves the table and takes its open dialog with it, so its
+message goes to the admin notice above the tabs. A booked special stays in the table, so its dialog stays open and shows the
+message.
+
+**`specials.ts`:** in `updateSpecial`, `updateSpecialText` and `removeSpecial`, the `if (!outcome.ok)` block calls
+`revalidateStudio()` for every reason, between the `log.warn` and the `return`. In `updateSpecial` this replaces the
+`if (outcome.reason === "booked")` line and its comment. Put this comment above the call in `updateSpecial` only:
+
+```ts
+// The list the admin acted on is out of date: refresh it, so a special that is gone, started or cancelled leaves it and an
+// open form for one that is now booked switches to title and note only.
+```
+
+`createSpecial`, invalid fields (`errForm`), a malformed id and the `catch` blocks stay as they are.
+
+**`studio-rules.ts`**, after `SPECIAL_BOOKED_REMOVE_MESSAGE`:
+
+```ts
+const SPECIAL_LEFT_LIST_MESSAGES: readonly string[] = [SPECIAL_GONE_MESSAGE, SPECIAL_STARTED_MESSAGE, SPECIAL_CANCELLED_MESSAGE];
+
+/**
+ * Whether a refusal means the special has left the Special sessions list. Its edit dialog goes with its row, so the message has
+ * to be shown outside the dialog.
+ */
+export function specialLeftList(message: string): boolean {
+	return SPECIAL_LEFT_LIST_MESSAGES.includes(message);
+}
+```
+
+**`SpecialEditor.tsx`:** import `flushSync` from `react-dom` and pass the form
+`onDone={closeDialog}`:
+
+```tsx
+// Closed at once, not batched with the notice that follows: the page behind an open modal is inert, so the notice couldn't
+// take focus. Does nothing when the row, and this editor with it, has already gone.
+function closeDialog() {
+	flushSync(() => setOpen(false));
+}
+```
+
+`Dialog`'s own `onClose` keeps `() => setOpen(false)`: it runs inside the dialog's effect, where `flushSync` isn't allowed.
+
+**`SpecialForm.tsx`:**
+
+- Import `specialLeftList`. Add, before `useActionState`:
+
+  ```tsx
+  // A removal refused because a dog is in. The dialog stays open and shows it in place of the last save's errors.
+  const [removeRefusal, setRemoveRefusal] = useState<string | null>(null);
+  ```
+- The first line of the `useActionState` callback, before the first `await`, is `setRemoveRefusal(null);`, so a new save's result
+  replaces the message. Change nothing in how the form submits.
+- In the same callback, extend the result handling:
+
+  ```tsx
+  if (result.ok) {
+  	showNotice("success", result.message);
+  	onDone();
+  } else if (specialLeftList(result.message)) {
+  	// The refreshed list no longer has this row, so the message is shown on the page. Close first, so it can take focus.
+  	onDone();
+  	showNotice("error", result.message, { focus: true });
+  }
+  return result;
+  ```
+- After `failure`, add `const alertMessage = removeRefusal ?? failure?.message;`. The error area becomes: the `ErrorSummary` when
+  `!removeRefusal && fieldErrors.length > 0`, else the `AlertBanner` with `title={alertMessage}` when `alertMessage` is set, else
+  `null`. The banner's other props don't change.
+- Under the existing focus effect, add a second one:
+
+  ```tsx
+  useEffect(() => {
+  	if (removeRefusal) alertRef.current?.focus();
+  }, [removeRefusal]);
+  ```
+- Pass `onBooked={setRemoveRefusal}` to `RemoveSpecialButton`.
+
+**`RemoveSpecialButton.tsx`:** add the prop `onBooked: (message: string) => void`, import `SPECIAL_BOOKED_REMOVE_MESSAGE`, and in
+`onConfirm`, directly after the `await`:
+
+```tsx
+if (!result.ok && result.message === SPECIAL_BOOKED_REMOVE_MESSAGE) {
+	// The special is still in the list: its form stays open, now with title and note only, and shows why.
+	onBooked(result.message);
+	return;
+}
+```
+
+Every other result closes the dialog and shows the notice, as now. Update the component's comment: "The result closes the dialog
+and shows as a notice that takes focus, except when a dog is booked, held or waiting: then the form stays open and shows it."
+
+**`data-model.md`**, Special sessions, at the end of the "Before a dog is booked" bullet: "Every refused change or removal
+refreshes the admin's list."
+
+Done when: checks pass. With a special's edit dialog open in one tab: cancel it in another tab, then Save, and the dialog closes,
+the row is gone and "This special session was cancelled, so it can't be changed." shows above the tabs with focus. Book a dog into
+another as the owner, then Remove, and the dialog stays open with title and note only, shows the "can't be removed" message with
+focus, and the row's booked count is up to date.
+
 ## Behaviour the tests must cover
 
 Fix the tests in the table under "Existing tests this plan changes on purpose" first.
@@ -792,6 +897,12 @@ without specials, singular and plural.
 **Tab and form:** contents, order and empty state; picking a class fills length and capacity; the locked form; the error summary;
 submit disabled while pending. **Accessibility:** the third tab, its dialog, the timetable section and a special's booking page.
 
+**Refusals (step 12):** update, text update and remove each revalidate `/admin/classes` when refused as gone, started or cancelled;
+update also when booked or refused on a field (a clash, say), and remove when booked. In the form, a save or removal refused as
+gone, started or cancelled closes the dialog and shows the message as a notice with focus, also when the row has already gone from
+the list. A booked refusal, of a save or a removal, keeps the dialog open with the message in it, and the form switches to title
+and note when the list refreshes. A save after a refused removal replaces its message. Any other refused save keeps the dialog open.
+
 ## Out of scope
 
 As in `description.md`: specials without a class type, repeating or copying one, moving a booked one, emailing owners about edits,
@@ -807,5 +918,8 @@ a loading skeleton for the section.
 - The note keeps its line breaks, as the other multi-line fields do.
 - "Booked, held or waiting" counts a lapsed hold until the five-minute job ends it, as slot edits already do.
 - The add form starts at 09:30 with no date chosen. The booking page's small heading reads "Special session" instead of "Class".
+- "Every refusal" in request 7 means every refusal decided against the saved special. Invalid fields, a malformed id and a server
+  error don't refresh the list: nothing was learned about it.
+- Request 7's "a booked refusal keeps the dialog open" covers a refused removal too, which used to close it and show a notice.
 - An edit to an unbooked special repeats every check, so if a weekly slot has since moved onto its time, even a title change is refused
   until the clash is resolved.
