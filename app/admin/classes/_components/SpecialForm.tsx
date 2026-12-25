@@ -10,7 +10,7 @@ import { TextArea } from "@/components/ui/TextArea";
 import { useAdminNotice } from "@/app/admin/_components/AdminNotice";
 import { RemoveSpecialButton } from "@/app/admin/classes/_components/RemoveSpecialButton";
 import { createSpecial, updateSpecial, updateSpecialText } from "@/app/actions/studio/specials";
-import { EARLIEST_START, LATEST_START, SLOT_NO_CLASS_TYPE_MESSAGE, SPECIAL_LOCKED_HINT } from "@/lib/admin/studio-rules";
+import { EARLIEST_START, LATEST_START, SLOT_NO_CLASS_TYPE_MESSAGE, SPECIAL_LOCKED_HINT, specialLeftList } from "@/lib/admin/studio-rules";
 import type { SpecialFormResponse } from "@/lib/admin/special-form";
 import type { AdminSpecial } from "@/lib/dal/admin";
 import { calendarDateKey, formatLondonTime, londonDateOf } from "@/lib/dates/london-time";
@@ -65,7 +65,10 @@ export function SpecialForm({ special, classTypes, instructors, dateRange, onDon
 	);
 	// Read from the prop on every render, so the form follows a booking that lands while it is open.
 	const locked = special?.locked ?? false;
+	// A removal refused because a dog is in. The dialog stays open and shows it in place of the last save's errors.
+	const [removeRefusal, setRemoveRefusal] = useState<string | null>(null);
 	const [state, dispatch, pending] = useActionState<SpecialFormResponse | undefined, FormData>(async (previous, formData) => {
+		setRemoveRefusal(null);
 		const result = !special
 			? await createSpecial(previous, formData)
 			: locked
@@ -75,6 +78,10 @@ export function SpecialForm({ special, classTypes, instructors, dateRange, onDon
 		if (result.ok) {
 			showNotice("success", result.message);
 			onDone();
+		} else if (specialLeftList(result.message)) {
+			// The refreshed list no longer has this row, so the message is shown on the page. Close first, so it can take focus.
+			onDone();
+			showNotice("error", result.message, { focus: true });
 		}
 		return result;
 	}, undefined);
@@ -95,9 +102,13 @@ export function SpecialForm({ special, classTypes, instructors, dateRange, onDon
 	].filter((entry) => entry !== null);
 	// A failure with no field errors (cap, gone, started, booked, server, expired) is shown as an alert instead.
 	const failure = state && !state.ok && fieldErrors.length === 0 ? state : null;
+	const alertMessage = removeRefusal ?? failure?.message;
 	useEffect(() => {
 		if (state && !state.ok) alertRef.current?.focus();
 	}, [state]);
+	useEffect(() => {
+		if (removeRefusal) alertRef.current?.focus();
+	}, [removeRefusal]);
 
 	function update<K extends keyof SpecialFormValues>(key: K, value: SpecialFormValues[K]) {
 		setValues((current) => ({ ...current, [key]: value }));
@@ -115,23 +126,23 @@ export function SpecialForm({ special, classTypes, instructors, dateRange, onDon
 
 	return (
 		<>
-			{fieldErrors.length > 0 ? (
+			{!removeRefusal && fieldErrors.length > 0 ? (
 				<div className="mb-6">
 					<ErrorSummary ref={alertRef} errors={fieldErrors} />
 				</div>
-			) : failure ? (
-				<AlertBanner ref={alertRef} focusable id="special-form-error" tone="error" title={failure.message} className="mb-6" />
+			) : alertMessage ? (
+				<AlertBanner ref={alertRef} focusable id="special-form-error" tone="error" title={alertMessage} className="mb-6" />
 			) : null}
 			{/* Not a form action: React resets an action form after every submit, refused ones included, and would show the first class and instructor. */}
-				<form
-					onSubmit={(event) => {
-						event.preventDefault();
-						const formData = new FormData(event.currentTarget);
-						startTransition(() => dispatch(formData));
-					}}
-					noValidate
-					className="grid gap-5"
-				>
+			<form
+				onSubmit={(event) => {
+					event.preventDefault();
+					const formData = new FormData(event.currentTarget);
+					startTransition(() => dispatch(formData));
+				}}
+				noValidate
+				className="grid gap-5"
+			>
 				<Field
 					id="special-title"
 					name="title"
@@ -245,7 +256,9 @@ export function SpecialForm({ special, classTypes, instructors, dateRange, onDon
 					<Button type="button" variant="quiet" onClick={onDone}>
 						Cancel
 					</Button>
-					{special && !locked ? <RemoveSpecialButton id={special.id} title={special.title} onDone={onDone} /> : null}
+					{special && !locked ? (
+						<RemoveSpecialButton id={special.id} title={special.title} onDone={onDone} onBooked={setRemoveRefusal} />
+					) : null}
 				</div>
 			</form>
 		</>

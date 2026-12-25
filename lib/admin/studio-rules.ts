@@ -76,6 +76,16 @@ export function specialClashMessage(instructorName: string, sessionTitle: string
 export function specialRemovedMessage(title: string): string {
 	return `${title} has been removed.`;
 }
+
+const SPECIAL_LEFT_LIST_MESSAGES: readonly string[] = [SPECIAL_GONE_MESSAGE, SPECIAL_STARTED_MESSAGE, SPECIAL_CANCELLED_MESSAGE];
+
+/**
+ * Whether a refusal means the special has left the Special sessions list. Its edit dialog goes with its row, so the message has
+ * to be shown outside the dialog.
+ */
+export function specialLeftList(message: string): boolean {
+	return SPECIAL_LEFT_LIST_MESSAGES.includes(message);
+}
 export const CLASS_TYPE_ADDED_MESSAGE = "Class type added.";
 export const CLASS_TYPE_SAVED_MESSAGE = "Class type saved.";
 export const ATTENDANCE_NOT_OPEN_MESSAGE = "Attendance opens when the session starts.";

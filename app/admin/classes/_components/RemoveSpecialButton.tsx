@@ -4,12 +4,23 @@ import { useTransition } from "react";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { useAdminNotice } from "@/app/admin/_components/AdminNotice";
 import { removeSpecial } from "@/app/actions/studio/specials";
+import { SPECIAL_BOOKED_REMOVE_MESSAGE } from "@/lib/admin/studio-rules";
 
 /**
  * Remove an unbooked special from its edit dialog, behind a confirmation. The result closes the dialog and shows as a notice
- * that takes focus.
+ * that takes focus, except when a dog is booked, held or waiting: then the form stays open and shows it.
  */
-export function RemoveSpecialButton({ id, title, onDone }: { id: string; title: string; onDone: () => void }) {
+export function RemoveSpecialButton({
+	id,
+	title,
+	onDone,
+	onBooked,
+}: {
+	id: string;
+	title: string;
+	onDone: () => void;
+	onBooked: (message: string) => void;
+}) {
 	const showNotice = useAdminNotice();
 	const [pending, startRemoving] = useTransition();
 	return (
@@ -24,6 +35,11 @@ export function RemoveSpecialButton({ id, title, onDone }: { id: string; title: 
 			onConfirm={() =>
 				startRemoving(async () => {
 					const result = await removeSpecial(id);
+					if (!result.ok && result.message === SPECIAL_BOOKED_REMOVE_MESSAGE) {
+						// The special is still in the list: its form stays open, now with title and note only, and shows why.
+						onBooked(result.message);
+						return;
+					}
 					// The form dialog closes first: the page behind a modal is inert, so the notice could not take focus while it is open.
 					onDone();
 					showNotice(result.ok ? "success" : "error", result.message, { focus: true });

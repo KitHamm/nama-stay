@@ -11,4 +11,4 @@
 - [x] 9. The admin week and session page
 - [x] 10. The Special sessions tab
 - [x] 11. Docs
-- [ ] 12. A refused change or removal refreshes the list and keeps its message
+- [x] 12. A refused change or removal refreshes the list and keeps its message

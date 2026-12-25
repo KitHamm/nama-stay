@@ -252,8 +252,9 @@ export async function updateSpecial(
 
 	if (!outcome.ok) {
 		log.warn("Refused special change", { userId, sessionId, reason: outcome.reason });
-		// A dog was booked since the form opened: revalidate so the open form switches to title and note only.
-		if (outcome.reason === "booked") revalidateStudio();
+		// The list the admin acted on is out of date: refresh it, so a special that is gone, started or cancelled leaves it and an
+		// open form for one that is now booked switches to title and note only.
+		revalidateStudio();
 		return outcome.response;
 	}
 	log.info("Saved special", { userId, sessionId });
@@ -297,6 +298,7 @@ export async function updateSpecialText(
 
 	if (!outcome.ok) {
 		log.warn("Refused special text", { userId, sessionId, reason: outcome.reason });
+		revalidateStudio();
 		return outcome.response;
 	}
 	log.info("Saved special text", { userId, sessionId });
@@ -331,6 +333,7 @@ export async function removeSpecial(sessionId: string): Promise<ActionResponse> 
 
 	if (!outcome.ok) {
 		log.warn("Refused special removal", { userId, sessionId, reason: outcome.reason });
+		revalidateStudio();
 		return outcome.response;
 	}
 	log.info("Removed special", { userId, sessionId });

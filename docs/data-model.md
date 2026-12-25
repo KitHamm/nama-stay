@@ -76,7 +76,8 @@ blocks a class type's new capacity or length. A class type can't be removed whil
   upcoming specials exist (cancelled and started ones don't count).
 - Before a dog is booked, held or waiting, every field can change and the special can be removed. After, only the title
   and note change; a changed date, time, class, instructor, length or capacity is refused and nothing is written.
-  Cancelling the session is the way out. A started or cancelled special can't be changed or removed.
+  Cancelling the session is the way out. A started or cancelled special can't be changed or removed. Every refused change or
+  removal refreshes the admin's list.
 - The template's special, "The Long Lie Down", is created with each demo session on the Sunday 8 to 14 days ahead, so it
   is never in the week. Its `templateSlug` (`long-lie-down`) keeps the signed-out link `/book?special=long-lie-down`
   working whatever its date or title. Its title and note are copied, so an admin's edits don't touch the template.

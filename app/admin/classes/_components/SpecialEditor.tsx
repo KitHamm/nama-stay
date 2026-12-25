@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { flushSync } from "react-dom";
 import { Button } from "@/components/ui/Button";
 import { Dialog } from "@/components/ui/Dialog";
 import { PlusIcon } from "@/components/ui/icons";
@@ -22,6 +23,11 @@ export function SpecialEditor({ special, classTypes, instructors, dateRange }: S
 	function openDialog() {
 		setOpening((count) => count + 1);
 		setOpen(true);
+	}
+	// Closed at once, not batched with the notice that follows: the page behind an open modal is inert, so the notice couldn't
+	// take focus. Does nothing when the row, and this editor with it, has already gone.
+	function closeDialog() {
+		flushSync(() => setOpen(false));
 	}
 	const trigger = special ? (
 		<Button variant="secondary" size="sm" aria-haspopup="dialog" onClick={openDialog}>
@@ -45,7 +51,7 @@ export function SpecialEditor({ special, classTypes, instructors, dateRange }: S
 						classTypes={classTypes}
 						instructors={instructors}
 						dateRange={dateRange}
-						onDone={() => setOpen(false)}
+						onDone={closeDialog}
 					/>
 				) : null}
 			</Dialog>

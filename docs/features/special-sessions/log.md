@@ -39,3 +39,4 @@
 - 2026-12-25 11:16 kit: requested changes, round 1 (14 requests)
 - 2026-12-25 11:16 plan problem: Kit asked in review for every refusal of updateSpecial, updateSpecialText and removeSpecial to refresh the list, reversing plan.md step 5 (feedback.md #7)
 - 2026-12-25 11:18 spec: plan updated for the plan problem about every refusal refreshing the list (feedback.md #7): new step 12, step 5 points to it; step 7's grid now says two columns (feedback.md #12)
+- 2026-12-25 11:24 build: step 12 done: every refused updateSpecial, updateSpecialText and removeSpecial revalidates the studio list; feedback #7 ticked by plan step 12
