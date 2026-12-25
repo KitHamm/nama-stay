@@ -41,8 +41,12 @@ async headers() {
 8. `docs/deployment.md`: replace `standards (§10)` with a reference to `docs/standards/deployment.md`, and bring the
    server set-up up to date: PM2 runs as the `deploy` user with `~/ecosystem.config.js`, the app's `cwd` is
    `/var/www/nama-stay/current`, the first deploy starts it, `npm run rollback:server` goes back, the `KMT_LOG_*` values
-   go in `env_production`, and the health check, uptime check and nightly backup follow steps 11, 13 and 14 of
-   `deploy/droplet-hardening.md`.
+   go in `env_production`, and PM2 and the uptime check on `/api/health` follow steps 11 and 14 of
+   `deploy/droplet-hardening.md`. Leave this app's database out of the nightly backup (step 13 of that guide): before
+   the first deploy, add its name (the database in `PROD_DATABASE_URL`) to `SKIP_DATABASES` in
+   `/etc/server-backup.env`, keeping any names already listed. Say why in the document: the demo notice promises that a
+   demo's data is deleted after 24 hours, and a dump would keep it for weeks. The schema comes back from the
+   migrations, and visitors create their own demos.
 9. Kit edits `scripts/pr-gate.config.sh` (agents are blocked from it):
    - remove ` --if-present` from the "unit tests" and "integration tests" steps;
    - make `STEPS_MAIN`:
@@ -92,6 +96,6 @@ Out of scope: the major versions the stack table now names (TypeScript 6, ESLint
 - [x] 5. Add the `rollback:server` script
 - [x] 6. Change `webServer` in `playwright.config.ts`
 - [x] 7. Add `HEALTH_PATH` to `scripts/.deploy.env`
-- [x] 8. Update `docs/deployment.md`
+- [ ] 8. Update `docs/deployment.md`, including leaving the database out of the nightly backup
 - [x] 9. Kit edits `scripts/pr-gate.config.sh`: remove `--if-present` from the test steps and set `STEPS_MAIN`
 - [x] 10. Run `changelog`, the Verify checks, then `changelog --done`
