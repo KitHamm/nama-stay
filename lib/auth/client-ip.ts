@@ -62,5 +62,7 @@ export function ipBucket(ip: string): string {
 export function hashIp(ip: string): string {
 	const secret = process.env.AUTH_SECRET;
 	if (!secret) throw new Error("AUTH_SECRET is not set");
-	return createHmac("sha256", secret).update(`ip:${ipBucket(ip)}`).digest("hex");
+	return createHmac("sha256", secret)
+		.update(`ip:${ipBucket(ip)}`)
+		.digest("hex");
 }

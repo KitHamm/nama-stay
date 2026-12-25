@@ -25,9 +25,9 @@ export TEST_WORKERS="${TEST_WORKERS:-2}"
 
 # --- steps --------------------------------------------------------------------------------------------------------
 # One "label|command" per entry, run in order from the repo root; the first failure stops the run. The dev tier (every
-# PR into DEV_BRANCH) runs STEPS_CHECKS plus the plain build. The main tier (the release) does not re-run them: every
-# commit on dev already passed the dev tier, so it runs the release hygiene checks and builds what will be deployed
-# (`--build`: RELEASE_DEPLOY_BUILDS below, or RELEASE_BUILD_CMD).
+# PR into DEV_BRANCH) runs STEPS_CHECKS plus the plain build. The main tier (the release) runs STEPS_CHECKS again,
+# against MAIN_BRANCH, then the release hygiene checks and builds what will be deployed (`--build`:
+# RELEASE_DEPLOY_BUILDS below, or RELEASE_BUILD_CMD).
 #
 # Monorepo / database example:
 #   "lint and types|npm run checks"
@@ -38,8 +38,8 @@ export TEST_WORKERS="${TEST_WORKERS:-2}"
 STEPS_CHECKS=(
 	"lint and types|npm run checks"
 	"ui tokens|node scripts/check-ui-tokens.mjs --base ${DEV_BRANCH:-dev}"
-	"unit tests|npm run test:silent --if-present"
-	"integration tests|npm run test:integration:silent --if-present"
+	"unit tests|npm run test:silent"
+	"integration tests|npm run test:integration:silent"
         "accessibility|npm run test:a11y"
 )
 # The feature workflow's gate runs these same STEPS_CHECKS: a feature's checks.json names them by label.
@@ -52,7 +52,8 @@ STEPS_DEV=(
 	"build|npm run build"
 )
 STEPS_MAIN=(
-	"release checks|bash scripts/release-check.sh --build"
+        "${STEPS_CHECKS[@]/--base $DEV_BRANCH/--base $MAIN_BRANCH}"
+        "release checks|bash scripts/release-check.sh --build"
 )
 
 # --- release-check.sh ---------------------------------------------------------------------------------------------
