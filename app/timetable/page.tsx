@@ -5,10 +5,12 @@ import { ButtonLink } from "@/components/ui/ButtonLink";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { CalendarIcon } from "@/components/ui/icons";
 import { getSignedInUser } from "@/lib/dal";
+import { plural } from "@/lib/bookings/booking-copy";
 import { bookHref } from "@/lib/bookings/links";
 import { listClassTypes, listUpcomingSessions } from "@/lib/dal/studio";
+import { londonDateOf } from "@/lib/dates/london-time";
 import { pageMetadata } from "@/lib/site/metadata";
-import { buildWeek, resolveClassFilter, spotsLeft, TIMETABLE_PATH } from "@/lib/studio/timetable";
+import { buildWeek, resolveClassFilter, shortDateLabel, spotsLeft, TIMETABLE_PATH } from "@/lib/studio/timetable";
 
 export const metadata = pageMetadata({
 	title: "Dog yoga timetable",
@@ -31,16 +33,40 @@ export default async function TimetablePage({ searchParams }: PageProps<"/timeta
 		params.class,
 		classTypes.map((c) => c.slug),
 	);
-	const week = buildWeek(classSlug ? sessions.filter((s) => s.classType.slug === classSlug) : sessions, now);
+	const shown = classSlug ? sessions.filter((s) => s.classType.slug === classSlug) : sessions;
+	const week = buildWeek(shown, now);
+	// Every running, upcoming special, soonest first. One in the next seven days is on its day in the week as well.
+	const specials = shown.filter((s) => s.special && !s.cancelled && s.startsAt.getTime() > now.getTime());
 	const total = week.reduce((count, day) => count + day.sessions.length, 0);
 	// Screen reader users hear the result when the filter changes. The summary goes to the layout's live region, which
 	// stays mounted while this page's loading boundary swaps the week.
 	const className = classTypes.find((c) => c.slug === classSlug)?.name;
-	const summary = `Showing ${total} ${total === 1 ? "session" : "sessions"}${className ? ` for ${className}` : ""}`;
+	const summary = `Showing ${plural(total, "session", "sessions")}${specials.length > 0 ? ` and ${plural(specials.length, "special session", "special sessions")}` : ""}${className ? ` for ${className}` : ""}`;
 
 	return (
 		<div className="mx-auto w-full max-w-6xl px-5 pb-16">
 			<TimetableSummary text={summary} />
+			{specials.length > 0 ? (
+				<section aria-labelledby="special-sessions" className="mb-10">
+					<h2 id="special-sessions" className="mb-3.5 text-xl">
+						Special sessions
+					</h2>
+					<div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+						{specials.map((session) => (
+							<SessionCard
+								key={session.id}
+								session={session}
+								dayLabel={shortDateLabel(londonDateOf(session.startsAt))}
+								spotsLeft={spotsLeft(session.capacity, session.bookedDogs)}
+								bookHref={bookHref(session, user !== null)}
+								ownerPlace={session.ownerPlace}
+								cancelled={session.cancelled}
+								detailed
+							/>
+						))}
+					</div>
+				</section>
+			) : null}
 			{total === 0 && classSlug ? (
 				<EmptyState
 					icon={<CalendarIcon className="size-14 text-brand" />}
