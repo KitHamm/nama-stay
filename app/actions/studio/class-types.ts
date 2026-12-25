@@ -8,6 +8,7 @@ import {
 	CLASS_TYPE_ADDED_MESSAGE,
 	CLASS_TYPE_CAP_MESSAGE,
 	CLASS_TYPE_GONE_MESSAGE,
+	CLASS_TYPE_HAS_SPECIAL_MESSAGE,
 	CLASS_TYPE_IN_USE_MESSAGE,
 	CLASS_TYPE_SAVED_MESSAGE,
 	CLASS_TYPE_TOTAL_CAP_MESSAGE,
@@ -155,8 +156,9 @@ export async function updateClassType(
 			}
 			await lockUpcomingClassSessions(tx, demoSessionId, classTypeId, now);
 			// A cancelled session is ignored: it never blocks a lower capacity, and keeps its own capacity and end.
+			// A special keeps its own capacity and length, so it is ignored too.
 			const upcoming = await tx.classSession.findMany({
-				where: { demoSessionId, classTypeId, startsAt: { gt: now }, cancelledAt: null },
+				where: { demoSessionId, classTypeId, weeklySlotId: { not: null }, startsAt: { gt: now }, cancelledAt: null },
 				orderBy: [{ startsAt: "asc" }, { id: "asc" }],
 				select: {
 					id: true,
@@ -245,6 +247,11 @@ export async function removeClassType(classTypeId: string): Promise<ActionRespon
 			if (!current) return { ok: false, reason: "gone", response: err(CLASS_TYPE_GONE_MESSAGE, "NOT_FOUND") };
 			const liveSlots = await tx.weeklySlot.count({ where: { demoSessionId, classTypeId, archivedAt: null } });
 			if (liveSlots > 0) return { ok: false, reason: "in use", response: err(CLASS_TYPE_IN_USE_MESSAGE, "CONFLICT") };
+			// A started or cancelled special doesn't block: the class type is archived behind it, as behind a kept session.
+			const upcomingSpecials = await tx.classSession.count({
+				where: { demoSessionId, classTypeId, weeklySlotId: null, cancelledAt: null, startsAt: { gt: now } },
+			});
+			if (upcomingSpecials > 0) return { ok: false, reason: "special", response: err(CLASS_TYPE_HAS_SPECIAL_MESSAGE, "CONFLICT") };
 			const sessionsKept = await tx.classSession.count({ where: { classTypeId } });
 			const slotsKept = await tx.weeklySlot.count({ where: { classTypeId } });
 			// Deleting a row that sessions reference would fail (NO ACTION), and archiving keeps the kept sessions' class.

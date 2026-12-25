@@ -121,6 +121,8 @@ export async function listAlternativeSessions(
 			id: { not: session.id },
 			cancelledAt: null,
 			startsAt: { gt: now, lt: end },
+			// The list shows only dates, so a special would look like an ordinary session.
+			weeklySlotId: { not: null },
 		},
 		orderBy: [{ startsAt: "asc" }, { id: "asc" }],
 		select: { id: true, startsAt: true, capacity: true, _count: { select: { bookingDogs: true, waitlistEntries: HELD_SPOT_COUNT } } },

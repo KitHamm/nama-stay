@@ -41,6 +41,7 @@ export const SLOT_TOTAL_CAP_MESSAGE =
 export const CLASS_TYPE_GONE_MESSAGE = "This class type is no longer in the studio.";
 export const SLOT_GONE_MESSAGE = "This session is no longer in the weekly schedule.";
 export const SLOT_NO_CLASS_TYPE_MESSAGE = "Add a class type first.";
+export const CLASS_TYPE_HAS_SPECIAL_MESSAGE = "This class has an upcoming special session. Change, remove or cancel it first.";
 export const CLASS_TYPE_IN_USE_MESSAGE = "This class is still in the weekly schedule. Remove or change its sessions there first.";
 export const SLOT_PAST_MIDNIGHT_MESSAGE = "This class would end after midnight. Pick an earlier start time.";
 export const CLASS_TYPE_ADDED_MESSAGE = "Class type added.";

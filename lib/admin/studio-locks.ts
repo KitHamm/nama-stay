@@ -21,9 +21,9 @@ export async function lockUpcomingSlotSessions(db: LockDb, demoSessionId: string
 	await db.$queryRaw`SELECT 1 FROM "ClassSession" WHERE "demoSessionId" = ${demoSessionId} AND "weeklySlotId" = ${weeklySlotId} AND "startsAt" > ${now} ORDER BY id FOR UPDATE`;
 }
 
-/** The same for every upcoming session of a class type. */
+/** The same for every upcoming weekly session of a class type. Specials keep their own length and capacity, so they aren't locked here. */
 export async function lockUpcomingClassSessions(db: LockDb, demoSessionId: string, classTypeId: string, now: Date): Promise<void> {
-	await db.$queryRaw`SELECT 1 FROM "ClassSession" WHERE "demoSessionId" = ${demoSessionId} AND "classTypeId" = ${classTypeId} AND "startsAt" > ${now} ORDER BY id FOR UPDATE`;
+	await db.$queryRaw`SELECT 1 FROM "ClassSession" WHERE "demoSessionId" = ${demoSessionId} AND "classTypeId" = ${classTypeId} AND "weeklySlotId" IS NOT NULL AND "startsAt" > ${now} ORDER BY id FOR UPDATE`;
 }
 
 /** Revalidates every page a studio write changes. */
